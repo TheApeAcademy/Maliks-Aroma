@@ -165,7 +165,7 @@ button.textbtn[aria-pressed="true"] { background: none; color: var(--ink); }
   /* Phones: the words sit low over the brightest part of the room, so shade the whole band under them. */
   .beat--title::before, .beat--mood::before {
     inset: -45% -12vw -35% -12vw;
-    background: linear-gradient(to top, rgba(10, 6, 4, 0.72), rgba(10, 6, 4, 0.45) 55%, rgba(10, 6, 4, 0));
+    background: linear-gradient(to top, rgba(10, 6, 4, 0), rgba(10, 6, 4, 0.66) 24%, rgba(10, 6, 4, 0.5) 62%, rgba(10, 6, 4, 0));
   }
   .beat__body { color: rgba(244, 237, 228, 0.9); }
 }
