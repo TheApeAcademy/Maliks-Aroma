@@ -25,6 +25,7 @@ import bpy  # noqa: E402
 import bmesh  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
+import catalogue  # noqa: E402
 import zb  # noqa: E402
 
 ROOT = HERE.parent.parent
@@ -48,6 +49,8 @@ class Store:
         self.lighting = zb.collection("LightFixtures")
         self.products = zb.collection("Products")
         self.slot_count = 0
+        stand_shapes = zb.load_config(ROOT / "blender/config/stand.json")["bottles"]["shapes"]
+        self.cat = catalogue.Catalogue(ROOT / "blender/config/catalogue.json", stand_shapes)
         hw, hd = self.W / 2, self.D / 2
         # Inner wall faces, as wall-local frames: u runs along the wall, normal points into the room.
         self.walls = {
@@ -69,24 +72,20 @@ class Store:
 
     # ----------------------------------------------------------------- products
 
-    def bottle(self, name, shape, pos, zone, extra=None):
-        import build_stand  # reuse the stand's bottle builder
-
-        bm = bmesh.new()
-        build_stand.add_bottle(bm, shape, pos)
-        m = self.mats
-        obj = zb.to_object(name, bm, [m["placeholder_bottle"], m["bronze"], m["placeholder_cap"]], self.products,
-                           {"zb_type": "product-slot", "zone": zone, **(extra or {})})
+    def bottle(self, name, shape, pos, zone, extra=None, face=0.0):
+        """One product bottle; the catalogue picks the product (and so the bottle shape) for the zone."""
         self.slot_count += 1
-        return obj
+        return self.cat.place(name, zone, pos, self.products, face=face, extra=extra)
 
-    def bottle_row(self, zone, start, direction, length, z, spacing=0.17, shape=SIMPLE_BOTTLE, prefix=None):
+    def bottle_row(self, zone, start, direction, length, z, spacing=0.17, shape=None, prefix=None, face=None):
         n = max(1, int(length // spacing))
         pad = (length - (n - 1) * spacing) / 2
+        if face is None:  # labels face out of the wall the row runs along
+            face = catalogue.face_towards(direction[1], -direction[0])
         for i in range(n):
             d = pad + i * spacing
             p = (start[0] + direction[0] * d, start[1] + direction[1] * d, z)
-            self.bottle(f"Product_{prefix or zone}_{z:.2f}_{i + 1:02d}", shape if i % 3 else SIMPLE_BOX_BOTTLE, p, zone, {"slot_index": i + 1})
+            self.bottle(f"Product_{prefix or zone}_{z:.2f}_{i + 1:02d}", shape, p, zone, {"slot_index": i + 1}, face=face)
 
     # ----------------------------------------------------------------- shell
 
@@ -517,8 +516,8 @@ class Store:
         zb.add_box(bm, (0.025, y1 - y0, 0.03), (prof[-1][0], (y0 + y1) / 2, bh + 0.04))
         zb.to_object("GlassCounter_Ribs", bm, m["bronze"], self.fixtures)
         zb.box("GlassCounter_Tray", (x1 - x0 - 0.12, y1 - y0 - 0.04, 0.015), ((x0 + x1) / 2 + 0.03, (y0 + y1) / 2, bh + 0.035), m["travertine"], self.fixtures)
-        self.bottle_row("glass-counter", ((x0 + x1) / 2 - 0.08, y0 + 0.1), (0, 1), y1 - y0 - 0.2, bh + 0.043, spacing=0.16, prefix="glass-counter_front")
-        self.bottle_row("glass-counter", ((x0 + x1) / 2 + 0.14, y0 + 0.18), (0, 1), y1 - y0 - 0.3, bh + 0.043, spacing=0.16, prefix="glass-counter_back")
+        self.bottle_row("glass-counter", ((x0 + x1) / 2 - 0.08, y0 + 0.1), (0, 1), y1 - y0 - 0.2, bh + 0.043, spacing=0.16, prefix="glass-counter_front", face=catalogue.face_towards(-1, 0))
+        self.bottle_row("glass-counter", ((x0 + x1) / 2 + 0.14, y0 + 0.18), (0, 1), y1 - y0 - 0.3, bh + 0.043, spacing=0.16, prefix="glass-counter_back", face=catalogue.face_towards(-1, 0))
 
     def ceiling(self):
         m, W, D, H = self.mats, self.W, self.D, self.H

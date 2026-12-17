@@ -19,5 +19,6 @@ run() {  # run a build script with Blender, or with the pip bpy module if BLENDE
 cd "$ROOT"
 run blender/scripts/build_stand.py --out build/stand.raw.glb ${RENDER:+--render build/stand_preview.png}
 run blender/scripts/build_store.py --out build/store.raw.glb --blend build/store.blend ${RENDER:+--render build/store_preview.png}
+mkdir -p web/src/data && cp blender/config/catalogue.json web/src/data/catalogue.json  # for the product info panel
 (cd web && npm run -s optimize:models)
 echo "Done. Start the web app: cd web && npm install && npm run dev"

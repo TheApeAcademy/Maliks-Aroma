@@ -51,6 +51,7 @@ function parseWorld(store: Object3D, stand: Object3D): World {
 function label(o: Object3D | undefined): string | null {
   const u = o?.userData ?? {};
   if (u.zb_type === "product-slot") {
+    if (u.product_name) return `${u.product_name} · ${u.collection} · ${u.size_ml} ml`;
     const where = u.shelf_id ? `shelf ${u.shelf_id}` : `slot ${u.slot_index ?? ""}`;
     return `Product slot · ${u.zone} · ${where}`;
   }

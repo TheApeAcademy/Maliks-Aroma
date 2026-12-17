@@ -6,7 +6,7 @@
 |---|---|
 | Store | Copy `reference/store-interior.jpg` exactly. Only signage and products change: Malik's Aroma branding, perfumes instead of chocolates |
 | Prestige stand | Copy `reference/prestige-stand.jpg` exactly, face-like knots and pale wood included. For the most expensive perfumes only |
-| Brand | Malik's Aroma, real brand and real products, plus extra bottles to fill the room |
+| Brand | Malik's Aroma name and sign. Products are an invented demo collection of wood and oud scents (`blender/config/catalogue.json`), on Banks's instruction; bottle shapes and colours come from the reference images |
 | Scope | Full build, no pitch cut. Everything interactive |
 | Experience | Guided cinematic tour on scroll, with free exploring available at any time (see below). First person, no avatar |
 | Machine | Banks's HP on Ubuntu (Blender 5.3.1, Intel HD 520 graphics). Heavy lighting bakes run in the cloud session |
@@ -44,6 +44,4 @@ of the side alcoves, the back of the stand. Those are educated choices, open to 
 
 ## Open items for Banks
 
-1. **Malik's products.** The site could not be reached from the cloud session. Either approve site access from the
-   Claude app on a computer, or send screenshots of product pages: names, notes, prices, bottle photos.
-2. **Logo.** The sign uses placeholder lettering until the real logo file is supplied.
+1. **Logo.** The sign uses placeholder lettering until the real logo file is supplied.

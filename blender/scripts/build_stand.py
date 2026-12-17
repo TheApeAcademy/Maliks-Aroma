@@ -23,6 +23,7 @@ import bmesh  # noqa: E402
 from mathutils import Matrix, Vector, noise  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 
+import catalogue  # noqa: E402
 import zb  # noqa: E402
 
 ROOT = HERE.parent.parent
@@ -265,81 +266,40 @@ def build_shelves(cfg, mats, coll, z0, root):
 # --------------------------------------------------------------------------- bottles
 
 
-def add_bottle(bm, shape, base):
-    """Placeholder bottle at `base` (x, y, z of its bottom). Body faces use material 0, cap material 1/2."""
-    bx, by, bz = base
-    before = set(bm.faces)
-    h = shape["h"]
-    if shape["kind"] == "box":
-        bh = h * 0.8
-        zb.add_box(bm, (shape["w"], shape["d"], bh), (bx, by, bz + bh / 2))
-        neck_r = min(shape["w"], shape["d"]) * 0.18
-        zb.add_cylinder(bm, neck_r, h * 0.08, (bx, by, bz + bh + h * 0.04), segments=16)
-        neck_top = bz + bh + h * 0.08
-    else:
-        r = shape["r"]
-        sh = h * shape["shoulder"]
-        nr = r * 0.32
-        prof = [(r * 0.92, 0), (r, 0.01), (r, sh), (r * 0.8, sh + h * 0.05), (nr * 1.3, sh + h * 0.1), (nr, sh + h * 0.12), (nr, h * 0.88)]
-        zb.lathe(bm, prof, segments=24, center=(bx, by, bz))
-        neck_r = nr
-        neck_top = bz + h * 0.88
-    body_faces = set(bm.faces) - before
-    for f in body_faces:
-        f.material_index = 0
-    before = set(bm.faces)
-    cap = shape.get("cap", "black")
-    cap_h = h * 0.11
-    cap_r = neck_r * (1.25 if cap == "cork" else 1.45)
-    if cap == "glass":
-        zb.add_sphere(bm, neck_r * 1.6, (bx, by, neck_top + neck_r * 1.2), u=16, v=8)
-    else:
-        zb.add_cylinder(bm, cap_r, cap_h, (bx, by, neck_top + cap_h / 2), segments=16)
-    for f in set(bm.faces) - before:
-        f.material_index = {"cork": 1, "black": 2, "glass": 0}[cap]
-
-
-def place_bottle(name, shape_name, shapes, pos, mats, coll, root, props):
-    bm = bmesh.new()
-    add_bottle(bm, shapes[shape_name], pos)
-    obj = zb.to_object(name, bm, [mats["placeholder_bottle"], mats["cork"], mats["black_cap"]], coll,
-                       {"zb_type": "product-slot", "zone": "prestige-stand", "shape": shape_name, **props})
-    obj.parent = root
-    return obj
-
-
-def build_bottles(cfg, shelves, mats, coll, z0, root):
+def build_bottles(cfg, shelves, coll, z0, root, cat):
+    """Bottles in the photo's positions and shapes, each assigned a product from the Heartwood Reserve."""
     b = cfg["bottles"]
-    shapes = b["shapes"]
     count = 0
+
+    def put(name, shape_name, pos, props):
+        nonlocal count
+        x, y, _ = pos
+        face = math.atan2(x, -y) if math.hypot(x, y) > 0.02 else 0.0  # label faces outward
+        obj = cat.place(name, "prestige-stand", pos, coll, face=face, extra=props,
+                        product=cat.product_for_shape("prestige-stand", shape_name))
+        obj.parent = root
+        count += 1
+
     for shelf_id, names in b["placements"].items():
-        if shelf_id == "stump_ring":
-            continue
-        if not names:
+        if shelf_id == "stump_ring" or not names:
             continue
         center, s = shelves[shelf_id]
         k = len(names)
         if s["offset"] == 0:  # top cap: bottles stand on a ring around the trunk, facing front
             for i, nm in enumerate(names):
-                az = (i - (k - 1) / 2) * 38
-                x, y = polar(0.165, az)
-                place_bottle(f"Bottle_{shelf_id}_{i + 1}", nm, shapes, (x, y, center.z), mats, coll, root, {"shelf_id": shelf_id, "slot_index": i + 1})
-                count += 1
+                x, y = polar(0.165, (i - (k - 1) / 2) * 38)
+                put(f"Bottle_{shelf_id}_{i + 1}", nm, (x, y, center.z), {"shelf_id": shelf_id, "slot_index": i + 1})
             continue
         radial = Vector((center.x, center.y, 0)).normalized()
         tangent = Vector((-radial.y, radial.x, 0))
         spacing = min(0.12, (s["diameter"] * 0.8) / max(k, 1))
         for i, nm in enumerate(names):
             p = center + radial * 0.06 + tangent * spacing * (i - (k - 1) / 2)
-            place_bottle(f"Bottle_{shelf_id}_{i + 1}", nm, shapes, (p.x, p.y, center.z), mats, coll, root, {"shelf_id": shelf_id, "slot_index": i + 1})
-            count += 1
+            put(f"Bottle_{shelf_id}_{i + 1}", nm, (p.x, p.y, center.z), {"shelf_id": shelf_id, "slot_index": i + 1})
     ring = b["placements"]["stump_ring"]
     for i in range(ring["count"]):
-        az = 360 * i / ring["count"]
-        x, y = polar(ring["radius"], az)
-        nm = ring["cycle"][i % len(ring["cycle"])]
-        place_bottle(f"Bottle_Stump_{i + 1:02d}", nm, shapes, (x, y, z0), mats, coll, root, {"shelf_id": "stump", "slot_index": i + 1})
-        count += 1
+        x, y = polar(ring["radius"], 360 * i / ring["count"])
+        put(f"Bottle_Stump_{i + 1:02d}", ring["cycle"][i % len(ring["cycle"])], (x, y, z0), {"shelf_id": "stump", "slot_index": i + 1})
     return count
 
 
@@ -365,7 +325,8 @@ def build_stand(cfg, coll, location=(0, 0, 0), rotation_deg=0.0):
     for o in knot_patches:
         o.parent = root
     shelves = build_shelves(cfg, mats, coll, z0, root)
-    n = build_bottles(cfg, shelves, mats, coll, z0, root)
+    cat = catalogue.Catalogue(ROOT / "blender/config/catalogue.json", cfg["bottles"]["shapes"])
+    n = build_bottles(cfg, shelves, coll, z0, root, cat)
 
     root.location = location
     root.rotation_euler = (0, 0, math.radians(rotation_deg))

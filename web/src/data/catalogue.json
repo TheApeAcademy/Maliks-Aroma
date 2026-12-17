@@ -1,0 +1,79 @@
+{
+  "notice": "Demo collection invented for the pitch (names, notes, colours). Not Malik's real catalogue; swap in his products when he supplies them.",
+  "bottle_design": "Shapes, caps and label styles follow the bottles in reference/prestige-stand.jpg; liquid and label colours are taken from both reference images.",
+
+  "palette": {
+    "liquids": {
+      "clear_crystal": [226, 229, 224],
+      "pale_straw": [232, 206, 140],
+      "honey_gold": [214, 150, 55],
+      "whisky_amber": [184, 105, 35],
+      "cognac": [140, 55, 22],
+      "ruby": [110, 20, 22],
+      "burgundy": [88, 14, 22],
+      "espresso": [58, 30, 15],
+      "forest_green": [45, 98, 52],
+      "smoke": [122, 112, 102]
+    },
+    "labels": {
+      "cream": [228, 216, 192],
+      "black": [20, 17, 15],
+      "gold": [178, 140, 74],
+      "burgundy": [92, 20, 28]
+    }
+  },
+
+  "collections": {
+    "heartwood-reserve": { "name": "Heartwood Reserve", "line": "The rarest woods, kept on the prestige stand" },
+    "oud-atelier": { "name": "Oud Atelier", "line": "Agarwood, resin and smoke" },
+    "forest-library": { "name": "Forest Library", "line": "Cedar, pine, cypress and green woods" },
+    "ember-resin": { "name": "Ember & Resin", "line": "Warm ambers and glowing balsams" },
+    "signature": { "name": "Signature Trio", "line": "The house's three defining scents" },
+    "discovery": { "name": "Discovery Set", "line": "Every scent in miniature" }
+  },
+
+  "products": [
+    { "id": "ancient-agar", "name": "Ancient Agar", "collection": "heartwood-reserve", "shape": "big_round", "liquid": "cognac", "label": "black", "size_ml": 100, "notes": { "top": "saffron, pink pepper", "heart": "aged agarwood, rose", "base": "leather, ambergris" } },
+    { "id": "ebony-crown", "name": "Ebony Crown", "collection": "heartwood-reserve", "shape": "tall_rect", "liquid": "espresso", "label": "gold", "size_ml": 100, "notes": { "top": "black pepper, cardamom", "heart": "ebony wood, iris", "base": "smoked vanilla, musk" } },
+    { "id": "amber-heartwood", "name": "Amber Heartwood", "collection": "heartwood-reserve", "shape": "decanter", "liquid": "whisky_amber", "label": "cream", "size_ml": 75, "notes": { "top": "bergamot, honey", "heart": "sandalwood heart, labdanum", "base": "amber, tonka" } },
+    { "id": "agar-sovereign", "name": "Agar Sovereign", "collection": "heartwood-reserve", "shape": "square_flask", "liquid": "ruby", "label": "black", "size_ml": 50, "notes": { "top": "plum, clove", "heart": "Cambodian agarwood, oud resin", "base": "patchouli, benzoin" } },
+    { "id": "sandalwood-veil", "name": "Sandalwood Veil", "collection": "heartwood-reserve", "shape": "apothecary", "liquid": "pale_straw", "label": "cream", "size_ml": 100, "notes": { "top": "pear, coconut milk", "heart": "Mysore-style sandalwood, jasmine", "base": "cashmeran, white musk" } },
+    { "id": "pine-hollow", "name": "Pine Hollow", "collection": "heartwood-reserve", "shape": "slim_round", "liquid": "forest_green", "label": "cream", "size_ml": 75, "notes": { "top": "pine needle, juniper", "heart": "pine heartwood, fir balsam", "base": "oakmoss, cedar" } },
+
+    { "id": "smoked-agarwood", "name": "Smoked Agarwood", "collection": "oud-atelier", "shape": "tall_rect", "liquid": "espresso", "label": "black", "size_ml": 100, "notes": { "top": "birch smoke, nutmeg", "heart": "agarwood, guaiac wood", "base": "leather, vetiver" } },
+    { "id": "night-agar", "name": "Night Agar", "collection": "oud-atelier", "shape": "square_flask", "liquid": "burgundy", "label": "gold", "size_ml": 50, "notes": { "top": "dark rum, saffron", "heart": "oud, black rose", "base": "incense, amber" } },
+    { "id": "burgundy-oud", "name": "Burgundy Oud", "collection": "oud-atelier", "shape": "decanter", "liquid": "ruby", "label": "burgundy", "size_ml": 75, "notes": { "top": "blackcurrant, red wine accord", "heart": "oud, Turkish rose", "base": "patchouli, musk" } },
+    { "id": "myrrh-bark", "name": "Myrrh Bark", "collection": "oud-atelier", "shape": "apothecary", "liquid": "cognac", "label": "cream", "size_ml": 100, "notes": { "top": "elemi, orange peel", "heart": "myrrh, cypriol", "base": "agarwood, labdanum" } },
+    { "id": "birch-tar-velvet", "name": "Birch Tar Velvet", "collection": "oud-atelier", "shape": "slim_round", "liquid": "smoke", "label": "black", "size_ml": 75, "notes": { "top": "birch tar, bergamot", "heart": "suede, violet leaf", "base": "oud, tonka" } },
+
+    { "id": "cedar-ember", "name": "Cedar Ember", "collection": "forest-library", "shape": "square_flask", "liquid": "honey_gold", "label": "cream", "size_ml": 50, "notes": { "top": "grapefruit, pink pepper", "heart": "Atlas cedar, smoked tea", "base": "vetiver, amber" } },
+    { "id": "cypress-mist", "name": "Cypress Mist", "collection": "forest-library", "shape": "tall_rect", "liquid": "clear_crystal", "label": "black", "size_ml": 100, "notes": { "top": "cypress, lemon leaf", "heart": "sea salt, juniper", "base": "driftwood, musk" } },
+    { "id": "hinoki-dawn", "name": "Hinoki Dawn", "collection": "forest-library", "shape": "apothecary", "liquid": "clear_crystal", "label": "cream", "size_ml": 100, "notes": { "top": "yuzu, green tea", "heart": "hinoki wood, incense", "base": "cedar, white musk" } },
+    { "id": "vetiver-root", "name": "Vetiver Root", "collection": "forest-library", "shape": "slim_round", "liquid": "forest_green", "label": "gold", "size_ml": 75, "notes": { "top": "mandarin, ginger", "heart": "Haitian vetiver, orris", "base": "earthy roots, cedar" } },
+    { "id": "oakmoss-reverie", "name": "Oakmoss Reverie", "collection": "forest-library", "shape": "decanter", "liquid": "pale_straw", "label": "cream", "size_ml": 75, "notes": { "top": "bergamot, galbanum", "heart": "oakmoss, lavender", "base": "oak wood, patchouli" } },
+    { "id": "driftwood-salt", "name": "Driftwood Salt", "collection": "forest-library", "shape": "square_flask", "liquid": "smoke", "label": "cream", "size_ml": 50, "notes": { "top": "sea air, lime", "heart": "driftwood, sage", "base": "ambergris, musk" } },
+
+    { "id": "golden-resin", "name": "Golden Resin", "collection": "ember-resin", "shape": "big_round", "liquid": "honey_gold", "label": "gold", "size_ml": 100, "notes": { "top": "mandarin, honey", "heart": "benzoin, frankincense", "base": "amber, vanilla" } },
+    { "id": "walnut-silk", "name": "Walnut Silk", "collection": "ember-resin", "shape": "tall_rect", "liquid": "cognac", "label": "cream", "size_ml": 100, "notes": { "top": "toasted walnut, fig", "heart": "orris butter, heliotrope", "base": "tonka, cashmere wood" } },
+    { "id": "teak-saffron", "name": "Teak & Saffron", "collection": "ember-resin", "shape": "decanter", "liquid": "whisky_amber", "label": "black", "size_ml": 75, "notes": { "top": "saffron, cinnamon", "heart": "teak wood, rose", "base": "amber, suede" } },
+    { "id": "rosewood-dusk", "name": "Rosewood Dusk", "collection": "ember-resin", "shape": "apothecary", "liquid": "ruby", "label": "cream", "size_ml": 100, "notes": { "top": "pink pepper, lychee", "heart": "rosewood, damask rose", "base": "musk, sandalwood" } },
+    { "id": "cherrywood-glow", "name": "Cherrywood Glow", "collection": "ember-resin", "shape": "square_flask", "liquid": "cognac", "label": "burgundy", "size_ml": 50, "notes": { "top": "black cherry, almond", "heart": "cherry wood, tobacco leaf", "base": "vanilla, benzoin" } },
+    { "id": "mahogany-hour", "name": "Mahogany Hour", "collection": "ember-resin", "shape": "slim_round", "liquid": "espresso", "label": "gold", "size_ml": 75, "notes": { "top": "coffee, cardamom", "heart": "mahogany, cacao", "base": "leather, labdanum" } },
+
+    { "id": "house-heartwood", "name": "No. 1 Heartwood", "collection": "signature", "shape": "decanter", "liquid": "whisky_amber", "label": "gold", "size_ml": 100, "notes": { "top": "bergamot, saffron", "heart": "agarwood, sandalwood", "base": "amber, musk" } },
+    { "id": "house-oud", "name": "No. 2 Oud Rouge", "collection": "signature", "shape": "decanter", "liquid": "burgundy", "label": "gold", "size_ml": 100, "notes": { "top": "raspberry, pink pepper", "heart": "oud, rose absolute", "base": "patchouli, amber" } },
+    { "id": "house-cedar", "name": "No. 3 Cedar Light", "collection": "signature", "shape": "decanter", "liquid": "pale_straw", "label": "gold", "size_ml": 100, "notes": { "top": "lemon, neroli", "heart": "cedar, orange blossom", "base": "white musk, vetiver" } }
+  ],
+
+  "zones": {
+    "prestige-stand": { "products": ["ancient-agar", "ebony-crown", "amber-heartwood", "agar-sovereign", "sandalwood-veil", "pine-hollow"], "scale": 1.0 },
+    "left-collection": { "products": ["smoked-agarwood", "night-agar", "burgundy-oud", "myrrh-bark", "birch-tar-velvet"], "scale": 0.7 },
+    "left-narrow": { "products": ["cypress-mist", "hinoki-dawn", "vetiver-root"], "scale": 0.7 },
+    "right-collection": { "products": ["golden-resin", "walnut-silk", "teak-saffron", "rosewood-dusk", "cherrywood-glow", "mahogany-hour"], "scale": 0.75 },
+    "right-narrow": { "products": ["oakmoss-reverie", "driftwood-salt", "cedar-ember"], "scale": 0.75 },
+    "glass-counter": { "products": ["cedar-ember", "cypress-mist", "hinoki-dawn", "vetiver-root", "oakmoss-reverie", "driftwood-salt"], "scale": 0.8 },
+    "counter-discovery": { "products": "all", "scale": 0.4 },
+    "counter-feature": { "products": ["house-heartwood"], "scale": 0.7 },
+    "signature-trio": { "products": ["house-heartwood", "house-oud", "house-cedar"], "scale": 1.05 }
+  }
+}
