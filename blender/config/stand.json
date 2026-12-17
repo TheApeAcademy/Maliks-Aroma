@@ -121,7 +121,7 @@
     }
   },
   "materials": {
-    "pine": {"color": [0.83, 0.64, 0.45], "roughness": 0.55},
+    "pine": {"color": [0.83, 0.64, 0.45], "roughness": 0.5, "texture": "pine", "tile": 0.55, "normal_strength": 0.4},
     "pine_end": {"color": [0.72, 0.52, 0.34], "roughness": 0.6},
     "knot": {"color": [0.05, 0.026, 0.015], "roughness": 0.75},
     "glass": {"color": [0.95, 0.97, 0.98], "roughness": 0.02, "transmission": 1.0},

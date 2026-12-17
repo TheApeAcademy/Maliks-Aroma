@@ -355,7 +355,17 @@ class Store:
         # Travertine body (rounded left end) and fluted burgundy block (rounded right end).
         bm = bmesh.new()
         zb.extrude_profile(bm, plan(x_left, x_mid, True, False), c["travertine"]["height"] - ph, plane="XY", offset=ph)
-        zb.to_object("Counter_Travertine", bm, m["travertine"], self.fixtures, COL)
+        body = zb.to_object("Counter_Travertine", bm, m["travertine"], self.fixtures, COL)
+        # The raised podium on the left sweeps down in an S-curve to the lower top under the vitrine.
+        g = c["glass_case"]
+        top, low = c["travertine"]["height"], g["z0"]
+        sx0, sx1 = c["podium"]["step_x"]
+        cut = [(sx0 + (sx1 - sx0) * i / 16, low + (top - low) * (0.5 + 0.5 * math.cos(math.pi * i / 16))) for i in range(17)]
+        cut += [(x_mid + 0.02, low), (x_mid + 0.02, top + 0.2), (sx0, top + 0.2)]
+        bm = bmesh.new()
+        zb.extrude_profile(bm, cut, c["depth"] + 0.2, plane="XZ", offset=y0 - 0.1)
+        cutter = zb.to_object("cut_podium", bm, m["travertine"], self.fixtures)
+        zb.boolean_difference(body, [cutter])
         bm = bmesh.new()
         zb.extrude_profile(bm, plan(x_mid, x_right, False, True), c["fluted"]["height"] - ph, plane="XY", offset=ph)
         zb.flutes(bm, x_right - rad - x_mid, c["fluted"]["height"] - ph - 0.02, 0.04, 0.012, (x_mid, y0), (1, 0), (0, -1), z0=ph)
@@ -376,51 +386,48 @@ class Store:
         # Bronze trim band and glass case.
         tz = c["travertine"]["trim_z"]
         zb.box("Counter_Trim", (x_right - x_left - 2 * rad, 0.012, 0.025), ((x_left + x_right) / 2, y0 - 0.006, tz), m["bronze"], self.fixtures)
-        g = c["glass_case"]
         top = c["travertine"]["height"]
         gx0, gx1 = g["x"]
         gx = (gx0 + gx1) / 2
         gy0, gy1 = cyc - g["depth"] / 2, cyc + g["depth"] / 2
-        gh = g["height"]
-        zb.box("Counter_GlassCase", (gx1 - gx0, g["depth"], gh), (gx, cyc, top + gh / 2), m["glass"], self.fixtures, {"zb_type": "glass-case"})
-        # Bronze frame: every edge of the case, plus posts dividing it into bays.
+        gz0, gh = g["z0"], g["height"]
+        # Frameless vitrine: glass walls and lid, a slim bronze edge on top, LED along the lid's front edge.
+        zb.box("Counter_GlassCase", (gx1 - gx0, g["depth"], gh), (gx, cyc, gz0 + gh / 2), m["glass"], self.fixtures, {"zb_type": "glass-case"})
         bm = bmesh.new()
-        e = 0.012
         for y in (gy0, gy1):
-            for z in (top + e / 2, top + gh - e / 2):
-                zb.add_box(bm, (gx1 - gx0, e, e), (gx, y, z))
+            zb.add_box(bm, (gx1 - gx0, 0.006, 0.006), (gx, y, gz0 + gh))
         for x in (gx0, gx1):
-            for z in (top + e / 2, top + gh - e / 2):
-                zb.add_box(bm, (e, g["depth"], e), (x, cyc, z))
-        bays = g.get("bays", 4)
-        for k in range(bays + 1):
-            x = gx0 + (gx1 - gx0) * k / bays
-            for y in (gy0, gy1):
-                zb.add_box(bm, (e, e, gh), (x, y, top + gh / 2))
-        zb.to_object("Counter_GlassCaseFrame", bm, m["bronze"], self.fixtures)
-        # Two tiers of trays per bay, each a shallow bronze-rimmed travertine tray.
-        tiers = (top + 0.02, top + 0.135)
-        bm = bmesh.new()
-        bm_rim = bmesh.new()
-        bay_w = (gx1 - gx0) / bays
+            zb.add_box(bm, (0.006, g["depth"], 0.006), (x, cyc, gz0 + gh))
+        zb.to_object("Counter_GlassCaseEdge", bm, m["bronze"], self.fixtures)
+        zb.box("Counter_GlassCaseLED", (gx1 - gx0 - 0.02, 0.008, 0.005), (gx, gy0 + 0.012, gz0 + gh - 0.012), m["glow_warm"], self.lighting)
+        zb.box("Counter_GlassCaseBaseLED", (gx1 - gx0 - 0.02, 0.008, 0.005), (gx, gy0 + 0.012, gz0 + 0.004), m["glow_warm"], self.lighting)
+        # Four glass riser stands: a lit glass box with bottles inside and a rimmed glass tray on top.
+        bx0, bx1 = g["bays_x"]
+        bays, gap = 4, g["bay_gap"]
+        bay_w = (bx1 - bx0 - gap * (bays - 1)) / bays
+        rh, rd, rim = g["riser_height"], g["riser_depth"], g["tray_rim"]
+        glass, rims, glow = bmesh.new(), bmesh.new(), bmesh.new()
         for k in range(bays):
-            bx = gx0 + bay_w * (k + 0.5)
-            for z in tiers:
-                zb.add_box(bm, (bay_w - 0.03, g["depth"] - 0.05, 0.012), (bx, cyc, z))
-                for dy in (-1, 1):
-                    zb.add_box(bm_rim, (bay_w - 0.03, 0.006, 0.02), (bx, cyc + dy * (g["depth"] - 0.05) / 2, z + 0.008))
-                for dx in (-1, 1):
-                    zb.add_box(bm_rim, (0.006, g["depth"] - 0.05, 0.02), (bx + dx * (bay_w - 0.03) / 2, cyc, z + 0.008))
-        zb.to_object("Counter_GlassCaseTrays", bm, m["travertine"], self.fixtures)
-        zb.to_object("Counter_GlassCaseTrayRims", bm_rim, m["bronze"], self.fixtures)
-        zb.box("Counter_GlassCaseLED", (gx1 - gx0 - 0.02, 0.01, 0.006), (gx, gy0 + 0.01, top + gh - 0.02), m["glow_warm"], self.lighting)
-        mini = {"kind": "round", "r": 0.017, "h": 0.085, "shoulder": 0.72, "cap": "black"}
-        for k in range(bays):
-            bx0 = gx0 + bay_w * k + 0.04
-            for t, z in enumerate(tiers):
-                for row, dy in enumerate((-0.08, 0.06)):
-                    self.bottle_row(f"counter-discovery", (bx0, cyc + dy), (1, 0), bay_w - 0.08, z + 0.006, spacing=0.075,
-                                    shape=mini, prefix=f"counter-discovery_b{k + 1}_t{t + 1}_r{row + 1}")
+            bx = bx0 + bay_w / 2 + k * (bay_w + gap)
+            ry = cyc + 0.02
+            zb.add_box(glass, (bay_w, rd, rh), (bx, ry, gz0 + rh / 2))
+            zb.add_box(glow, (bay_w - 0.02, rd - 0.02, 0.004), (bx, ry, gz0 + 0.003))
+            tz = gz0 + rh
+            zb.add_box(glass, (bay_w, rd, 0.008), (bx, ry, tz + 0.004))
+            zb.add_box(glow, (bay_w - 0.03, rd - 0.03, 0.003), (bx, ry, tz + 0.0095))
+            for dy in (-1, 1):
+                zb.add_box(glass, (bay_w, 0.006, rim), (bx, ry + dy * rd / 2, tz + rim / 2))
+                zb.add_box(rims, (bay_w + 0.004, 0.008, 0.004), (bx, ry + dy * rd / 2, tz + rim))
+            for dx in (-1, 1):
+                zb.add_box(glass, (0.006, rd, rim), (bx + dx * bay_w / 2, ry, tz + rim / 2))
+                zb.add_box(rims, (0.008, rd + 0.004, 0.004), (bx + dx * bay_w / 2, ry, tz + rim))
+            for t, z in enumerate((gz0 + 0.006, tz + 0.011)):
+                for row, dy in enumerate((-0.07, 0.06)):
+                    self.bottle_row("counter-discovery", (bx - bay_w / 2 + 0.03, ry + dy), (1, 0), bay_w - 0.06, z, spacing=0.07,
+                                    prefix=f"counter-discovery_b{k + 1}_t{t + 1}_r{row + 1}", face=0.0)
+        zb.to_object("Counter_Risers", glass, m["glass"], self.fixtures)
+        zb.to_object("Counter_RiserRims", rims, m["bronze"], self.fixtures)
+        zb.to_object("Counter_RiserGlow", glow, m["glow_warm"], self.lighting)
         # Gift box on the fluted end, where the reference has its single display box.
         fx = x_right - rad
         zb.box("Counter_GiftBox", (0.16, 0.12, 0.09), (fx - 0.05, cyc, c["fluted"]["height"] + 0.045), m["burgundy"], self.fixtures)
@@ -442,41 +449,54 @@ class Store:
         v = c["vase"]
         bm = bmesh.new()
         r = v["max_radius"]
-        prof = [(r * 0.45, 0), (r * 0.8, 0.07), (r, 0.24), (r * 0.88, 0.4), (r * 0.5, 0.5), (r * 0.45, v["height"])]
-        zb.lathe(bm, prof, segments=32, center=(v["x"], cyc, top))
+        h = v["height"]
+        # Ovoid urn measured from the reference: narrow foot, widest just under half height, short neck, rolled lip.
+        prof = [(r * 0.62, 0), (r * 0.7, 0.01 * h), (r * 0.86, 0.12 * h), (r * 0.97, 0.3 * h), (r, 0.45 * h), (r * 0.95, 0.6 * h),
+                (r * 0.78, 0.75 * h), (r * 0.55, 0.86 * h), (r * 0.44, 0.92 * h), (r * 0.45, 0.97 * h), (r * 0.52, h), (r * 0.42, h)]
+        zb.lathe(bm, prof, segments=48, center=(v["x"], cyc, top))
         zb.to_object("Vase", bm, m["vase"], self.fixtures, smooth=True)
         self.foliage(Vector((v["x"], cyc, top + v["height"] - 0.03)), v)
 
     def foliage(self, base, v):
+        """A dense fan of dried branches: stems that fork, each twig carrying small rust leaves (single quads)."""
         import random
 
         rnd = random.Random(7)
         stems, leaves = bmesh.new(), bmesh.new()
-        spread = v.get("spread", 0.6)
-        for i in range(16):
-            ang = 2 * math.pi * i / 16 + rnd.uniform(-0.2, 0.2)
-            tilt = rnd.uniform(0.25, 1.05)
-            length = v["branches"] * rnd.uniform(0.65, 1.0)
-            d = Vector((math.cos(ang) * math.sin(tilt) * spread / 0.6, math.sin(ang) * math.sin(tilt) * 0.55, math.cos(tilt)))
-            d.normalize()
-            pts = []
-            for k in range(7):
-                t = k / 6
-                droop = -0.18 * t * t * math.sin(tilt)
-                pts.append(base + d * (length * t) + Vector((0, 0, droop)))
+        spread = v.get("spread", 1.2)
+
+        def stem(p0, d, length, radius, depth):
+            pts = [p0]
+            bend = Vector((rnd.uniform(-0.25, 0.25), rnd.uniform(-0.1, 0.1), 0))
+            for k in range(1, 6):
+                t = k / 5
+                pts.append(p0 + d * (length * t) + bend * (length * t * t) + Vector((0, 0, -0.08 * length * t * t)))
             for a, b in zip(pts, pts[1:]):
-                mid, seg = (a + b) / 2, b - a
-                verts = zb.add_cylinder(stems, 0.004, seg.length, (0, 0, 0), segments=5)
-                rot = seg.to_track_quat("Z", "Y").to_matrix()
-                bmesh.ops.rotate(stems, cent=(0, 0, 0), matrix=rot, verts=verts)
-                bmesh.ops.translate(stems, vec=mid, verts=verts)
-            for k in range(2, 7):
-                for _ in range(3 if k < 6 else 5):
-                    p = pts[k] + Vector((rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05), rnd.uniform(-0.04, 0.05)))
-                    verts = zb.add_sphere(leaves, rnd.uniform(0.018, 0.03), (0, 0, 0), u=6, v=4)
-                    bmesh.ops.scale(leaves, vec=Vector((1.0, 0.45, 0.3)), verts=verts)
-                    bmesh.ops.rotate(leaves, cent=(0, 0, 0), matrix=Matrix.Rotation(rnd.uniform(0, math.pi), 3, "Z") @ Matrix.Rotation(rnd.uniform(-0.8, 0.8), 3, "X"), verts=verts)
-                    bmesh.ops.translate(leaves, vec=p, verts=verts)
+                seg = b - a
+                verts = zb.add_cylinder(stems, radius, seg.length, (0, 0, 0), segments=4)
+                bmesh.ops.rotate(stems, cent=(0, 0, 0), matrix=seg.to_track_quat("Z", "Y").to_matrix(), verts=verts)
+                bmesh.ops.translate(stems, vec=(a + b) / 2, verts=verts)
+            for k in range(1, 6):
+                for _ in range(7 if depth < 2 else 3):
+                    p = pts[k] + Vector((rnd.uniform(-0.045, 0.045), rnd.uniform(-0.04, 0.04), rnd.uniform(-0.03, 0.04)))
+                    sz = rnd.uniform(0.018, 0.032)
+                    q = [Vector((0, -sz * 0.45, 0)), Vector((sz, 0, 0.002)), Vector((0, sz * 0.45, 0)), Vector((-sz * 0.6, 0, 0))]
+                    rot = Matrix.Rotation(rnd.uniform(0, 2 * math.pi), 3, "Z") @ Matrix.Rotation(rnd.uniform(-1.1, 1.1), 3, "X")
+                    leaves.faces.new([leaves.verts.new(p + rot @ c) for c in q])
+            if depth:
+                for k in ((2, 3, 4) if depth > 1 else (3, 4)):
+                    side = Vector((d.y, -d.x, 0)).normalized() * rnd.choice((-1, 1))
+                    nd = (d + side * rnd.uniform(0.4, 0.8) + Vector((0, 0, rnd.uniform(0.0, 0.3)))).normalized()
+                    stem(pts[k], nd, length * rnd.uniform(0.3, 0.45), radius * 0.6, depth - 1)
+
+        n = 26
+        for i in range(n):
+            # A fan, wide left to right and shallow front to back, as in the reference.
+            ang = math.pi * (i + 0.5) / n + rnd.uniform(-0.06, 0.06)
+            tilt = rnd.uniform(0.15, 0.95) * (0.5 + 0.5 * abs(math.cos(ang)))
+            d = Vector((math.cos(ang) * math.sin(tilt + 0.25) * spread / 1.2, rnd.uniform(-0.25, 0.25) * math.sin(tilt), math.cos(tilt)))
+            d.normalize()
+            stem(base, d, v["branches"] * rnd.uniform(0.6, 1.0), 0.003, 2)
         zb.to_object("Vase_Stems", stems, m_or(self.mats, "branch"), self.fixtures)
         zb.to_object("Vase_Foliage", leaves, m_or(self.mats, "foliage"), self.fixtures)
 
@@ -638,6 +658,7 @@ def main():
     store.build()
 
     store_objs = [o for o in bpy.context.scene.objects]
+    zb.apply_box_uvs(list(bpy.data.objects))
     out = zb.export_glb(args.out, selection=store_objs, scene_extras=store.scene_extras())
     print(f"[store] {len(store_objs)} objects, {store.slot_count} product slots -> {out} ({out.stat().st_size} bytes)")
 
@@ -656,6 +677,7 @@ def main():
         stand_cfg = zb.load_config(args.stand_config)
         st = cfg["prestige_stand"]
         build_stand.build_stand(stand_cfg, zb.collection("PrestigeStand"), (*st["position"], 0), st["rotation_deg"])
+        zb.apply_box_uvs(list(zb.collection("PrestigeStand").all_objects))
     if args.blend:
         zb.save_blend(args.blend)
     if args.render:

@@ -61,13 +61,38 @@ def collection(name, parent=None):
 # --------------------------------------------------------------------------- materials
 
 
+TEXTURE_DIR = Path(__file__).resolve().parents[2] / "build" / "textures"
+
+
 def make_material(name, spec):
     mat = bpy.data.materials.new(name)
     if hasattr(mat, "use_nodes") and not mat.use_nodes:
         mat.use_nodes = True
-    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    nt = mat.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
     color = (*spec["color"], 1.0)
     bsdf.inputs["Base Color"].default_value = color
+    if spec.get("image"):  # a fixed image on the mesh's own UVs (the label atlas)
+        tex = nt.nodes.new("ShaderNodeTexImage")
+        tex.image = bpy.data.images.load(str(spec["image"]), check_existing=True)
+        nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    if spec.get("texture"):
+        # Tileable procedural texture (blender/lib/textures.py) on box-projected UVs (apply_box_uvs).
+        import textures
+
+        col_p, nrm_p = textures.ensure(spec["texture"], TEXTURE_DIR)
+        tex = nt.nodes.new("ShaderNodeTexImage")
+        tex.image = bpy.data.images.load(str(col_p), check_existing=True)
+        nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+        if nrm_p and spec.get("normal_strength", 1.0) > 0:
+            ntex = nt.nodes.new("ShaderNodeTexImage")
+            ntex.image = bpy.data.images.load(str(nrm_p), check_existing=True)
+            ntex.image.colorspace_settings.name = "Non-Color"
+            nmap = nt.nodes.new("ShaderNodeNormalMap")
+            nmap.inputs["Strength"].default_value = spec.get("normal_strength", 1.0)
+            nt.links.new(ntex.outputs["Color"], nmap.inputs["Color"])
+            nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+        mat["zb_tile"] = spec.get("tile", 1.0)
     bsdf.inputs["Roughness"].default_value = spec.get("roughness", 0.6)
     bsdf.inputs["Metallic"].default_value = spec.get("metallic", 0.0)
     if spec.get("transmission"):
@@ -78,6 +103,33 @@ def make_material(name, spec):
         bsdf.inputs["Emission Strength"].default_value = spec["emission"]
     mat.diffuse_color = color
     return mat
+
+
+def apply_box_uvs(objects):
+    """Box-project UVs for every polygon that uses a textured material (one with zb_tile): each face
+    takes the two world axes across its dominant normal, divided by the material's tile size in
+    metres. Side faces get (horizontal, height), so travertine beds run level and pine grain runs up."""
+    for obj in objects:
+        if obj.type != "MESH" or not any(m and "zb_tile" in m for m in obj.data.materials):
+            continue
+        me = obj.data
+        tiles = [m["zb_tile"] if (m and "zb_tile" in m) else 1.0 for m in me.materials]
+        uv = me.uv_layers.new(name="UVMap") if not me.uv_layers else me.uv_layers[0]
+        mw = obj.matrix_world
+        rot = mw.to_3x3()
+        for poly in me.polygons:
+            n = rot @ poly.normal
+            ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+            t = tiles[poly.material_index] if poly.material_index < len(tiles) else 1.0
+            for li in poly.loop_indices:
+                co = mw @ me.vertices[me.loops[li].vertex_index].co
+                if az >= ax and az >= ay:
+                    u, v = co.x, co.y
+                elif ax >= ay:
+                    u, v = co.y, co.z
+                else:
+                    u, v = co.x, co.z
+                uv.data[li].uv = (u / t, v / t)
 
 
 def make_materials(specs, prefix):

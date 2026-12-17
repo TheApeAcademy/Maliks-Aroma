@@ -363,6 +363,7 @@ def main():
     if args.blend:
         zb.save_blend(args.blend)
     stand_objs = [root] + list(root.children_recursive)
+    zb.apply_box_uvs(list(bpy.data.objects))
     out = zb.export_glb(args.out, selection=stand_objs)
     print(f"[stand] {len(stand_objs)} objects, {n} bottle slots -> {out} ({out.stat().st_size} bytes)")
 
