@@ -160,28 +160,50 @@ def trunk_radius(cfg, h):
 # --------------------------------------------------------------------------- shelves and branches
 
 
-def sweep(bm, path, r0, r1, segs=12):
+def sweep(bm, path, r0, r1, segs=12, radii=None):
+    """Tube along a path. radii (one per path point) overrides the linear r0 -> r1 taper."""
     rings = []
     n = len(path)
+    prev_side = None
     for i, p in enumerate(path):
         tan = (path[min(i + 1, n - 1)] - path[max(i - 1, 0)]).normalized()
-        side = tan.cross(Vector((0, 0, 1)))
+        side = tan.cross(Vector((0, 0, 1))) if prev_side is None else tan.cross(prev_side.cross(tan))
         if side.length < 1e-4:
             side = Vector((1, 0, 0))
         side.normalize()
+        prev_side = side
         up = side.cross(tan).normalized()
-        r = r0 + (r1 - r0) * i / (n - 1)
+        r = radii[i] if radii else r0 + (r1 - r0) * i / (n - 1)
         ring = []
-        for s in range(segs):
-            a = 2 * math.pi * s / segs
+        for s_ in range(segs):
+            a = 2 * math.pi * s_ / segs
             ring.append(bm.verts.new(p + side * math.cos(a) * r + up * math.sin(a) * r))
         rings.append(ring)
     for a in range(n - 1):
-        for s in range(segs):
-            t = (s + 1) % segs
-            bm.faces.new((rings[a][s], rings[a][t], rings[a + 1][t], rings[a + 1][s]))
+        for s_ in range(segs):
+            t = (s_ + 1) % segs
+            bm.faces.new((rings[a][s_], rings[a][t], rings[a + 1][t], rings[a + 1][s_]))
     bm.faces.new(list(reversed(rings[0])))
     bm.faces.new(rings[-1])
+
+
+def branch_path(p0, p3, out_dir, seed, samples=28):
+    """Natural branch from the trunk (p0) to a shelf underside (p3): a cubic curve that leaves the
+    trunk outward and slightly down before sweeping up, with a gentle S-wobble and knuckles."""
+    up = Vector((0, 0, 1))
+    side = out_dir.cross(up).normalized()
+    p1 = p0 + out_dir * 0.06 + up * 0.06 + side * 0.02 * math.sin(seed * 1.7)
+    p2 = p3 + up * -0.12 + out_dir * -0.06 + side * -0.025 * math.cos(seed * 2.3)
+    pts, radii_noise = [], []
+    for i in range(samples):
+        t = i / (samples - 1)
+        q = (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3
+        env = math.sin(math.pi * t)  # wobble fades out at both joints
+        q += side * 0.012 * env * math.sin(t * 7.0 + seed)
+        q += up * 0.008 * env * noise.noise(Vector((t * 4.0, seed, 0.3)))
+        pts.append(q)
+        radii_noise.append(noise.noise(Vector((t * 6.0, seed * 1.3, 1.7))))
+    return pts, radii_noise
 
 
 def build_shelves(cfg, mats, coll, z0, root):
@@ -211,16 +233,27 @@ def build_shelves(cfg, mats, coll, z0, root):
 
         if s["id"] in cfg.get("unsupported_shelves", []):
             continue
-        # Branch arm: leaves the trunk below the shelf and curves up into its underside.
+        # Branch arm: leaves the trunk below the shelf and curves up into its underside, flaring at
+        # both joints, with knuckles along its length like the carved arms in the photo.
         h0 = s["height"] - br["drop"]
-        rt = trunk_radius(cfg, h0) * 0.7
         dx, dy = polar(1.0, s["azimuth"])
+        out_dir = Vector((dx, dy, 0))
+        rt = trunk_radius(cfg, h0) * 0.75
         p0 = Vector((dx * rt, dy * rt, z0 + h0))
-        p2 = Vector((cx * 0.95, cy * 0.95, top - th))
-        p1 = Vector((dx * (rt + 0.06), dy * (rt + 0.06), z0 + h0 + 0.02))
-        path = [(1 - t) ** 2 * p0 + 2 * (1 - t) * t * p1 + t * t * p2 for t in (i / 14 for i in range(15))]
+        p3 = Vector((cx * 0.92, cy * 0.92, top - th + 0.004))
+        seed = sum(ord(c) for c in s["id"]) * 0.37
+        path, rn = branch_path(p0, p3, out_dir, seed)
+        r_base, r_tip = br["radius"], br.get("tip_radius", br["radius"] * 0.75)
+        radii = []
+        for i, nz in enumerate(rn):
+            t = i / (len(rn) - 1)
+            r = r_base + (r_tip - r_base) * t
+            r *= 1.0 + 0.16 * nz                                  # knuckles
+            r *= 1.0 + 0.9 * max(0.0, 1 - t / 0.18) ** 2           # collar into the trunk
+            r *= 1.0 + 0.45 * max(0.0, (t - 0.85) / 0.15) ** 2     # flare under the shelf
+            radii.append(r)
         bm = bmesh.new()
-        sweep(bm, path, br["radius"], br.get("tip_radius", br["radius"] * 0.75))
+        sweep(bm, path, r_base, r_tip, segs=14, radii=radii)
         arm = zb.to_object(f"Branch_{s['id']}", bm, mats["pine"], coll, {"zb_type": "stand-branch"}, smooth=True)
         arm.parent = root
     if dh:

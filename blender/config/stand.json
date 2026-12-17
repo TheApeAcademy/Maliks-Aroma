@@ -90,7 +90,7 @@
     {"id": "B5", "height": 0.55, "azimuth": 140, "offset": 0.22, "diameter": 0.47, "inferred": true},
     {"id": "B6", "height": 0.31, "azimuth": -140, "offset": 0.22, "diameter": 0.46, "inferred": true}
   ],
-  "branch": {"radius": 0.04, "tip_radius": 0.03, "drop": 0.16},
+  "branch": {"radius": 0.036, "tip_radius": 0.028, "drop": 0.3},
   "unsupported_shelves": ["T1"],
   "bottles": {
     "shapes": {
