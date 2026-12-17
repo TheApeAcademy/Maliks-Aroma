@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { brand } from "@/brand";
 import { sound } from "./sound";
 import { portalLabels } from "./StoryPortal";
-import { storyState } from "./state";
+import { storyNav, storyState } from "./state";
 import { chapterAt, S, STORY_LENGTH } from "./timeline";
 
 gsap.registerPlugin(SplitText);
@@ -25,14 +25,14 @@ const BEATS: Beat[] = [
   { at: 2.35, out: 3.25, className: "beat beat--center beat--quiet", italic: "with a single drop." },
   ...brand.chapters.slice(0, 3).map((c, i): Beat => {
     const at = [S.house + 0.15, S.growEnd + 0.15, 15.75][i];
-    return { at, out: at + 1.05, className: `beat beat--title beat--${i % 2 ? "right" : "left"}`, kicker: `${c.number} · ${c.label}`, title: c.title, italic: c.italic, body: c.body };
+    return { at, out: at + 1.05, className: `beat beat--title beat--${i % 2 ? "right" : "left"}`, kicker: c.number, title: c.title, italic: c.italic, body: c.body };
   }),
   ...brand.moods.map((m, i): Beat => {
     const at = S.moods[i] + 0.05;
-    return { at, out: at + 0.75, className: "beat beat--mood", kicker: `${brand.chapters[3].number} · ${brand.chapters[3].label}`, italic: m.name, body: m.line };
+    return { at, out: at + 0.75, className: "beat beat--mood", kicker: brand.chapters[3].number, italic: m.name, body: m.line };
   }),
   { at: S.choose, out: S.archOpen[0] + 0.2, className: "beat beat--title beat--center", title: brand.chapters[3].title, italic: brand.chapters[3].italic },
-  { at: S.dial + 0.1, out: S.dialTurn[0] + 0.1, className: "beat beat--title beat--left", kicker: `${brand.chapters[4].number} · ${brand.chapters[4].label}`, title: brand.chapters[4].title, italic: brand.chapters[4].italic, body: brand.chapters[4].body },
+  { at: S.dial + 0.1, out: S.dialTurn[0] + 0.1, className: "beat beat--title beat--left", kicker: brand.chapters[4].number, title: brand.chapters[4].title, italic: brand.chapters[4].italic, body: brand.chapters[4].body },
 ];
 
 export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: () => void }) {
@@ -48,12 +48,17 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
     document.documentElement.classList.add("story-mode");
     window.scrollTo(0, 0);
     storyState.target = storyState.s = 0;
-    const l = new Lenis({ lerp: 0.075, smoothWheel: true, wheelMultiplier: 0.8 });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const l = new Lenis({ lerp: reduce ? 1 : 0.075, smoothWheel: !reduce, wheelMultiplier: 0.8 });
     lenis.current = l;
     if (!enteredOnce) l.stop();
+    // One story unit in pixels, from the real scroll range, so phones whose toolbar
+    // changes the viewport height still reach the end of the film.
+    const unit = () => Math.max(1, l.limit / STORY_LENGTH);
+    storyNav.scrollTo = (s: number) => l.scrollTo(s * unit(), { duration: 3.2, easing: (t: number) => 1 - Math.pow(1 - t, 3) });
     setSoundOn(sound.on);
     l.on("scroll", ({ scroll }: { scroll: number }) => {
-      storyState.target = scroll / window.innerHeight;
+      storyState.target = Math.min(STORY_LENGTH, scroll / unit());
     });
     const tick = (time: number) => l.raf(time * 1000);
     gsap.ticker.add(tick);
@@ -114,7 +119,7 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
       const footer = el.querySelector<HTMLElement>(".story-footer");
       if (footer) {
         tl.set(footer, { autoAlpha: 0 }, 0).set(footer, { autoAlpha: 1 }, S.footer);
-        tl.fromTo(footer.querySelectorAll(".footer__word, .footer__dot, .footer__line"), { opacity: 0, filter: "blur(16px)", y: 30 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.5, stagger: 0.12 }, S.footer);
+        tl.fromTo(footer.querySelectorAll(".footer__word, .footer__dot, .footer__line"), { opacity: 0, filter: "blur(16px)", y: 30 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.35, stagger: { amount: 0.25 } }, S.footer);
       }
       const hint = el.querySelector(".scroll-hint");
       if (hint) tl.to(hint, { opacity: 0, duration: 0.3 }, 0.2);
@@ -183,7 +188,8 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
       x(e.clientX);
       y(e.clientY);
       const hot = (e.target as HTMLElement | null)?.closest("a, button");
-      ring.classList.toggle("cursor--hot", !!hot);
+      ring.classList.toggle("cursor--hot", !!hot || !!storyNav.hover);
+      ring.dataset.label = storyNav.hover ? "Discover" : "";
       ring.style.opacity = "1";
     };
     window.addEventListener("pointermove", move);
@@ -275,7 +281,7 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
 
       <div className="cursor" aria-hidden />
 
-      <div className={`threshold ${entered ? "threshold--gone" : ""}`} role="dialog" aria-label={`${brand.name}: enter`}>
+      <div className={`threshold ${entered ? "threshold--gone" : ""}`} role="dialog" aria-modal="true" aria-label={`${brand.name}: enter`}>
         <div className="threshold__mark" style={{ ["--p" as string]: `${pct}%` }}>
           <img className="threshold__base" src={brand.mark} alt="" />
           <img className="threshold__fill" src={brand.mark} alt="" />

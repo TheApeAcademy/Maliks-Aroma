@@ -7,6 +7,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
+  type Material,
   Color,
   CylinderGeometry,
   InstancedMesh,
@@ -29,7 +30,7 @@ import { storyUniforms } from "@/lib/reveal";
 import type { World } from "@/lib/types";
 import { sound } from "./sound";
 import { StoryPortal } from "./StoryPortal";
-import { postState, storyState } from "./state";
+import { heroState, postState, storyNav, storyState } from "./state";
 import {
   beamStrength,
   cameraAt,
@@ -137,9 +138,69 @@ const dustFrag = /* glsl */ `
 
 export function StoryRig({ exposure, world }: { exposure: number; world: World }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
+  const raycaster = useThree((s) => s.raycaster);
+  const scene = useThree((s) => s.scene);
+
+  // Any bottle in the film can be picked: hover names it, a click sends the visitor to its portal.
+  useEffect(() => {
+    const ndc = new Vector2();
+    const slots: Object3D[] = [];
+    scene.traverse((o) => void (o.userData.zb_type === "product-slot" && slots.push(o)));
+    const pick = (e: MouseEvent) => {
+      const s = storyState.s;
+      if (s < S.house || s > S.choose - 0.2) return null;
+      if ((e.target as HTMLElement | null)?.closest("a, button")) return null;
+      ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      // Only the bottles are tested (the hidden originals on the pick layer): cheap enough for hover.
+      const hit = raycaster.intersectObjects(slots, true)[0];
+      if (!hit || hit.distance > 4) return null;
+      for (let o: Object3D | null = hit.object; o; o = o.parent)
+        if (o.userData.zb_type === "product-slot") return o.userData as { product_id?: string; product_name?: string };
+      return null;
+    };
+    let last = 0;
+    const move = (e: PointerEvent) => {
+      const now = performance.now();
+      if (now - last < 90) return;
+      last = now;
+      storyNav.hover = pick(e)?.product_name ?? "";
+    };
+    const click = (e: MouseEvent) => {
+      const u = pick(e);
+      if (!u?.product_id) return;
+      heroState.set(u.product_id);
+      storyNav.hover = "";
+      storyNav.scrollTo(S.choose + 0.35);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("click", click);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("click", click);
+      storyNav.hover = "";
+    };
+  }, [raycaster, camera, scene]);
   const size = useThree((s) => s.size);
   const dpr = useThree((s) => s.viewport.dpr);
   const gain = Math.pow(2, -exposure); // scene values are linear light before the store's exposure
+  const reduceMotion = useRef(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const set = () => (reduceMotion.current = mq.matches);
+    set();
+    mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, []);
+  // The story changes the lens; give explore mode back the Canvas default when the film unmounts.
+  useEffect(
+    () => () => {
+      const cam = camera as PerspectiveCamera;
+      cam.fov = 62;
+      cam.updateProjectionMatrix();
+    },
+    [camera],
+  );
 
   const parts = useMemo(() => {
     const radial = radialTexture();
@@ -201,7 +262,7 @@ export function StoryRig({ exposure, world }: { exposure: number; world: World }
     const splashN = 34;
     const splashGeo = new SphereGeometry(1, 12, 8);
     const splashMat = new MeshPhysicalMaterial({
-      color: "#d98b2b", roughness: 0.05, metalness: 0, clearcoat: 1, emissive: RIM, emissiveIntensity: 0.08 * gain, envMapIntensity: 1.5,
+      color: "#b8641a", roughness: 0.02, metalness: 0, clearcoat: 1, emissive: RIM, emissiveIntensity: 0.03 * gain, envMapIntensity: 1.8,
     });
     const splash = new InstancedMesh(splashGeo, splashMat, splashN);
     splash.frustumCulled = false;
@@ -245,6 +306,9 @@ export function StoryRig({ exposure, world }: { exposure: number; world: World }
       for (const m of [parts.beam, parts.dust, parts.pool, parts.flash, parts.crystal, parts.brass, parts.oil, wordMat]) m.dispose();
       for (const g of [parts.beamGeo, parts.dustGeo, parts.stopperGeo, parts.rodGeo, parts.dropGeo]) g.dispose();
       parts.radial.dispose();
+      wordMat.alphaMap?.dispose();
+      parts.splash.geometry.dispose();
+      (parts.splash.material as Material).dispose();
       parts.splash.dispose();
       // Leave the room fully lit for explore mode.
       storyUniforms.zbRevealRadius.value = 1000;
@@ -269,7 +333,7 @@ export function StoryRig({ exposure, world }: { exposure: number; world: World }
 
   useFrame((state, dt) => {
     // Follow the scroll with extra easing (a flick of the wheel still plays as a glide).
-    const k = 1 - Math.exp(-Math.min(dt, 0.1) * 3.2);
+    const k = reduceMotion.current ? 1 : 1 - Math.exp(-Math.min(dt, 0.1) * 3.2);
     storyState.s += (storyState.target - storyState.s) * k;
     if (Math.abs(storyState.target - storyState.s) < 1e-4) storyState.s = storyState.target;
     const s = storyState.s;
@@ -327,7 +391,7 @@ export function StoryRig({ exposure, world }: { exposure: number; world: World }
     const fl = refs.flash.current;
     if (fl) {
       const f = s < S.impact ? 0 : Math.exp(-range(s, S.impact, S.impact + 1.0) * 5) * (1 - range(s, S.impact + 0.9, S.impact + 1.0));
-      parts.flash.opacity = f;
+      parts.flash.opacity = reduceMotion.current ? f * 0.3 : f;
       fl.visible = f > 0.002;
       fl.scale.setScalar(0.25 + 0.6 * range(s, S.impact, S.impact + 0.6));
     }
@@ -336,7 +400,7 @@ export function StoryRig({ exposure, world }: { exposure: number; world: World }
     if (parts.splash.visible) {
       parts.seeds.forEach((d, i) => {
         const yy = d.vv * t - 4.9 * t * t;
-        const shrink = yy < 0 ? 0 : 1 - range(t, 0.35, 0.6);
+        const shrink = yy < 0 ? 0 : (1 - range(t, 0.35, 0.6)) * smooth(range(t, 0.01, 0.05));
         tmp.o.position.set(IMPACT.x + Math.cos(d.a) * d.vh * t, Math.max(yy, 0) + d.r, IMPACT.z + Math.sin(d.a) * d.vh * t);
         const v = Math.hypot(d.vh, d.vv - 9.8 * t);
         tmp.o.scale.set(d.r * shrink, d.r * shrink * (1 + v * 0.6), d.r * shrink);

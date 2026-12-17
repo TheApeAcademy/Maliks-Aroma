@@ -11,11 +11,11 @@ export const brand = {
   colors: { ink: "#f4ede4", gold: "#e8c787", night: "#0b0909" },
   tagline: "Perfume oils",
   chapters: [
-    { id: "house", number: "01", label: "The house", title: "The house,", italic: "of oud.", body: "Every bottle in this room was poured by hand." },
-    { id: "stand", number: "02", label: "The stand", title: "Grown,", italic: "not made.", body: "A prestige stand carved like a tree, its branches holding the rarest oils." },
-    { id: "walls", number: "03", label: "The walls", title: "Every drop,", italic: "a memory.", body: "Two hundred oils, arranged like a library of moments." },
+    { id: "house", number: "01", label: "The house", title: "The house,", italic: "of scent.", body: "A room built around a single drop." },
+    { id: "stand", number: "02", label: "The stand", title: "Grown,", italic: "not made.", body: "A stand carved like a tree, its branches holding the oils." },
+    { id: "walls", number: "03", label: "The walls", title: "Every drop,", italic: "a memory.", body: "Shelf after shelf, arranged like a library of moments." },
     { id: "scent", number: "04", label: "Find your scent", title: "Choose", italic: "yours.", body: "Three moods. One of them is you." },
-    { id: "collection", number: "05", label: "The collection", title: "The collection,", italic: "turned by hand.", body: "Every oil in the house, one turn away." },
+    { id: "collection", number: "05", label: "The collection", title: "The collection,", italic: "turned by hand.", body: "Turn the dial. Meet them one by one." },
   ],
   notes: ["Oud", "Saffron", "Amber", "Leather", "Rose", "Musk", "Vanilla", "Sandalwood"],
   moods: [

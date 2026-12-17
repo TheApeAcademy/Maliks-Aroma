@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AdditiveBlending,
   BackSide,
@@ -37,11 +37,9 @@ import {
   BoxGeometry,
 } from "three";
 import type { Product, World } from "@/lib/types";
-import { storyState } from "./state";
+import { heroState, storyState } from "./state";
 import { DIAL_CENTER_V, lerp, PORTAL, range, S, smooth, toReal } from "./timeline";
 
-/** The bottle that opens the portal, unless the visitor picks another. */
-const DEFAULT_HERO = "oud-vault";
 
 /** A free-standing copy of a product (its own materials: the story light must not touch it). */
 function cloneProduct(p: Product, targetHeight: number): { obj: Group; height: number; liquid: Color } {
@@ -166,16 +164,22 @@ export function StoryPortal({ world, gain }: { world: World; gain: number }) {
   const { gl, scene, size, camera } = useThree();
   const dpr = useThree((s) => s.viewport.dpr);
 
+  const [heroId, setHeroId] = useState(heroState.id);
+  useEffect(() => {
+    heroState.listeners.add(setHeroId);
+    return () => void heroState.listeners.delete(setHeroId);
+  }, []);
+
   const set = useMemo(() => {
     const products = world.products;
-    const hero = products.find((p) => p.id === DEFAULT_HERO) ?? products[0];
+    const hero = products.find((p) => p.id === heroId) ?? products[0];
     const heroClone = cloneProduct(hero, 0.2);
     const lc = heroClone.liquid.clone();
     const hsl = { h: 0, s: 0, l: 0 };
     lc.getHSL(hsl);
     const deep = new Color().setHSL(hsl.h, Math.min(1, hsl.s * 0.9 + 0.1), 0.06);
     const rich = new Color().setHSL(hsl.h, Math.min(1, hsl.s * 0.8 + 0.15), 0.32);
-    Object.assign(portalLabels.hero, { name: hero.name, collection: hero.collection, meta: `Perfume oil${hero.sizeMl ? ` · ${hero.sizeMl} ml` : ""}`, ...hero.notes });
+    Object.assign(portalLabels.hero, { name: hero.name, collection: hero.collection, meta: "Perfume oil", ...hero.notes });
 
     // Sky: smoke in the oil's colour, turning to dark walnut for the dial.
     const sky = new ShaderMaterial({
@@ -193,9 +197,9 @@ export function StoryPortal({ world, gain }: { world: World; gain: number }) {
     const noteMats = [
       new MeshStandardMaterial({ color: "#e8c787", metalness: 1, roughness: 0.18, emissive: new Color(1, 0.7, 0.35), emissiveIntensity: 0.12 * gain, envMapIntensity: 1.8 }),
       new MeshPhysicalMaterial({ color: rich.clone().offsetHSL(0, 0, 0.12), roughness: 0.15, clearcoat: 1, envMapIntensity: 1.4 }),
-      new MeshPhysicalMaterial({ color: new Color(0.12, 0.07, 0.04), roughness: 0.35, clearcoat: 0.6, envMapIntensity: 1.2 }),
+      new MeshStandardMaterial({ color: new Color(0.16, 0.09, 0.05), roughness: 0.7, envMapIntensity: 0.4 }),
     ];
-    const noteGeos = [new OctahedronGeometry(0.009), new IcosahedronGeometry(0.016, 1), new BoxGeometry(0.02, 0.02, 0.02)];
+    const noteGeos = [new OctahedronGeometry(0.009), new IcosahedronGeometry(0.016, 1), new BoxGeometry(0.012, 0.012, 0.012)];
     const perBand = 14;
     const notes = noteMats.map((m, b) => {
       const im = new InstancedMesh(noteGeos[b], m, perBand);
@@ -272,12 +276,27 @@ export function StoryPortal({ world, gain }: { world: World; gain: number }) {
       hero, heroClone, sky, skyGeo, nameMat, nameGeo, notes, noteSeeds, smoke, smokeMat, rt, archGeo, archMat, rimGeo, rimMat, portalCam,
       pine, brass, dialGeo, ringGeo, dialProducts, dialBottles,
     };
-  }, [world, gain, scene]);
+  }, [world, gain, scene, heroId]);
 
   useEffect(
     () => () => {
       set.rt.dispose();
+      (set.nameMat.alphaMap as CanvasTexture | null)?.dispose();
+      set.dialBottles.forEach((b) => b.obj.removeFromParent());
       for (const m of [set.sky, set.nameMat, set.smokeMat, set.archMat, set.rimMat, set.pine, set.brass]) m.dispose();
+      for (const g of [set.skyGeo, set.nameGeo, set.archGeo, set.rimGeo, set.dialGeo, set.ringGeo, set.smoke.geometry]) g.dispose();
+      set.notes.forEach((im) => {
+        im.geometry.dispose();
+        (im.material as Material).dispose();
+        im.dispose();
+      });
+      // Cloned bottles share geometry with the store, so only their own material copies go.
+      set.dialBottles.forEach((b) =>
+        b.obj.traverse((o) => {
+          const m = (o as Mesh).material;
+          if (m) (Array.isArray(m) ? m : [m]).forEach((x) => x.dispose());
+        }),
+      );
     },
     [set],
   );
@@ -306,15 +325,15 @@ export function StoryPortal({ world, gain }: { world: World; gain: number }) {
       const go = range(s, S.through[0], S.through[1]);
       const z = lerp(-1.45, PORTAL.heroVirtual.z, smooth(go));
       tmp.v.set(-0.15, lerp(0.95, 1.45, rise) - set.heroClone.height / 2, z);
-      if (s >= S.dial) {
-        // settle onto the dial's front slot
-        const d = smooth(range(s, S.dial, S.dial + 0.7));
-        tmp.d.copy(DIAL_CENTER_V).add(new Vector3(0, 0.025, PORTAL.dialRadius));
+      // settle onto the dial's front slot, matching the dial's own spin by the handoff
+      const d = s >= S.dial ? smooth(range(s, S.dial, S.dial + 0.7)) : 0;
+      if (d > 0) {
+        tmp.d.copy(DIAL_CENTER_V).add(new Vector3(0, 0.022, PORTAL.dialRadius));
         tmp.v.lerp(tmp.d, d);
       }
       toReal(tmp.v, s, tmp.r);
       hero.position.copy(tmp.r);
-      hero.rotation.set(0, t * 0.25 + s * 0.6, 0);
+      hero.rotation.set(0, t * 0.1 + (t * 0.15 + s * 0.6) * (1 - d), 0);
     }
 
     // World set: name, notes, smoke, dial.
@@ -326,7 +345,14 @@ export function StoryPortal({ world, gain }: { world: World; gain: number }) {
     const dialGroup = dialRef.current;
     const archGroup = archRef.current;
     const portalRoot = rootRef.current;
-    if (nameMesh) nameMesh.visible = inWorldSoon && nameOn > 0.001;
+    if (nameMesh) {
+      nameMesh.visible = inWorldSoon && nameOn > 0.001;
+      // Keep the whole name in frame on narrow (portrait) screens.
+      const cam = camera as PerspectiveCamera;
+      const dist = Math.max(0.2, cam.position.distanceTo(W));
+      const visW = 2 * dist * Math.tan((cam.fov * Math.PI) / 360) * cam.aspect;
+      nameMesh.scale.setScalar(Math.min(1, (visW * 0.92) / 0.82));
+    }
     const assemble = smooth(range(s, S.notes[0], S.notes[1]));
     const leave = smooth(range(s, S.dial - 0.2, S.dial + 0.5));
     set.notes.forEach((im, b) => {
@@ -360,7 +386,8 @@ export function StoryPortal({ world, gain }: { world: World; gain: number }) {
       dialGroup.visible = inWorldSoon && dialIn > 0.001;
       toReal(DIAL_CENTER_V, Math.max(s, S.world), tmp.r);
       dialGroup.position.set(tmp.r.x, tmp.r.y - (1 - dialIn) * 0.6, tmp.r.z);
-      dialGroup.rotation.y = angle;
+      // Turning the dial backwards brings bottle `front` to the camera side.
+      dialGroup.rotation.y = -angle;
       set.dialBottles.forEach((b, i) => {
         if (i === 0 && s < S.dial + 0.7) return; // the hero is still arriving
         const a = (i * Math.PI * 2) / PORTAL.dialCount;

@@ -41,7 +41,7 @@ test("the film plays from the threshold to the footer", async ({ page }) => {
     [0.5, null],
     [2.5, "with a single drop."],
     [5.5, null],
-    [8.8, "of oud."],
+    [8.8, "of scent."],
     [12.8, "not made."],
     [16.2, "a memory."],
     [17.3, "After Dark"],

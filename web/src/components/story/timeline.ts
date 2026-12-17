@@ -72,7 +72,7 @@ export const easeIn = (t: number) => t * t;
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 type Ease = "inOut" | "linear" | "in" | "out";
-type Key = { s: number; p: [number, number, number]; t: [number, number, number]; ease?: Ease };
+type Key = { s: number; p: [number, number, number]; t: [number, number, number]; ease?: Ease; stop?: boolean };
 
 const orbit = (deg: number, r: number, y: number): [number, number, number] => {
   const a = (deg * Math.PI) / 180;
@@ -84,9 +84,9 @@ const KEYS: Key[] = [
   { s: 0, p: [0.15, 0.5, 3.3], t: [0, 1.0, 0.4] },
   { s: 1.2, p: [0.12, 0.7, 3.2], t: [0, 1.6, 1.0] },
   { s: 2.2, p: [0.06, 2.95, 1.95], t: [0, 3.2, 1.25] },
-  { s: 2.9, p: [0.03, 3.18, 1.6], t: [0, 3.2, 1.25] },
+  { s: 2.9, p: [0.03, 3.18, 1.6], t: [0, 3.2, 1.25], stop: true },
   // 2.9 to 4.15: following the drop down (see fallCamera)
-  { s: 4.15, p: [0.03, 0.07, 1.62], t: [0, 0.03, 1.25] },
+  { s: 4.15, p: [0.03, 0.07, 1.62], t: [0, 0.03, 1.25], stop: true },
   { s: 4.9, p: [0.12, 0.42, 2.3], t: [0, 0.12, 1.0] },
   { s: 6.6, p: [0.3, 1.05, 3.15], t: [0, 1.0, 0.3] },
   { s: 8.2, p: [0.12, 1.6, 2.9], t: [0, 1.7, -3.6] },
@@ -96,9 +96,12 @@ const KEYS: Key[] = [
   { s: 11.8, p: orbit(-50, 1.8, 1.95), t: [0, 1.8, -0.3], ease: "linear" },
   { s: 12.5, p: [0.08, 3.55, -0.12], t: [0, 0.9, -0.32], ease: "out" },
   { s: 13.4, p: [-0.12, 3.5, -0.1], t: [0, 0.9, -0.32] },
-  { s: 14.3, p: [0.3, 1.6, -1.9], t: [-2.65, 1.6, -2.4] },
-  { s: 15.1, p: [0.25, 1.5, 0.7], t: [-2.65, 1.5, -1.1] },
-  { s: 15.6, p: [-0.2, 1.6, -1.0], t: [2.65, 1.7, -1.6] },
+  // The walls: down the stand's left side, along the left wall, then across the front to the right wall
+  // (kept clear of the stand's branches, which reach about 0.7 m from its trunk).
+  { s: 13.9, p: [-0.95, 2.75, -0.7], t: [-2.65, 1.6, -2.4] },
+  { s: 14.3, p: [-1.05, 1.6, -2.0], t: [-2.65, 1.55, -2.7] },
+  { s: 15.1, p: [-1.05, 1.5, 0.6], t: [-2.65, 1.5, -1.7] },
+  { s: 15.6, p: [1.05, 1.6, 0.35], t: [2.65, 1.7, -0.9] },
   { s: 16.4, p: [1.73, 1.75, -1.4], t: [2.13, 2.3, -3.5] },
   { s: 17.0, p: [-0.2, 1.55, -1.0], t: [-0.2, 1.25, -3.1] },
   { s: 19.4, p: [-0.15, 1.52, -0.95], t: [-0.2, 1.3, -3.1] },
@@ -108,10 +111,10 @@ const KEYS: Key[] = [
   { s: 22.0, p: [-0.15, 1.46, -2.38], t: [-0.15, 1.45, -3.3], ease: "out" },
   { s: 23.1, p: [0.2, 1.5, -2.42], t: [-0.15, 1.45, -2.95] },
   { s: 24.1, p: [-0.47, 1.55, -2.4], t: [-0.15, 1.45, -2.95] },
-  { s: 24.9, p: [-0.15, 1.72, -1.72], t: [-0.15, 0.9, -2.95] },
-  { s: 26.75, p: [-0.15, 1.74, -1.66], t: [-0.15, 0.9, -2.95] },
+  { s: 24.9, p: [-0.15, 1.72, -1.72], t: [-0.15, 0.76, -2.95] },
+  { s: 26.75, p: [-0.15, 1.74, -1.66], t: [-0.15, 0.76, -2.95], stop: true },
   // Home: the entrance, for the lights out.
-  { s: 26.8, p: [0.12, 1.6, 2.9], t: [0, 1.5, -3.6] },
+  { s: 26.8, p: [0.12, 1.6, 2.9], t: [0, 1.5, -3.6], stop: true },
   { s: 28.0, p: [0.12, 1.58, 3.0], t: [0, 1.5, -3.6] },
   { s: 29.5, p: [0.12, 1.55, 3.15], t: [0, 1.4, -3.6] },
 ];
@@ -129,7 +132,7 @@ const same = (a: Key, b: Key) => a.p.every((v, i) => v === b.p[i]) && a.t.every(
 
 /** Tangent at key i (Catmull-Rom), zero at the ends and next to holds so the camera never loops. */
 function tangent(keys: Key[], i: number, f: "p" | "t", c: number) {
-  if (i <= 0 || i >= keys.length - 1 || same(keys[i], keys[i - 1]) || same(keys[i], keys[i + 1])) return 0;
+  if (i <= 0 || i >= keys.length - 1 || keys[i].stop || same(keys[i], keys[i - 1]) || same(keys[i], keys[i + 1])) return 0;
   const span = (keys[i + 1].s - keys[i - 1].s) / 2;
   return ((keys[i + 1][f][c] - keys[i - 1][f][c]) / (keys[i + 1].s - keys[i - 1].s)) * span;
 }
@@ -181,6 +184,11 @@ export function cameraAt(s: number, pos: Vector3, tgt: Vector3) {
     sample(KEYS, KEYS[FALL_FROM].s, tmpA, tmpB);
     pos.lerpVectors(tmpA, pos, blendIn);
     tgt.lerpVectors(tmpB, tgt, blendIn);
+    // Land exactly on the impact key so there is no jump at the cut.
+    const land = smooth(range(s, S.impact - 0.25, S.impact));
+    sample(KEYS, S.impact, tmpA, tmpB);
+    pos.lerp(tmpA, land);
+    tgt.lerp(tmpB, land);
     return;
   }
   sample(KEYS, s, pos, tgt);
