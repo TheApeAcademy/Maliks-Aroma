@@ -32,7 +32,7 @@ const BEATS: Beat[] = [
     return { at, out: at + 0.75, className: "beat beat--mood", kicker: brand.chapters[3].number, italic: m.name, body: m.line };
   }),
   { at: S.choose, out: S.archOpen[0] + 0.2, className: "beat beat--title beat--center", title: brand.chapters[3].title, italic: brand.chapters[3].italic },
-  { at: S.dial + 0.1, out: S.dialTurn[0] + 0.1, className: "beat beat--title beat--left", kicker: brand.chapters[4].number, title: brand.chapters[4].title, italic: brand.chapters[4].italic, body: brand.chapters[4].body },
+  { at: S.dial - 0.05, out: S.dialTurn[0], className: "beat beat--title beat--quiet beat--left beat--top", kicker: brand.chapters[4].number, title: brand.chapters[4].title, italic: brand.chapters[4].italic, body: brand.chapters[4].body },
 ];
 
 export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: () => void }) {
@@ -55,7 +55,7 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
     // One story unit in pixels, from the real scroll range, so phones whose toolbar
     // changes the viewport height still reach the end of the film.
     const unit = () => Math.max(1, l.limit / STORY_LENGTH);
-    storyNav.scrollTo = (s: number) => l.scrollTo(s * unit(), { duration: 3.2, easing: (t: number) => 1 - Math.pow(1 - t, 3) });
+    storyNav.scrollTo = (s: number) => reduce ? l.scrollTo(s * unit(), { immediate: true }) : l.scrollTo(s * unit(), { duration: 3.2, easing: (t: number) => 1 - Math.pow(1 - t, 3) });
     setSoundOn(sound.on);
     l.on("scroll", ({ scroll }: { scroll: number }) => {
       storyState.target = Math.min(STORY_LENGTH, scroll / unit());
@@ -64,7 +64,7 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     // Read-only hooks for automated browser tests.
-    (window as unknown as { __zbStory?: unknown }).__zbStory = { state: storyState, lenis: l };
+    (window as unknown as { __zbStory?: unknown }).__zbStory = { state: storyState, lenis: l, nav: storyNav, unit };
     return () => {
       gsap.ticker.remove(tick);
       l.destroy();
@@ -184,16 +184,30 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
     if (!ring) return;
     const x = gsap.quickTo(ring, "x", { duration: 0.35, ease: "power3" });
     const y = gsap.quickTo(ring, "y", { duration: 0.35, ease: "power3" });
+    let onControl = false;
+    let shown = "";
     const move = (e: PointerEvent) => {
       x(e.clientX);
       y(e.clientY);
-      const hot = (e.target as HTMLElement | null)?.closest("a, button");
-      ring.classList.toggle("cursor--hot", !!hot || !!storyNav.hover);
-      ring.dataset.label = storyNav.hover ? "Discover" : "";
+      onControl = !!(e.target as HTMLElement | null)?.closest("a, button");
       ring.style.opacity = "1";
     };
+    // The bottle under the pointer is found by the 3D rig, so follow it every frame
+    // (it also clears the moment a bottle is chosen, without waiting for the pointer to move).
+    const sync = () => {
+      const label = storyNav.hover ? "Discover" : "";
+      const key = `${label}|${onControl}`;
+      if (key === shown) return;
+      shown = key;
+      ring.classList.toggle("cursor--hot", onControl || !!label);
+      ring.dataset.label = label;
+    };
     window.addEventListener("pointermove", move);
-    return () => window.removeEventListener("pointermove", move);
+    gsap.ticker.add(sync);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      gsap.ticker.remove(sync);
+    };
   }, []);
 
   const enter = (withSound: boolean) => {
@@ -220,7 +234,7 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
       <div className="story-spacer" style={{ height: `${(STORY_LENGTH + 1) * 100}svh` }} aria-hidden />
 
       <div className="story-ui">
-        <header className="masthead">
+        <header className="masthead" inert={!entered}>
           <a className="masthead__brand" href="#" onClick={(e) => { e.preventDefault(); lenis.current?.scrollTo(0, { duration: 2.5 }); }}>
             <img src={brand.mark} alt="" width={30} height={27} />
             <span>{brand.name}</span>

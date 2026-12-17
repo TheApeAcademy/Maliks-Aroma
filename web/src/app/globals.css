@@ -75,7 +75,7 @@ button.textbtn[aria-pressed="true"] { background: none; color: var(--ink); }
 
 .progress { position: absolute; top: 0; left: 0; right: 0; height: 1px; background: rgba(244, 237, 228, 0.08); }
 .progress span { display: block; height: 100%; background: var(--gold); transform-origin: 0 50%; transform: scaleX(0); }
-.chapter { position: absolute; left: clamp(1rem, 3vw, 2.4rem); bottom: clamp(1rem, 3vw, 2rem); margin: 0; font-size: 0.68rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted); opacity: 0; }
+.chapter { position: absolute; left: clamp(1rem, 3vw, 2.4rem); bottom: clamp(1rem, 3vw, 2rem); margin: 0; font-size: 0.68rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted); opacity: 0; text-shadow: 0 1px 2px rgba(10, 6, 4, 0.5), 0 2px 14px rgba(10, 6, 4, 0.6); }
 .chapter b { color: var(--gold); font-weight: 500; margin-right: 0.8rem; }
 .scroll-hint { position: absolute; left: 50%; bottom: clamp(1.2rem, 4vh, 2.4rem); transform: translateX(-50%); margin: 0; font-size: 0.62rem; letter-spacing: 0.34em; text-transform: uppercase; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
 .scroll-hint::after { content: ""; width: 1px; height: 38px; background: linear-gradient(var(--gold), transparent); animation: hint 2.2s ease-in-out infinite; transform-origin: top; }
@@ -100,6 +100,7 @@ button.textbtn[aria-pressed="true"] { background: none; color: var(--ink); }
 .beat--quiet h2 { font-size: clamp(1.8rem, 4vw, 3.2rem); }
 .beat--quiet .beat__italic { color: var(--ink); }
 .beat--title.beat--center { top: auto; bottom: clamp(5rem, 16vh, 10rem); transform: translateX(-50%); }
+.beat--top { top: clamp(5.5rem, 15vh, 9rem); bottom: auto; }
 .beat--mood { left: clamp(1.2rem, 6vw, 6rem); top: 50%; transform: translateY(-50%); }
 .beat--mood h2 { font-size: clamp(3rem, 9vw, 8rem); }
 
@@ -159,6 +160,14 @@ button.textbtn[aria-pressed="true"] { background: none; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .scroll-hint::after, .eq--on i { animation: none; }
   .story-ui * { filter: none !important; }
+}
+@media (max-width: 640px) {
+  /* Phones: the words sit low over the brightest part of the room, so shade the whole band under them. */
+  .beat--title::before, .beat--mood::before {
+    inset: -45% -12vw -35% -12vw;
+    background: linear-gradient(to top, rgba(10, 6, 4, 0.72), rgba(10, 6, 4, 0.45) 55%, rgba(10, 6, 4, 0));
+  }
+  .beat__body { color: rgba(244, 237, 228, 0.9); }
 }
 /* Lenis: no native scrolling (keys included) while the threshold holds the film. */
 html.lenis, html.lenis body { height: auto; }

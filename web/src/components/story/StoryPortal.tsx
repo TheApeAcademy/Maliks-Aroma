@@ -328,7 +328,7 @@ export function StoryPortal({ world, gain }: { world: World; gain: number }) {
       // settle onto the dial's front slot, matching the dial's own spin by the handoff
       const d = s >= S.dial ? smooth(range(s, S.dial, S.dial + 0.7)) : 0;
       if (d > 0) {
-        tmp.d.copy(DIAL_CENTER_V).add(new Vector3(0, 0.022, PORTAL.dialRadius));
+        tmp.d.copy(DIAL_CENTER_V).add(new Vector3(0, 0.022 + 0.035, PORTAL.dialRadius)); // slot height plus the front lift
         tmp.v.lerp(tmp.d, d);
       }
       toReal(tmp.v, s, tmp.r);
@@ -339,7 +339,7 @@ export function StoryPortal({ world, gain }: { world: World; gain: number }) {
     // World set: name, notes, smoke, dial.
     const W = PORTAL.world;
     const inWorldSoon = active && s >= S.archOpen[0];
-    const nameOn = smooth(range(s, S.name, S.name + 0.5)) * (1 - smooth(range(s, S.dial - 0.3, S.dial + 0.2)));
+    const nameOn = smooth(range(s, S.name, S.name + 0.5)) * (1 - smooth(range(s, S.dial - 0.45, S.dial - 0.05)));
     set.nameMat.color.setScalar(0).add(new Color(0.97, 0.92, 0.84).multiplyScalar(0.85 * gain * nameOn));
     const nameMesh = nameRef.current;
     const dialGroup = dialRef.current;

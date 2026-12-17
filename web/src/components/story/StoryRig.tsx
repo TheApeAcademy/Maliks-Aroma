@@ -136,6 +136,19 @@ const dustFrag = /* glsl */ `
     gl_FragColor = vec4(uColor * a * max(vTw, 0.0) * uStrength, 1.0);
   }`;
 
+function isShown(o: Object3D) {
+  for (let q: Object3D | null = o; q; q = q.parent) if (!q.visible) return false;
+  const m = o as Mesh;
+  if (!m.isMesh) return false;
+  // Glass does not hide what is behind it (the display counter, the shelves' fronts).
+  const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as Material & { transmission?: number };
+  return !(mat.transparent || (mat.transmission ?? 0) > 0);
+}
+function inSlot(o: Object3D) {
+  for (let q: Object3D | null = o; q; q = q.parent) if (q.userData.zb_type === "product-slot") return true;
+  return false;
+}
+
 export function StoryRig({ exposure, world }: { exposure: number; world: World }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const raycaster = useThree((s) => s.raycaster);
@@ -152,9 +165,17 @@ export function StoryRig({ exposure, world }: { exposure: number; world: World }
       if ((e.target as HTMLElement | null)?.closest("a, button")) return null;
       ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
       raycaster.setFromCamera(ndc, camera);
-      // Only the bottles are tested (the hidden originals on the pick layer): cheap enough for hover.
-      const hit = raycaster.intersectObjects(slots, true)[0];
-      if (!hit || hit.distance > 4) return null;
+      // The bottles are tested through their hidden originals on the pick layer.
+      const growY = storyUniforms.zbGrowY.value;
+      const hit = raycaster.intersectObjects(slots, true).find((h) => {
+        const mat = (h.object as Mesh).material;
+        const stand = (Array.isArray(mat) ? mat[0] : mat)?.userData.zbStand;
+        return !(stand && h.point.y > growY - 0.02); // the stand has not grown this branch yet
+      });
+      if (!hit || hit.distance > 7) return null;
+      // Nothing visible may stand in front of it (the trunk, the counter, the glass).
+      const block = raycaster.intersectObject(scene, true).find((h) => isShown(h.object) && !inSlot(h.object));
+      if (block && block.distance < hit.distance - 0.08) return null;
       for (let o: Object3D | null = hit.object; o; o = o.parent)
         if (o.userData.zb_type === "product-slot") return o.userData as { product_id?: string; product_name?: string };
       return null;
