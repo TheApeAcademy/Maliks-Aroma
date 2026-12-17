@@ -1,6 +1,6 @@
 # Malik's Aroma pitch: audit and full plan
 
-Status: **draft for Banks's approval**. Nothing below is built until approved.
+Status: **superseded by `docs/EXPERIENCE_BLUEPRINT.md`** (Banks: keep the invented bottles, visual only). The audit in section 2 still stands.
 
 ## 1. Where we honestly are
 
