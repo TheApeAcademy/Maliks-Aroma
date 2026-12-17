@@ -194,17 +194,94 @@ def catmull_rom(points, samples_per_seg=12):
 
 
 def ribbon(bm, centerline, width, z):
-    """Flat strip of constant width following a 2D polyline (floor inlays)."""
+    """Flat strip following a 2D polyline (floor inlays). `width` is a number, or a list with
+    one width per centerline point (the reference rivers taper as they recede)."""
+    widths = width if isinstance(width, (list, tuple)) else [width] * len(centerline)
     left, right = [], []
     for i, p in enumerate(centerline):
         a = centerline[max(i - 1, 0)]
         b = centerline[min(i + 1, len(centerline) - 1)]
         t = (b - a).normalized()
-        n = Vector((-t.y, t.x, 0)) * (width / 2)
+        n = Vector((-t.y, t.x, 0)) * (widths[i] / 2)
         left.append(bm.verts.new((p.x + n.x, p.y + n.y, z)))
         right.append(bm.verts.new((p.x - n.x, p.y - n.y, z)))
     for i in range(len(centerline) - 1):
         bm.faces.new((right[i], right[i + 1], left[i + 1], left[i]))
+
+
+def resample(values, n_out):
+    """Linearly resample a list of numbers to n_out values (widths along a spline)."""
+    if len(values) == 1:
+        return values * n_out
+    out = []
+    for i in range(n_out):
+        t = i / (n_out - 1) * (len(values) - 1)
+        k = min(int(t), len(values) - 2)
+        f = t - k
+        out.append(values[k] * (1 - f) + values[k + 1] * f)
+    return out
+
+
+def offset_polygon(pts, d):
+    """Inset (d > 0) a counter-clockwise closed 2D polygon by d with mitred corners."""
+    n = len(pts)
+    out = []
+    for i in range(n):
+        p0, p1, p2 = Vector(pts[i - 1]), Vector(pts[i]), Vector(pts[(i + 1) % n])
+        e0, e1 = (p1 - p0).normalized(), (p2 - p1).normalized()
+        n0, n1 = Vector((-e0.y, e0.x)), Vector((-e1.y, e1.x))  # inward normals for CCW
+        m = n0 + n1
+        if m.length < 1e-6:
+            m = n0
+        m.normalize()
+        cos_half = max(m.dot(n1), 0.35)
+        q = p1 + m * (d / cos_half)
+        out.append((q.x, q.y))
+    return out
+
+
+def pillow_extrude(bm, pts, y_back, y_front, radius, steps=6):
+    """Extrude a closed CCW outline (x, z) from y_back toward y_front (y_front < y_back, i.e. toward
+    the room) with the front edge rounded over by `radius`, like an upholstered or lacquered headboard."""
+    rings = []
+    body = y_back - y_front - radius
+    rings.append([bm.verts.new((x, y_back, z)) for x, z in pts])
+    for k in range(steps + 1):
+        a = (math.pi / 2) * k / steps
+        inset = radius * (1 - math.cos(a))
+        y = y_back - body - radius * math.sin(a)
+        ring = offset_polygon(pts, inset) if inset > 1e-6 else pts
+        rings.append([bm.verts.new((x, y, z)) for x, z in ring])
+    n = len(pts)
+    for a, b in zip(rings, rings[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    bm.faces.new(list(reversed(rings[0])))
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+
+
+def rounded_outline(width, height, radii, segments=10):
+    """Counter-clockwise wall-local outline (u, v) of a panel with optional rounded top corners.
+    radii = (top_left, top_right)."""
+    hw = width / 2
+    rl, rr = radii
+    pts = [(-hw, 0.0), (hw, 0.0)]
+    if rr > 0:
+        pts += [(hw - rr + rr * math.cos(math.pi / 2 * i / segments), height - rr + rr * math.sin(math.pi / 2 * i / segments)) for i in range(segments + 1)]
+    else:
+        pts.append((hw, height))
+    if rl > 0:
+        pts += [(-hw + rl - rl * math.sin(math.pi / 2 * i / segments), height - rl + rl * math.cos(math.pi / 2 * i / segments)) for i in range(segments + 1)]
+    else:
+        pts.append((-hw, height))
+    return pts
+
+
+def ellipse_outline(width, height, center_v, segments=64):
+    """Counter-clockwise wall-local ellipse outline (u, v)."""
+    return [(width / 2 * math.cos(2 * math.pi * i / segments), center_v + height / 2 * math.sin(2 * math.pi * i / segments)) for i in range(segments)]
 
 
 def arch_outline(width, spring, height, segments=24):
@@ -363,18 +440,41 @@ def boolean_difference(target, cutters):
         bpy.data.objects.remove(c, do_unlink=True)
 
 
-def text_mesh(name, body, size, depth, mat, coll, align="CENTER"):
-    curve = bpy.data.curves.new(name, "FONT")
-    curve.body = body
-    curve.size = size
-    curve.extrude = depth / 2
-    curve.align_x = align
-    curve.align_y = "CENTER"
-    tmp = bpy.data.objects.new(name + "_tmp", curve)
-    bpy.context.scene.collection.objects.link(tmp)
-    deps = bpy.context.evaluated_depsgraph_get()
-    mesh = bpy.data.meshes.new_from_object(tmp.evaluated_get(deps))
-    bpy.data.objects.remove(tmp, do_unlink=True)
+def text_mesh(name, body, size, depth, mat, coll, align="CENTER", font=None, spacing=1.0, cap_height=None, width=None):
+    """Lettering as a mesh. With cap_height the size is solved so capitals are exactly that tall;
+    with width the letter spacing is solved so the line is exactly that wide."""
+    def build(sz, sp):
+        curve = bpy.data.curves.new(name, "FONT")
+        if font:
+            curve.font = bpy.data.fonts.load(str(font), check_existing=True)
+        curve.body = body
+        curve.size = sz
+        curve.space_character = sp
+        curve.extrude = depth / 2
+        curve.align_x = align
+        curve.align_y = "CENTER"
+        tmp = bpy.data.objects.new(name + "_tmp", curve)
+        bpy.context.scene.collection.objects.link(tmp)
+        deps = bpy.context.evaluated_depsgraph_get()
+        mesh = bpy.data.meshes.new_from_object(tmp.evaluated_get(deps))
+        bpy.data.objects.remove(tmp, do_unlink=True)
+        bpy.data.curves.remove(curve)
+        xs = [v.co.x for v in mesh.vertices]
+        ys = [v.co.y for v in mesh.vertices]
+        return mesh, max(xs) - min(xs), max(ys) - min(ys)
+
+    mesh, w, h = build(size, spacing)
+    if cap_height:
+        size = size * cap_height / h
+        bpy.data.meshes.remove(mesh)
+        mesh, w, h = build(size, spacing)
+    if width and len(body) > 1:
+        # Width grows linearly with spacing: probe once, then solve.
+        mesh2, w2, _ = build(size, spacing + 0.5)
+        bpy.data.meshes.remove(mesh2)
+        spacing = spacing + 0.5 * (width - w) / (w2 - w)
+        bpy.data.meshes.remove(mesh)
+        mesh, w, h = build(size, spacing)
     mesh.materials.clear()
     mesh.materials.append(mat)
     obj = bpy.data.objects.new(name, mesh)
@@ -412,8 +512,9 @@ def save_blend(path):
     bpy.ops.wm.save_as_mainfile(filepath=str(path))
 
 
-def add_camera(name, position, look_at, coll, hfov_deg=None, lens_mm=None):
+def add_camera(name, position, look_at, coll, hfov_deg=None, lens_mm=None, shift=(0.0, 0.0)):
     data = bpy.data.cameras.new(name)
+    data.shift_x, data.shift_y = shift
     if hfov_deg:
         data.sensor_fit = "HORIZONTAL"
         data.angle = math.radians(hfov_deg)
@@ -429,7 +530,7 @@ def add_camera(name, position, look_at, coll, hfov_deg=None, lens_mm=None):
     return cam
 
 
-def render_preview(camera, out, samples=48, res=900, aspect=(1, 1), world_color=(0.02, 0.018, 0.016), world_strength=1.0):
+def render_preview(camera, out, samples=48, res=900, aspect=(1, 1), world_color=(0.02, 0.018, 0.016), world_strength=1.0, exposure=0.0):
     scene = bpy.context.scene
     scene.camera = camera
     scene.render.engine = "CYCLES"
@@ -438,6 +539,7 @@ def render_preview(camera, out, samples=48, res=900, aspect=(1, 1), world_color=
     scene.cycles.use_denoising = True
     scene.cycles.max_bounces = 6
     scene.view_settings.view_transform = "AgX"
+    scene.view_settings.exposure = exposure
     w, h = aspect
     scale = res / max(w, h)
     scene.render.resolution_x = int(w * scale)

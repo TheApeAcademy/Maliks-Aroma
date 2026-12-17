@@ -33,6 +33,10 @@ SIMPLE_BOTTLE = {"kind": "round", "r": 0.035, "h": 0.16, "shoulder": 0.72, "cap"
 SIMPLE_BOX_BOTTLE = {"kind": "box", "w": 0.065, "d": 0.045, "h": 0.15, "cap": "black"}
 
 
+def m_or(mats, name, fallback="branch"):
+    return mats.get(name) or mats[fallback]
+
+
 class Store:
     def __init__(self, cfg):
         self.cfg = cfg
@@ -90,65 +94,121 @@ class Store:
         m, W, D = self.mats, self.W, self.D
         zb.box("Floor", (W + 1.2, D, 0.05), (0, 0, -0.025), m["travertine_floor"], self.shell, {"zb_walkable": True})
         for river in self.cfg["floor_rivers"]:
+            pts = river["points"]
+            spline = zb.catmull_rom([p[:2] for p in pts], 16)
+            widths = zb.resample([p[2] for p in pts], len(spline))
             bm = bmesh.new()
-            zb.ribbon(bm, zb.catmull_rom(river["points"], 16), river["width"], 0.002)
+            zb.ribbon(bm, spline, widths, 0.002)
             zb.to_object(f"FloorRiver_{river['id']}", bm, m["burgundy_marble"], self.shell, {"zb_walkable": True})
+
+    def fluted_face(self, bm, wall, u0, u1, v0, top_fn, w, holes=(), flute_w=0.045, depth=0.02):
+        """Vertical flutes over a wall-local panel from u0 to u1, bottom v0, top given by top_fn(u),
+        standing proud of the plane w, skipping elliptical holes (uc, vc, ru, rv)."""
+        n = max(1, int((u1 - u0) // flute_w))
+        fw = (u1 - u0) / n
+        for k in range(n):
+            uc = u0 + (k + 0.5) * fw
+            top = top_fn(uc)
+            spans, v = [], v0
+            for hu, hv, ru, rv in sorted(holes, key=lambda h: h[1]):
+                if abs(uc - hu) < ru:
+                    dv = rv * math.sqrt(max(1 - ((uc - hu) / ru) ** 2, 0))
+                    spans.append((v, hv - dv))
+                    v = hv + dv
+            spans.append((v, top))
+            for a, b in spans:
+                if b - a > 0.02:
+                    ox, oy, _ = zb.place_on_wall(u0 + k * fw, 0, wall, w)
+                    zb.flutes(bm, fw, b - a, fw, depth, (ox, oy), wall["u_dir"], wall["normal"], z0=a)
 
     def walls_and_alcoves(self):
         m, W, D, H = self.mats, self.W, self.D, self.H
-        st, bt = self.cfg["room"]["side_wall_thickness"], self.cfg["room"]["back_wall_thickness"]
+        st = self.cfg["room"]["side_wall_thickness"]
         west = zb.box("Wall_West", (st, D, H), (-W / 2 - st / 2, 0, H / 2), m["travertine"], self.shell, COL)
         east = zb.box("Wall_East", (st, D, H), (W / 2 + st / 2, 0, H / 2), m["travertine"], self.shell, COL)
         cutters = {"west": [], "east": []}
+        reveal = {"burgundy_fluted": m["burgundy"], "travertine_lit": m["travertine"], "bronze_lit": m["bronze_dark"]}
 
         for a in self.cfg["side_alcoves"]:
             wall = self.wall_at(a["wall"], a["center_y"])
-            outline = zb.arch_outline(a["width"], a["height"] - a["width"] / 2, a["height"])
-            bm = bmesh.new()
-            zb.prism_on_wall(bm, outline, wall, 0.02, -a["depth"])
-            interior = m["burgundy"] if a.get("porthole") else m["plaster"]
-            cutters[a["wall"]].append(zb.to_object(f"cut_{a['id']}", bm, interior, self.shell))
+            aid, hw, dep = a["id"], a["width"] / 2, a["depth"]
+            bottom = a.get("bottom", 0.0)
+            spring = a["height"] - hw
 
-            # Back panel glow (backlit alcoves), shelves, trim, products.
-            hw = a["width"] / 2
+            def arch_half(u, inset=0.0, hw=hw, spring=spring):
+                """Height of the (semicircular-headed) arch opening at wall-local u, less an inset."""
+                return spring + math.sqrt(max(hw * hw - u * u, 0.0)) - inset
+
+            outline = [(u, v + bottom) for u, v in zb.arch_outline(a["width"], spring - bottom, a["height"] - bottom)]
+            bm = bmesh.new()
+            zb.prism_on_wall(bm, outline, wall, 0.02, -dep)
+            cutters[a["wall"]].append(zb.to_object(f"cut_{aid}", bm, reveal[a["interior"]], self.shell))
+
             if a.get("porthole"):
+                # Fluted burgundy back panel with a tall backlit oval opening and dark lacquer shelves.
                 ph = a["porthole"]
-                r = ph["diameter"] / 2
-                ring = [(r * math.cos(2 * math.pi * i / 48), ph["center_z"] + r * math.sin(2 * math.pi * i / 48)) for i in range(48)]
+                ow, oh, oz = ph["width"], ph["height"], ph["center_z"]
                 bm = bmesh.new()
-                zb.prism_on_wall(bm, ring, wall, -a["depth"] + 0.004, -a["depth"] + 0.012)
-                zb.to_object(f"Glow_{a['id']}", bm, m["glow_gold"], self.lighting)
+                zb.prism_on_wall(bm, zb.ellipse_outline(ow, oh, oz), wall, -dep + 0.01, -dep - ph["depth"])
+                cutters[a["wall"]].append(zb.to_object(f"cut_{aid}_oval", bm, m["bronze"], self.shell))
                 bm = bmesh.new()
-                zb.tube_on_wall(bm, ring + [ring[0]], wall, 0, 0.05, -a["depth"] + 0.01, -a["depth"] + 0.06)
-                zb.to_object(f"Trim_{a['id']}_porthole", bm, m["bronze"], self.fixtures)
-                shelf_w = lambda z: 2 * math.sqrt(max(r * r - (z - ph["center_z"]) ** 2, 0)) - 0.04  # noqa: E731
+                zb.prism_on_wall(bm, zb.ellipse_outline(ow, oh, oz), wall, -dep - ph["depth"] + 0.004, -dep - ph["depth"] + 0.012)
+                zb.to_object(f"Glow_{aid}", bm, m["glow_gold"], self.lighting)
+                bm = bmesh.new()
+                ring = zb.ellipse_outline(ow, oh, oz)
+                zb.tube_on_wall(bm, ring + [ring[0]], wall, 0, 0.035, -dep - 0.005, -dep + 0.02)
+                zb.to_object(f"Trim_{aid}_oval", bm, m["bronze"], self.fixtures)
+                bm = bmesh.new()
+                self.fluted_face(bm, wall, -hw + 0.005, hw - 0.005, 0.0, lambda u: arch_half(u, 0.01), -dep,
+                                 holes=[(0.0, oz, ow / 2 + 0.035, oh / 2 + 0.035)], flute_w=0.05, depth=0.018)
+                zb.to_object(f"Flutes_{aid}", bm, m["burgundy"], self.fixtures)
+                shelf_d = ph["depth"] - 0.01
+                w_mid = -dep - ph["depth"] / 2
+                shelf_w = lambda z: 2 * (ow / 2) * math.sqrt(max(1 - ((z - oz) / (oh / 2)) ** 2, 0)) - 0.02  # noqa: E731
+                shelf_mat = m["lacquer"]
             else:
+                # Lit back panel, shelves clipped to the arch.
                 bm = bmesh.new()
-                zb.prism_on_wall(bm, zb.arch_outline(a["width"] - 0.04, a["height"] - a["width"] / 2, a["height"] - 0.03),
-                                 wall, -a["depth"] + 0.004, -a["depth"] + 0.01)
-                zb.to_object(f"Glow_{a['id']}", bm, m["glow_gold"], self.lighting)
-                shelf_w = lambda z: a["width"] - 0.02  # noqa: E731
+                inner = [(u, v + bottom) for u, v in zb.arch_outline(a["width"] - 0.004, spring - bottom, a["height"] - bottom - 0.002)]
+                zb.prism_on_wall(bm, inner, wall, -dep + 0.004, -dep + 0.012)
+                zb.to_object(f"Glow_{aid}", bm, m["glow_gold"], self.lighting)
+                shelf_d = dep - 0.03
+                w_mid = -dep / 2 - 0.005
+                shelf_w = lambda z, hw=hw, spring=spring, h=a["height"]: (  # noqa: E731
+                    2 * hw - 0.02 if z <= spring else 2 * hw * math.sqrt(max(1 - ((z - spring) / (h - spring)) ** 2, 0)) - 0.06)
+                shelf_mat = m["shelf_white"] if a["interior"] == "bronze_lit" else m["lacquer"]
+                if bottom > 0:
+                    cx, cy, _ = zb.place_on_wall(0, bottom, wall, -dep / 2)
+                    along = a["wall"] == "north"
+                    size = (a["width"], dep, 0.04) if along else (dep, a["width"], 0.04)
+                    zb.box(f"Sill_{aid}", size, (cx, cy, bottom + 0.02), m["travertine"], self.fixtures)
 
             n = a["shelves"]
+            along_x = a["wall"] == "north"
+            ux, uy = wall["u_dir"]
             for k in range(n):
                 z = a["shelf_from"] + (a["shelf_to"] - a["shelf_from"]) * k / max(n - 1, 1)
                 sw = shelf_w(z)
-                if sw < 0.25:
+                if sw < 0.2:
                     continue
-                cx, cy, _ = zb.place_on_wall(0, z, wall, -a["depth"] / 2 + 0.01)
-                along_x = a["wall"] == "north"
-                size = (sw, a["depth"] - 0.02, 0.03) if along_x else (a["depth"] - 0.02, sw, 0.03)
-                zb.box(f"Shelf_{a['id']}_{k + 1}", size, (cx, cy, z - 0.015),
-                       m["lacquer"] if a.get("porthole") else m["shelf_white"], self.fixtures)
-                ux, uy = wall["u_dir"]
-                sx, sy, _ = zb.place_on_wall(-sw / 2 + 0.03, z, wall, -a["depth"] / 2 + 0.01)
-                self.bottle_row(a["id"], (sx, sy), (ux, uy), sw - 0.06, z, prefix=f"{a['id']}_s{k + 1}")
+                thick = 0.045 if shelf_mat is m["shelf_white"] else 0.025
+                cx, cy, _ = zb.place_on_wall(0, z, wall, w_mid)
+                size = (sw, shelf_d, thick) if along_x else (shelf_d, sw, thick)
+                zb.box(f"Shelf_{aid}_{k + 1}", size, (cx, cy, z - thick / 2), shelf_mat, self.fixtures)
+                if a.get("shelf_led"):
+                    lx, ly, _ = zb.place_on_wall(0, z, wall, w_mid + shelf_d / 2 - 0.02)
+                    lsize = (sw - 0.04, 0.012, 0.006) if along_x else (0.012, sw - 0.04, 0.006)
+                    zb.box(f"ShelfLED_{aid}_{k + 1}", lsize, (lx, ly, z - thick - 0.003), m["glow_warm"], self.lighting)
+                sx, sy, _ = zb.place_on_wall(-sw / 2 + 0.03, z, wall, w_mid)
+                self.bottle_row(aid, (sx, sy), (ux, uy), sw - 0.06, z, prefix=f"{aid}_s{k + 1}")
 
-            if a.get("bronze_trim"):
+            fr = a.get("frame")
+            if fr:
                 bm = bmesh.new()
-                path = zb.arch_curve(a["width"] + 0.05, a["height"] - a["width"] / 2, a["height"] + 0.025)
-                zb.tube_on_wall(bm, path, wall, 0, 0.05, -0.02, 0.025)
-                zb.to_object(f"Trim_{a['id']}", bm, m["bronze"], self.fixtures)
+                fw_ = fr["width"]
+                path = [(u, v + bottom) for u, v in zb.arch_curve(a["width"] + fw_, spring - bottom, a["height"] - bottom + fw_ / 2)]
+                zb.tube_on_wall(bm, path, wall, 0, fw_, -0.01, fr["proud"])
+                zb.to_object(f"Frame_{aid}", bm, m[fr["material"]], self.fixtures)
 
         zb.boolean_difference(west, cutters["west"])
         zb.boolean_difference(east, cutters["east"])
@@ -158,91 +218,117 @@ class Store:
         f = self.cfg["feature_wall"]
         bt = self.cfg["room"]["back_wall_thickness"]
         back = zb.box("Wall_North", (W + 1.0, bt, H), (0, D / 2 + bt / 2, H / 2), m["travertine"], self.shell, COL)
+        cutters = []
 
         # Backlit arch: a shallow recess with a glowing reveal.
         arch = f["arch"]
         wall = self.wall_at("north", arch["center_x"])
         bm = bmesh.new()
         zb.prism_on_wall(bm, zb.arch_outline(arch["width"], arch["spring"], arch["height"]), wall, 0.02, -arch["recess"])
-        cut = zb.to_object("cut_arch", bm, m["travertine"], self.shell)
-        zb.boolean_difference(back, [cut])
+        cutters.append(zb.to_object("cut_arch", bm, m["travertine"], self.shell))
         bm = bmesh.new()
         zb.tube_on_wall(bm, zb.arch_curve(arch["width"] - 0.05, arch["spring"], arch["height"] - 0.025), wall, 0, 0.035,
                         -arch["recess"] + 0.002, -arch["recess"] + 0.012)
         zb.to_object("Glow_FeatureArch", bm, m["glow_warm"], self.lighting)
 
-        # Sign (placeholder lettering until the real logo arrives).
+        # Sign: two centred lines in a classical serif, laid out like the reference lettering.
         s = f["sign"]
-        sign = zb.text_mesh("Sign_MaliksAroma", s["text"], s["size"], s["depth"], m["bronze"], self.fixtures)
-        sign.rotation_euler = (math.radians(90), 0, 0)
-        sign.location = (s["center"][0], D / 2 - arch["recess"] - s["depth"] / 2, s["center"][1])
-        sign["zb_type"] = "sign"
+        font = ROOT / s["font"]
+        for i, line in enumerate(s["lines"]):
+            t = zb.text_mesh(f"Sign_{line['text'].replace(chr(39), '')}", line["text"], 0.2, s["depth"], m[s.get("material", "bronze")],
+                             self.fixtures, font=font, cap_height=line["cap_height"], width=line.get("width"), spacing=line.get("spacing", 1.0))
+            t.rotation_euler = (math.radians(90), 0, 0)
+            t.location = (s["center_x"], D / 2 + arch["recess"] - s["depth"] / 2, line["z"])
+            t["zb_type"] = "sign"
 
-        # Lacquered wave headboard.
+        # Lacquered wave headboard with a rounded, pillowy front edge.
         wv = f["wave"]
         top = zb.catmull_rom(wv["top_profile"], 10)
         pts = [(wv["top_profile"][0][0], wv["bottom"])] + [(p.x, p.y) for p in top] + [(wv["top_profile"][-1][0], wv["bottom"])]
+        pts = list(reversed(pts))  # counter-clockwise in (x, z)
         bm = bmesh.new()
-        zb.extrude_profile(bm, pts, wv["thickness"], plane="XZ", offset=wv["y"] - wv["thickness"] / 2)
-        zb.to_object("Wave", bm, m["lacquer"], self.fixtures, COL)
+        zb.pillow_extrude(bm, pts, wv["y_back"], wv["y_back"] - wv["thickness"], wv["round_radius"], steps=6)
+        zb.to_object("Wave", bm, m["lacquer"], self.fixtures, COL, smooth=True)
 
-        # Fluted burgundy arch, back left.
+        # Fluted burgundy arch, back left: a recess lined with flutes and lit from its crown.
         fa = f["fluted_arch_left"]
         cx = (fa["x"][0] + fa["x"][1]) / 2
         width = fa["x"][1] - fa["x"][0]
+        spring = fa["height"] - width / 2
         wall = self.wall_at("north", cx)
         bm = bmesh.new()
-        zb.prism_on_wall(bm, zb.arch_outline(width, fa["height"] - width / 2, fa["height"]), wall, 0, fa["proud"] * 0.5)
-        zb.flutes(bm, width - 0.02, fa["height"] - width / 2, 0.045, fa["proud"] * 0.5,
-                  (fa["x"][0] + 0.01, D / 2 - fa["proud"] * 0.5), (1, 0), (0, -1))
-        zb.to_object("FlutedArch_Left", bm, m["burgundy"], self.fixtures)
+        zb.prism_on_wall(bm, zb.arch_outline(width, spring, fa["height"]), wall, 0.02, -fa["recess"])
+        cutters.append(zb.to_object("cut_fluted_arch", bm, m["burgundy"], self.shell))
+        bm = bmesh.new()
+        hw = width / 2
+        self.fluted_face(bm, wall, -hw + 0.005, hw - 0.005, 0.0, lambda u: spring + math.sqrt(max(hw * hw - u * u, 0)) - 0.015,
+                         -fa["recess"], flute_w=0.04, depth=0.016)
+        zb.to_object("FlutedArch_Left_Flutes", bm, m["burgundy"], self.fixtures)
+        if fa.get("downlight"):
+            bm = bmesh.new()
+            zb.add_sphere(bm, 0.028, zb.place_on_wall(0, fa["height"] - 0.34, wall, -fa["recess"] + 0.03), u=16, v=8)
+            zb.to_object("FlutedArch_Left_Light", bm, m["glow_warm"], self.lighting)
 
-        # Signature trio column with three round backlit niches.
+        # Narrow travertine arch niche in the back-left corner, softly lit.
+        cn = f["corner_niche_left"]
+        cx = (cn["x"][0] + cn["x"][1]) / 2
+        width = cn["x"][1] - cn["x"][0]
+        spring = cn["height"] - width / 2
+        wall = self.wall_at("north", cx)
+        bm = bmesh.new()
+        zb.prism_on_wall(bm, zb.arch_outline(width, spring, cn["height"]), wall, 0.02, -cn["recess"])
+        cutters.append(zb.to_object("cut_corner_niche", bm, m["travertine"], self.shell))
+        bm = bmesh.new()
+        zb.tube_on_wall(bm, zb.arch_curve(width - 0.03, spring, cn["height"] - 0.015), wall, 0, 0.02, -cn["recess"] + 0.002, -cn["recess"] + 0.01)
+        zb.to_object("Glow_CornerNiche", bm, m["glow_gold"], self.lighting)
+
+        # Signature trio column: square top-left, rounded top-right, three hemispherical lit bowls.
         tc = f["trio_column"]
         cx = (tc["x"][0] + tc["x"][1]) / 2
         width = tc["x"][1] - tc["x"][0]
         wall = self.wall_at("north", cx)
         bm = bmesh.new()
-        zb.prism_on_wall(bm, zb.arch_outline(width, tc["height"] - width / 2, tc["height"]), wall, 0, tc["proud"])
+        zb.prism_on_wall(bm, zb.rounded_outline(width, tc["height"], (0.0, tc["corner_radius"])), wall, 0.0, tc["proud"])
         column = zb.to_object("TrioColumn", bm, m["burgundy"], self.fixtures, COL)
-        cutters = []
-        for i, z in enumerate(tc["niche_z"]):
-            bm = bmesh.new()
-            zb.add_cylinder(bm, tc["niche_diameter"] / 2, tc["niche_depth"] * 2, (0, 0, 0), segments=48)
-            bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, "X"), verts=bm.verts)
-            bmesh.ops.translate(bm, vec=Vector((tc["niche_x"], D / 2 - tc["proud"], z)), verts=bm.verts)
-            cutters.append(zb.to_object(f"cut_niche_{i}", bm, m["glow_gold"], self.shell))
-        zb.boolean_difference(column, cutters)
-        # Flutes on the column face, skipping the circles the niches occupy.
-        r = tc["niche_diameter"] / 2 + 0.03
-        fw = 0.045
-        n = int((width - 0.02) // fw)
-        x0 = tc["x"][0] + (width - n * fw) / 2
-        top = tc["height"] - width / 2
-        bands = sorted([(z - r, z + r) for z in tc["niche_z"]])
+        face_y = D / 2 - tc["proud"]
+        col_cutters, wall_cutters = [], []
+        for i, n in enumerate(tc["niches"]):
+            for bucket, tag in ((col_cutters, "col"), (wall_cutters, "wall")):
+                bm = bmesh.new()
+                zb.add_sphere(bm, n["diameter"] / 2, (n["x"], face_y, n["z"]), u=48, v=24)
+                bucket.append(zb.to_object(f"cut_niche_{tag}_{i}", bm, m["glow_gold"], self.shell))
+        zb.boolean_difference(column, col_cutters)
+        cutters += wall_cutters
         bm = bmesh.new()
-        for k in range(n):
-            x = x0 + k * fw
-            xc = x + fw / 2
-            cuts = [(lo, hi) for lo, hi in bands if abs(xc - tc["niche_x"]) < r]
-            spans, z = [], 0.0
-            for lo, hi in cuts:
-                dz = math.sqrt(max(r * r - (xc - tc["niche_x"]) ** 2, 0))
-                zc = (lo + hi) / 2
-                spans.append((z, zc - dz))
-                z = zc + dz
-            spans.append((z, top))
-            for a, b in spans:
-                if b - a > 0.02:
-                    zb.flutes(bm, fw, b - a, fw, 0.02, (x, D / 2 - tc["proud"]), (1, 0), (0, -1), z0=a)
+        top_r = tc["corner_radius"]
+        x1 = tc["x"][1]
+
+        def col_top(x):
+            dx = x - (x1 - top_r)
+            if dx <= 0:
+                return tc["height"]
+            return tc["height"] - top_r + math.sqrt(max(top_r * top_r - dx * dx, 0))
+
+        self.fluted_face(bm, {"origin": (0.0, face_y), "u_dir": (1.0, 0.0), "normal": (0.0, -1.0)}, tc["x"][0] + 0.01, x1 - 0.01, 0.0,
+                         lambda x: col_top(x) - 0.012, 0.0,
+                         holes=[(n["x"], n["z"], n["diameter"] / 2 + 0.025, n["diameter"] / 2 + 0.025) for n in tc["niches"]],
+                         flute_w=0.03, depth=0.012)
         zb.to_object("TrioColumn_Flutes", bm, m["burgundy"], self.fixtures)
-        for i, z in enumerate(tc["niche_z"]):
-            floor_z = z - tc["niche_diameter"] / 2 + 0.06
-            y = D / 2 - tc["proud"] + tc["niche_depth"] / 2
-            zb.box(f"TrioNicheBase_{i + 1}", (tc["niche_diameter"] * 0.8, tc["niche_depth"] - 0.02, 0.02),
-                   (tc["niche_x"], y, floor_z - 0.01), m["travertine"], self.fixtures)
-            self.bottle(f"Product_signature-trio_{i + 1}", {"kind": "round", "r": 0.05, "h": 0.2, "shoulder": 0.7, "cap": "black"},
-                        (tc["niche_x"], y, floor_z), "signature-trio", {"slot_index": i + 1})
+        for i, n in enumerate(tc["niches"]):
+            r = n["diameter"] / 2
+            zf = n["z"] - 0.62 * r
+            rr = math.sqrt(r * r - (0.62 * r) ** 2)
+            bm = bmesh.new()
+            ring = [bm.verts.new((n["x"] + rr * math.cos(math.pi * k / 24), face_y + rr * math.sin(math.pi * k / 24), zf)) for k in range(25)]
+            bm.faces.new(ring)
+            ext = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:])
+            bmesh.ops.translate(bm, vec=Vector((0, 0, -0.015)), verts=[e for e in ext["geom"] if isinstance(e, bmesh.types.BMVert)])
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+            zb.to_object(f"TrioNicheBase_{i + 1}", bm, m["travertine"], self.fixtures)
+            self.bottle(f"Product_signature-trio_{i + 1}", {"kind": "round", "r": 0.045, "h": 0.18, "shoulder": 0.7, "cap": "black"},
+                        (n["x"], face_y + rr * 0.45, zf), "signature-trio", {"slot_index": i + 1})
+
+        zb.boolean_difference(back, cutters)
 
     def counter(self):
         m, D = self.mats, self.D
@@ -293,31 +379,107 @@ class Store:
         zb.box("Counter_Trim", (x_right - x_left - 2 * rad, 0.012, 0.025), ((x_left + x_right) / 2, y0 - 0.006, tz), m["bronze"], self.fixtures)
         g = c["glass_case"]
         top = c["travertine"]["height"]
-        gx = (g["x"][0] + g["x"][1]) / 2
-        zb.box("Counter_GlassCase", (g["x"][1] - g["x"][0], g["depth"], g["height"]), (gx, cyc, top + g["height"] / 2), m["glass"], self.fixtures,
-               {"zb_type": "glass-case"})
-        zb.box("Counter_GlassCaseBase", (g["x"][1] - g["x"][0] + 0.02, g["depth"] + 0.02, 0.02), (gx, cyc, top + 0.01), m["bronze"], self.fixtures)
-        self.bottle_row("counter-discovery", (g["x"][0] + 0.08, cyc), (1, 0), g["x"][1] - g["x"][0] - 0.16, top + 0.02, spacing=0.22)
+        gx0, gx1 = g["x"]
+        gx = (gx0 + gx1) / 2
+        gy0, gy1 = cyc - g["depth"] / 2, cyc + g["depth"] / 2
+        gh = g["height"]
+        zb.box("Counter_GlassCase", (gx1 - gx0, g["depth"], gh), (gx, cyc, top + gh / 2), m["glass"], self.fixtures, {"zb_type": "glass-case"})
+        # Bronze frame: every edge of the case, plus posts dividing it into bays.
+        bm = bmesh.new()
+        e = 0.012
+        for y in (gy0, gy1):
+            for z in (top + e / 2, top + gh - e / 2):
+                zb.add_box(bm, (gx1 - gx0, e, e), (gx, y, z))
+        for x in (gx0, gx1):
+            for z in (top + e / 2, top + gh - e / 2):
+                zb.add_box(bm, (e, g["depth"], e), (x, cyc, z))
+        bays = g.get("bays", 4)
+        for k in range(bays + 1):
+            x = gx0 + (gx1 - gx0) * k / bays
+            for y in (gy0, gy1):
+                zb.add_box(bm, (e, e, gh), (x, y, top + gh / 2))
+        zb.to_object("Counter_GlassCaseFrame", bm, m["bronze"], self.fixtures)
+        # Two tiers of trays per bay, each a shallow bronze-rimmed travertine tray.
+        tiers = (top + 0.02, top + 0.135)
+        bm = bmesh.new()
+        bm_rim = bmesh.new()
+        bay_w = (gx1 - gx0) / bays
+        for k in range(bays):
+            bx = gx0 + bay_w * (k + 0.5)
+            for z in tiers:
+                zb.add_box(bm, (bay_w - 0.03, g["depth"] - 0.05, 0.012), (bx, cyc, z))
+                for dy in (-1, 1):
+                    zb.add_box(bm_rim, (bay_w - 0.03, 0.006, 0.02), (bx, cyc + dy * (g["depth"] - 0.05) / 2, z + 0.008))
+                for dx in (-1, 1):
+                    zb.add_box(bm_rim, (0.006, g["depth"] - 0.05, 0.02), (bx + dx * (bay_w - 0.03) / 2, cyc, z + 0.008))
+        zb.to_object("Counter_GlassCaseTrays", bm, m["travertine"], self.fixtures)
+        zb.to_object("Counter_GlassCaseTrayRims", bm_rim, m["bronze"], self.fixtures)
+        zb.box("Counter_GlassCaseLED", (gx1 - gx0 - 0.02, 0.01, 0.006), (gx, gy0 + 0.01, top + gh - 0.02), m["glow_warm"], self.lighting)
+        mini = {"kind": "round", "r": 0.017, "h": 0.085, "shoulder": 0.72, "cap": "black"}
+        for k in range(bays):
+            bx0 = gx0 + bay_w * k + 0.04
+            for t, z in enumerate(tiers):
+                for row, dy in enumerate((-0.08, 0.06)):
+                    self.bottle_row(f"counter-discovery", (bx0, cyc + dy), (1, 0), bay_w - 0.08, z + 0.006, spacing=0.075,
+                                    shape=mini, prefix=f"counter-discovery_b{k + 1}_t{t + 1}_r{row + 1}")
+        # Gift box on the fluted end, where the reference has its single display box.
+        fx = x_right - rad
+        zb.box("Counter_GiftBox", (0.16, 0.12, 0.09), (fx - 0.05, cyc, c["fluted"]["height"] + 0.045), m["burgundy"], self.fixtures)
+        zb.box("Counter_GiftBoxLid", (0.165, 0.125, 0.015), (fx - 0.05, cyc, c["fluted"]["height"] + 0.09), m["bronze"], self.fixtures)
+        self.bottle("Product_counter-feature_1", {"kind": "box", "w": 0.06, "d": 0.04, "h": 0.12, "cap": "black"},
+                    (fx + 0.08, cyc, c["fluted"]["height"]), "counter-feature", {"slot_index": 1})
 
-        # Vase with dried branches.
+        # Bronze trim band wrapping round the fluted end at the same height as the front trim.
+        bm = bmesh.new()
+        cxr = x_right - rad
+        ring = [(cxr + (rad + 0.012) * math.cos(-math.pi / 2 + math.pi * i / 24), cyc + (rad + 0.012) * math.sin(-math.pi / 2 + math.pi * i / 24)) for i in range(25)]
+        for (ax, ay), (bx, by) in zip(ring, ring[1:]):
+            mx, my = (ax + bx) / 2, (ay + by) / 2
+            ln = math.hypot(bx - ax, by - ay)
+            zb.add_box(bm, (ln + 0.004, 0.012, 0.03), (mx, my, tz), rot_z=math.atan2(by - ay, bx - ax))
+        zb.to_object("Counter_TrimWrap", bm, m["bronze"], self.fixtures)
+
+        # Vase with a loose spray of rust-coloured foliage.
         v = c["vase"]
         bm = bmesh.new()
         r = v["max_radius"]
         prof = [(r * 0.45, 0), (r * 0.8, 0.07), (r, 0.24), (r * 0.88, 0.4), (r * 0.5, 0.5), (r * 0.45, v["height"])]
         zb.lathe(bm, prof, segments=32, center=(v["x"], cyc, top))
         zb.to_object("Vase", bm, m["vase"], self.fixtures, smooth=True)
-        bm = bmesh.new()
-        for i in range(9):
-            ang = 2 * math.pi * i / 9
-            tilt = math.radians(18 + 14 * (i % 3))
-            length = v["branches"] * (0.7 + 0.1 * (i % 4))
-            verts = zb.add_cylinder(bm, 0.006, length, (0, 0, length / 2), segments=6, radius2=0.002)
-            rot = Matrix.Rotation(ang, 3, "Z") @ Matrix.Rotation(tilt, 3, "X")
-            bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=rot, verts=verts)
-            bmesh.ops.translate(bm, vec=Vector((v["x"], cyc, top + v["height"])), verts=verts)
-            tip = rot @ Vector((0, 0, length)) + Vector((v["x"], cyc, top + v["height"]))
-            zb.add_sphere(bm, 0.07, tip, u=8, v=6)
-        zb.to_object("Vase_Branches", bm, m["branch"], self.fixtures)
+        self.foliage(Vector((v["x"], cyc, top + v["height"] - 0.03)), v)
+
+    def foliage(self, base, v):
+        import random
+
+        rnd = random.Random(7)
+        stems, leaves = bmesh.new(), bmesh.new()
+        spread = v.get("spread", 0.6)
+        for i in range(16):
+            ang = 2 * math.pi * i / 16 + rnd.uniform(-0.2, 0.2)
+            tilt = rnd.uniform(0.25, 1.05)
+            length = v["branches"] * rnd.uniform(0.65, 1.0)
+            d = Vector((math.cos(ang) * math.sin(tilt) * spread / 0.6, math.sin(ang) * math.sin(tilt) * 0.55, math.cos(tilt)))
+            d.normalize()
+            pts = []
+            for k in range(7):
+                t = k / 6
+                droop = -0.18 * t * t * math.sin(tilt)
+                pts.append(base + d * (length * t) + Vector((0, 0, droop)))
+            for a, b in zip(pts, pts[1:]):
+                mid, seg = (a + b) / 2, b - a
+                verts = zb.add_cylinder(stems, 0.004, seg.length, (0, 0, 0), segments=5)
+                rot = seg.to_track_quat("Z", "Y").to_matrix()
+                bmesh.ops.rotate(stems, cent=(0, 0, 0), matrix=rot, verts=verts)
+                bmesh.ops.translate(stems, vec=mid, verts=verts)
+            for k in range(2, 7):
+                for _ in range(3 if k < 6 else 5):
+                    p = pts[k] + Vector((rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05), rnd.uniform(-0.04, 0.05)))
+                    verts = zb.add_sphere(leaves, rnd.uniform(0.018, 0.03), (0, 0, 0), u=6, v=4)
+                    bmesh.ops.scale(leaves, vec=Vector((1.0, 0.45, 0.3)), verts=verts)
+                    bmesh.ops.rotate(leaves, cent=(0, 0, 0), matrix=Matrix.Rotation(rnd.uniform(0, math.pi), 3, "Z") @ Matrix.Rotation(rnd.uniform(-0.8, 0.8), 3, "X"), verts=verts)
+                    bmesh.ops.translate(leaves, vec=p, verts=verts)
+        zb.to_object("Vase_Stems", stems, m_or(self.mats, "branch"), self.fixtures)
+        zb.to_object("Vase_Foliage", leaves, m_or(self.mats, "foliage"), self.fixtures)
 
     def glass_counter(self):
         m = self.mats
@@ -340,7 +502,23 @@ class Store:
         bm = bmesh.new()
         zb.extrude_profile(bm, prof, y1 - y0, plane="XZ", offset=y0)
         zb.to_object("GlassCounter_Glass", bm, m["glass"], self.fixtures, {"zb_type": "glass-case"})
-        self.bottle_row("glass-counter", ((x0 + x1) / 2 + 0.05, y0 + 0.1), (0, 1), y1 - y0 - 0.2, bh + 0.025, spacing=0.2)
+        # Bronze ribs following the glass profile, a top rail and a front sill rail.
+        curve = prof[2:]
+        bm = bmesh.new()
+        ribs = max(2, int(round((y1 - y0) / 0.55)))
+        for k in range(ribs + 1):
+            y = y0 + (y1 - y0) * k / ribs
+            for (ax, az), (bx, bz) in zip(curve, curve[1:]):
+                seg = Vector((bx - ax, 0, bz - az))
+                verts = zb.add_cylinder(bm, 0.008, seg.length, (0, 0, 0), segments=6)
+                bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=seg.to_track_quat("Z", "Y").to_matrix(), verts=verts)
+                bmesh.ops.translate(bm, vec=Vector(((ax + bx) / 2, y, (az + bz) / 2)), verts=verts)
+        zb.add_box(bm, (0.03, y1 - y0, 0.02), (x1 - 0.03, (y0 + y1) / 2, bh + gh))
+        zb.add_box(bm, (0.025, y1 - y0, 0.03), (prof[-1][0], (y0 + y1) / 2, bh + 0.04))
+        zb.to_object("GlassCounter_Ribs", bm, m["bronze"], self.fixtures)
+        zb.box("GlassCounter_Tray", (x1 - x0 - 0.12, y1 - y0 - 0.04, 0.015), ((x0 + x1) / 2 + 0.03, (y0 + y1) / 2, bh + 0.035), m["travertine"], self.fixtures)
+        self.bottle_row("glass-counter", ((x0 + x1) / 2 - 0.08, y0 + 0.1), (0, 1), y1 - y0 - 0.2, bh + 0.043, spacing=0.16, prefix="glass-counter_front")
+        self.bottle_row("glass-counter", ((x0 + x1) / 2 + 0.14, y0 + 0.18), (0, 1), y1 - y0 - 0.3, bh + 0.043, spacing=0.16, prefix="glass-counter_back")
 
     def ceiling(self):
         m, W, D, H = self.mats, self.W, self.D, self.H
@@ -363,8 +541,10 @@ class Store:
         zb.annulus(bm, dome["center"], zb.ellipse_fn(*dome["radii"]), zb.ellipse_fn(0.001, 0.001), dome["height"])
         zb.to_object("Ceiling_Dome", bm, m["plaster"], self.shell)
         bm = bmesh.new()
-        for x, y in c["downlights"]:
-            zb.add_cylinder(bm, 0.045, 0.01, (x, y, H - 0.004), segments=20)
+        for x, y in c["downlights"] + c.get("downlights_inferred", []):
+            zb.add_cylinder(bm, 0.04, 0.01, (x, y, H - 0.004), segments=20)
+        for x, y in c.get("tray_downlights", []):
+            zb.add_cylinder(bm, 0.035, 0.01, (x, y, tray["height"] - 0.004), segments=20)
         zb.to_object("Downlights", bm, m["glow_warm"], self.lighting)
 
         for i, p in enumerate(self.cfg["pendants"]):
@@ -425,7 +605,7 @@ class Store:
             "entrance": {"position": v(sp["position"][0], sp["position"][1], eye), "target": v(sp["look_at"][0], sp["look_at"][1], 1.9)},
             "prestige-stand": {"position": v(st["position"][0] + 0.4, st["position"][1] - 2.3, 1.55), "target": v(*st["position"], 1.35)},
             "counter": {"position": v(-0.2, 1.0, 1.55), "target": v(-0.2, 3.1, 1.25)},
-            "signature-trio": {"position": v(tc["niche_x"] - 0.35, 1.7, 1.75), "target": v(tc["niche_x"], D / 2 - 0.3, 2.3)},
+            "signature-trio": {"position": v(tc["niches"][1]["x"] - 0.4, 1.4, 1.75), "target": v(tc["niches"][1]["x"], D / 2 - 0.1, 2.3)},
             "left-wall": {"position": v(0.3, 1.9, 1.6), "target": v(-2.65, 2.4, 1.6)},
             "right-wall": {"position": v(-0.4, 1.6, 1.6), "target": v(2.65, 2.4, 1.6)},
         }
@@ -467,8 +647,8 @@ def main():
         preview = zb.collection("PreviewOnly")
         add_store_preview_lights(cfg, preview)
         rc = cfg["reference_camera"]
-        cam = zb.add_camera("Ref_StoreRender", rc["position"], rc["look_at"], preview, hfov_deg=rc["horizontal_fov_deg"])
-        zb.render_preview(cam, args.render, samples=args.samples, res=args.res, aspect=(1, 1))
+        cam = zb.add_camera("Ref_StoreRender", rc["position"], rc["look_at"], preview, hfov_deg=rc["horizontal_fov_deg"], shift=(0.0, rc.get("shift_y", 0.0)))
+        zb.render_preview(cam, args.render, samples=args.samples, res=args.res, aspect=(1, 1), exposure=cfg.get("preview_exposure", 0.0))
         print(f"[store] reference-view preview (no stand) -> {args.render}")
 
     if args.blend or args.render:
@@ -482,7 +662,7 @@ def main():
     if args.render:
         cam2 = zb.add_camera("EntranceView", (0.12, -3.3, 1.6), (0.0, 3.6, 1.7), preview, hfov_deg=80)
         alt = str(Path(args.render).with_name(Path(args.render).stem + "_entrance.png"))
-        zb.render_preview(cam2, alt, samples=args.samples, res=args.res, aspect=(16, 10))
+        zb.render_preview(cam2, alt, samples=args.samples, res=args.res, aspect=(16, 10), exposure=cfg.get("preview_exposure", 0.0))
         print(f"[store] entrance preview -> {alt}")
 
 

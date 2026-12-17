@@ -4,52 +4,102 @@
   "notes": [
     "Metres, measured from the reference photo at ~957 px per metre (stump diameter 1100 px = 1.15 m).",
     "Heights are measured from the top of the stump. Azimuth: 0 = facing the visitor (front), +90 = visitor's right, 180 = back.",
-    "The photo only shows the front. Shelves and bottles marked inferred are the back side, which the photo cannot show:",
+    "The photo only shows the front. Shelves marked inferred are the back side: each sits at the same height as a front shelf on the same side, so from the front it hides behind that shelf and its bottles, and the stand reads the same when spun round.",
     "they mirror the front pattern, shifted in height so the two sides interleave."
   ],
-
-  "stump": { "diameter": 1.15, "height": 0.75 },
-
+  "stump": {"diameter": 1.15, "height": 0.75},
   "trunk": {
     "base_radius": 0.3,
-    "radius_profile": [[0.0, 0.3], [0.12, 0.2], [0.35, 0.165], [0.8, 0.15], [1.05, 0.15], [1.25, 0.14], [1.4, 0.13], [1.47, 0.11]],
+    "radius_profile": [[0.0, 0.3], [0.12, 0.2], [0.35, 0.165], [0.8, 0.15], [1.05, 0.145], [1.18, 0.13], [1.27, 0.135], [1.31, 0.15], [1.345, 0.17]],
     "twist_deg": 25,
     "lumpiness": 0.012,
-    "root_flares": 5
+    "root_flares": 5,
+    "note": "The trunk stops inside the top shelf (T1 underside 1.31, top 1.36) and flares into it, as in the photo."
   },
-
   "knots": [
-    { "id": "eye_left", "height": 1.28, "azimuth": -31, "size": [0.065, 0.075], "depth": 0.045, "note": "dark oval hollow" },
-    { "id": "eye_right", "height": 1.25, "azimuth": 14, "size": [0.095, 0.065], "depth": 0.04, "note": "wide ringed knot" },
-    { "id": "mouth", "height": 1.11, "azimuth": 12, "size": [0.075, 0.075], "depth": 0.06, "note": "round hollow" }
+    {
+      "id": "eye_left",
+      "kind": "hollow",
+      "height": 1.255,
+      "azimuth": -31,
+      "size": [0.045, 0.055],
+      "depth": 0.05,
+      "rim": 0.007,
+      "note": "dark oval hollow with a raised growth ring",
+      "heart": 0.7,
+      "ring": [0.7, 1.15]
+    },
+    {
+      "id": "eye_right",
+      "kind": "hollow",
+      "height": 1.245,
+      "azimuth": 20,
+      "size": [0.06, 0.052],
+      "depth": 0.045,
+      "rim": 0.007,
+      "note": "wide ringed knot",
+      "heart": 0.7,
+      "ring": [0.7, 1.15]
+    },
+    {
+      "id": "nose",
+      "kind": "bulge",
+      "height": 1.11,
+      "azimuth": 10,
+      "size": [0.07, 0.065],
+      "depth": -0.035,
+      "rim": 0.0,
+      "note": "round convex lump under the right eye",
+      "ring": [0.92, 1.08]
+    },
+    {
+      "id": "cheek_crease",
+      "kind": "hollow",
+      "height": 0.98,
+      "azimuth": -42,
+      "size": [0.05, 0.03],
+      "depth": 0.02,
+      "rim": 0.006,
+      "note": "small crease left of the lump",
+      "heart": 0.7,
+      "ring": [0.7, 1.1]
+    },
+    {
+      "id": "right_flank",
+      "kind": "bulge",
+      "height": 0.8,
+      "azimuth": 48,
+      "size": [0.12, 0.22],
+      "depth": -0.04,
+      "rim": 0.0,
+      "note": "the trunk swells on its right side between the R3 and R5 shelves",
+      "plain": true
+    }
   ],
-
   "shelf_thickness": 0.05,
   "shelves": [
-    { "id": "T1", "height": 1.36, "azimuth": 0, "offset": 0.0, "diameter": 0.44, "note": "top cap, trunk passes through its centre" },
-    { "id": "L2", "height": 1.18, "azimuth": -45, "offset": 0.2, "diameter": 0.45 },
-    { "id": "R2", "height": 1.2, "azimuth": 85, "offset": 0.22, "diameter": 0.45 },
-    { "id": "R3", "height": 1.03, "azimuth": 55, "offset": 0.21, "diameter": 0.49 },
-    { "id": "L4", "height": 0.82, "azimuth": -60, "offset": 0.21, "diameter": 0.47 },
-    { "id": "R5", "height": 0.51, "azimuth": 55, "offset": 0.22, "diameter": 0.51 },
-    { "id": "L6", "height": 0.28, "azimuth": -75, "offset": 0.22, "diameter": 0.48 },
-    { "id": "B2", "height": 1.11, "azimuth": 160, "offset": 0.21, "diameter": 0.46, "inferred": true },
-    { "id": "B3", "height": 0.92, "azimuth": -130, "offset": 0.21, "diameter": 0.47, "inferred": true },
-    { "id": "B4", "height": 0.67, "azimuth": 130, "offset": 0.22, "diameter": 0.49, "inferred": true },
-    { "id": "B5", "height": 0.4, "azimuth": -150, "offset": 0.22, "diameter": 0.48, "inferred": true }
+    {"id": "T1", "height": 1.36, "azimuth": 0, "offset": 0.0, "diameter": 0.44, "note": "top cap, the trunk ends inside it"},
+    {"id": "L2", "height": 1.18, "azimuth": -35, "offset": 0.15, "diameter": 0.45},
+    {"id": "R2", "height": 1.2, "azimuth": 115, "offset": 0.22, "diameter": 0.45, "note": "set back so the trunk hides its inner half, as in the photo"},
+    {"id": "R3", "height": 1.03, "azimuth": 55, "offset": 0.21, "diameter": 0.49},
+    {"id": "L4", "height": 0.82, "azimuth": -60, "offset": 0.21, "diameter": 0.47},
+    {"id": "R5", "height": 0.55, "azimuth": 55, "offset": 0.22, "diameter": 0.51},
+    {"id": "L6", "height": 0.31, "azimuth": -75, "offset": 0.22, "diameter": 0.48},
+    {"id": "B3", "height": 1.03, "azimuth": 150, "offset": 0.21, "diameter": 0.45, "inferred": true},
+    {"id": "B4", "height": 0.82, "azimuth": -125, "offset": 0.21, "diameter": 0.45, "inferred": true},
+    {"id": "B5", "height": 0.55, "azimuth": 140, "offset": 0.22, "diameter": 0.47, "inferred": true},
+    {"id": "B6", "height": 0.31, "azimuth": -140, "offset": 0.22, "diameter": 0.46, "inferred": true}
   ],
-
-  "branch": { "radius": 0.035, "drop": 0.16 },
+  "branch": {"radius": 0.04, "tip_radius": 0.03, "drop": 0.16},
   "unsupported_shelves": ["T1"],
-
   "bottles": {
     "shapes": {
-      "square_flask":  { "kind": "box",  "w": 0.075, "d": 0.075, "h": 0.17, "cap": "cork" },
-      "apothecary":    { "kind": "round", "r": 0.045, "h": 0.2, "shoulder": 0.75, "cap": "cork" },
-      "tall_rect":     { "kind": "box",  "w": 0.08, "d": 0.055, "h": 0.23, "cap": "black" },
-      "decanter":      { "kind": "round", "r": 0.06, "h": 0.17, "shoulder": 0.62, "cap": "glass" },
-      "slim_round":    { "kind": "round", "r": 0.035, "h": 0.25, "shoulder": 0.7, "cap": "black" },
-      "big_round":     { "kind": "round", "r": 0.055, "h": 0.34, "shoulder": 0.78, "cap": "glass" }
+      "square_flask": {"kind": "box", "w": 0.075, "d": 0.075, "h": 0.17, "cap": "cork"},
+      "apothecary": {"kind": "round", "r": 0.045, "h": 0.2, "shoulder": 0.75, "cap": "cork"},
+      "tall_rect": {"kind": "box", "w": 0.08, "d": 0.055, "h": 0.23, "cap": "black"},
+      "decanter": {"kind": "round", "r": 0.06, "h": 0.17, "shoulder": 0.62, "cap": "glass"},
+      "slim_round": {"kind": "round", "r": 0.035, "h": 0.25, "shoulder": 0.7, "cap": "black"},
+      "big_round": {"kind": "round", "r": 0.055, "h": 0.34, "shoulder": 0.78, "cap": "glass"}
     },
     "placements": {
       "T1": ["square_flask", "tall_rect"],
@@ -59,21 +109,27 @@
       "L4": ["square_flask", "square_flask"],
       "R5": ["big_round", "square_flask", "tall_rect", "square_flask"],
       "L6": ["apothecary", "tall_rect", "decanter"],
-      "B2": ["square_flask", "apothecary"],
       "B3": ["tall_rect", "decanter"],
-      "B4": ["square_flask", "apothecary", "tall_rect"],
-      "B5": ["decanter", "square_flask", "slim_round"],
-      "stump_ring": { "count": 24, "radius": 0.47, "cycle": ["apothecary", "square_flask", "tall_rect", "square_flask", "slim_round", "apothecary", "tall_rect", "decanter"] }
+      "B4": ["square_flask", "apothecary"],
+      "B5": ["decanter", "square_flask", "tall_rect"],
+      "stump_ring": {
+        "count": 24,
+        "radius": 0.47,
+        "cycle": ["apothecary", "square_flask", "tall_rect", "square_flask", "slim_round", "apothecary", "tall_rect", "decanter"]
+      },
+      "B6": ["apothecary", "slim_round", "square_flask"]
     }
   },
-
   "materials": {
-    "pine": { "color": [0.83, 0.64, 0.45], "roughness": 0.55 },
-    "pine_end": { "color": [0.72, 0.52, 0.34], "roughness": 0.6 },
-    "knot": { "color": [0.32, 0.2, 0.12], "roughness": 0.7 },
-    "glass": { "color": [0.95, 0.97, 0.98], "roughness": 0.02, "transmission": 1.0 },
-    "placeholder_bottle": { "color": [0.7, 0.72, 0.75], "roughness": 0.3 },
-    "cork": { "color": [0.72, 0.56, 0.38], "roughness": 0.8 },
-    "black_cap": { "color": [0.05, 0.05, 0.05], "roughness": 0.35 }
-  }
+    "pine": {"color": [0.83, 0.64, 0.45], "roughness": 0.55},
+    "pine_end": {"color": [0.72, 0.52, 0.34], "roughness": 0.6},
+    "knot": {"color": [0.05, 0.026, 0.015], "roughness": 0.75},
+    "glass": {"color": [0.95, 0.97, 0.98], "roughness": 0.02, "transmission": 1.0},
+    "placeholder_bottle": {"color": [0.7, 0.72, 0.75], "roughness": 0.3},
+    "cork": {"color": [0.72, 0.56, 0.38], "roughness": 0.8},
+    "black_cap": {"color": [0.05, 0.05, 0.05], "roughness": 0.35},
+    "knot_ring": {"color": [0.3, 0.17, 0.09], "roughness": 0.65}
+  },
+  "dowel_holes": {"radius": 0.011, "inset": 0.05, "note": "small dark holes on shelf undersides near the front edge, as in the photo"},
+  "preview_camera": {"position": [-0.02, -6.5, 1.35], "look_at": [-0.02, 0, 1.44], "lens_mm": 195}
 }

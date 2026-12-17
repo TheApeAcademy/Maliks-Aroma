@@ -21,6 +21,7 @@ sys.path.insert(0, str(HERE.parent / "lib"))
 import bpy  # noqa: E402
 import bmesh  # noqa: E402
 from mathutils import Matrix, Vector, noise  # noqa: E402
+from mathutils.bvhtree import BVHTree  # noqa: E402
 
 import zb  # noqa: E402
 
@@ -50,51 +51,106 @@ def angdiff(a, b):
 # --------------------------------------------------------------------------- trunk
 
 
-def build_trunk(cfg, mats, coll, z0):
+def surface_radius(cfg, phi, h):
+    """Trunk surface radius at angle phi and height h (stand-local, h from the stump top)."""
     t = cfg["trunk"]
     prof = t["radius_profile"]
     top = prof[-1][0]
-    segs, step = 56, 0.015
-    knots = cfg["knots"]
+    base_r = interp(prof, max(h, 0))
+    twist = math.radians(t["twist_deg"]) * (h / top)
+    r = base_r
+    if h < 0.35:  # root flares spreading onto the stump
+        fl = max(0.0, math.cos(t["root_flares"] * (phi + twist + 0.4))) ** 6
+        r += 0.12 * ((0.35 - max(h, 0)) / 0.35) ** 2.6 * fl
+    r += t["lumpiness"] * noise.noise(Vector((math.sin(phi) * 3, math.cos(phi) * 3, h * 6)))
+    for kt in cfg["knots"]:
+        sx, sy = kt["size"]
+        du = angdiff(phi, math.radians(kt["azimuth"])) * base_r / sx
+        dv = (h - kt["height"]) / sy
+        rho = math.sqrt(du * du + dv * dv)
+        r -= kt["depth"] * math.exp(-rho * rho * 2.2)                     # hollow, or a lump when depth < 0
+        r += kt.get("rim", 0.0) * math.exp(-((rho - 1.05) / 0.22) ** 2)  # raised growth ring
+    return r
+
+
+def build_trunk(cfg, mats, coll, z0):
+    prof = cfg["trunk"]["radius_profile"]
+    top = prof[-1][0]
+    segs, step = 112, 0.009
     bm = bmesh.new()
-    rings, ring_knot = [], []
+    rings = []
     n_rings = int(top / step) + 1
     for k in range(-2, n_rings + 1):
         h = min(k * step, top)
-        base_r = interp(prof, max(h, 0))
-        twist = math.radians(t["twist_deg"]) * (h / top)
-        ring, kn = [], []
+        ring = []
         for i in range(segs):
             phi = 2 * math.pi * i / segs
-            r = base_r
-            if h < 0.35:  # root flares spreading onto the stump
-                fl = max(0.0, math.cos(t["root_flares"] * (phi + twist + 0.4))) ** 6
-                r += 0.12 * ((0.35 - max(h, 0)) / 0.35) ** 2.6 * fl
-            p = Vector((math.sin(phi) * 3, math.cos(phi) * 3, h * 6))
-            r += t["lumpiness"] * noise.noise(p)
-            weight = 0.0
-            for kt in knots:
-                sx, sy = kt["size"]
-                du = angdiff(phi, math.radians(kt["azimuth"])) * base_r / sx
-                dv = (h - kt["height"]) / sy
-                g = math.exp(-(du * du + dv * dv) * 2.2)
-                r -= kt["depth"] * g
-                weight = max(weight, g)
-            x, y = math.sin(phi) * r, -math.cos(phi) * r
-            ring.append(bm.verts.new((x, y, z0 + h)))
-            kn.append(weight)
+            r = surface_radius(cfg, phi, h)
+            ring.append(bm.verts.new((math.sin(phi) * r, -math.cos(phi) * r, z0 + h)))
         rings.append(ring)
-        ring_knot.append(kn)
     for a in range(len(rings) - 1):
         for i in range(segs):
             j = (i + 1) % segs
-            f = bm.faces.new((rings[a][i], rings[a][j], rings[a + 1][j], rings[a + 1][i]))
-            w = (ring_knot[a][i] + ring_knot[a + 1][j]) / 2
-            f.material_index = 1 if w > 0.32 else 0
-    cap = bm.faces.new(rings[-1])
-    cap.material_index = 0
-    obj = zb.to_object("Trunk", bm, [mats["pine"], mats["knot"]], coll, {"zb_type": "stand-trunk"}, smooth=True)
-    return obj
+            bm.faces.new((rings[a][i], rings[a][j], rings[a + 1][j], rings[a + 1][i]))
+    bm.faces.new(rings[-1])
+    bvh = BVHTree.FromBMesh(bm)
+    obj = zb.to_object("Trunk", bm, mats["pine"], coll, {"zb_type": "stand-trunk"}, smooth=True)
+
+    def on_surface(phi, h, lift):
+        """Point on the actual (faceted) trunk mesh at angle phi and height h, lifted off it."""
+        out = Vector((math.sin(phi), -math.cos(phi), 0.0))
+        hit = bvh.ray_cast(out * 0.8 + Vector((0, 0, z0 + h)), -out, 1.0)
+        if hit[0] is None:
+            r = surface_radius(cfg, phi, h)
+            return Vector((out.x * r, out.y * r, z0 + h)) + out * lift
+        return hit[0] + out * lift
+
+    # Knot colouring as thin conforming patches with smooth elliptical edges: the dark heart of each
+    # hollow, and the darker growth ring round it.
+    hearts, rings_bm = bmesh.new(), bmesh.new()
+    for kt in cfg["knots"]:
+        sx, sy = kt["size"]
+        bands = []
+        if kt.get("kind") == "hollow":
+            bands.append((hearts, 0.0, kt.get("heart", 0.6)))
+        if not kt.get("plain") and (kt.get("rim", 0) > 0 or kt.get("kind") == "bulge"):
+            bands.append((rings_bm, kt.get("ring", [0.8, 1.25])[0], kt.get("ring", [0.8, 1.25])[1]))
+        for target, r0, r1 in bands:
+            nr, na = 6, 40
+            grid = []
+            for ir in range(nr + 1):
+                rho = r0 + (r1 - r0) * ir / nr
+                row = []
+                for ia in range(na):
+                    th = 2 * math.pi * ia / na
+                    h = kt["height"] + rho * math.cos(th) * sy
+                    base_r = interp(prof, max(h, 0))
+                    phi = math.radians(kt["azimuth"]) + rho * math.sin(th) * sx / base_r
+                    row.append(target.verts.new(on_surface(phi, h, 0.0015)))
+                grid.append(row)
+            for ir in range(nr):
+                for ia in range(na):
+                    ja = (ia + 1) % na
+                    if r0 == 0 and ir == 0:
+                        continue
+                    target.faces.new((grid[ir][ia], grid[ir][ja], grid[ir + 1][ja], grid[ir + 1][ia]))
+            if r0 == 0:  # close the centre with a fan from the first ring
+                ctr = grid[0][0]
+                for ia in range(na):
+                    ja = (ia + 1) % na
+                    a, b = grid[1][ia], grid[1][ja]
+                    if len({ctr, a, b}) == 3:
+                        target.faces.new((ctr, a, b))
+    for target in (hearts, rings_bm):
+        bmesh.ops.recalc_face_normals(target, faces=target.faces[:])
+        # make sure normals point outward (away from the trunk axis)
+        for f in target.faces:
+            c = f.calc_center_median()
+            if f.normal.dot(Vector((c.x, c.y, 0))) < 0:
+                f.normal_flip()
+    h_obj = zb.to_object("Trunk_KnotHearts", hearts, mats["knot"], coll, smooth=True)
+    r_obj = zb.to_object("Trunk_KnotRings", rings_bm, mats["knot_ring"], coll, smooth=True)
+    return obj, [h_obj, r_obj]
 
 
 def trunk_radius(cfg, h):
@@ -131,18 +187,27 @@ def sweep(bm, path, r0, r1, segs=12):
 def build_shelves(cfg, mats, coll, z0, root):
     th = cfg["shelf_thickness"]
     br = cfg["branch"]
+    dh = cfg.get("dowel_holes")
     out = {}
+    holes = bmesh.new()
     for s in cfg["shelves"]:
         cx, cy = polar(s["offset"], s["azimuth"])
         top = z0 + s["height"]
         bm = bmesh.new()
-        zb.add_cylinder(bm, s["diameter"] / 2, th, (cx, cy, top - th / 2), segments=64)
+        zb.add_cylinder(bm, s["diameter"] / 2, th, (cx, cy, top - th / 2), segments=72)
+        for f in bm.faces:  # live edge round the rim in the darker end-grain tone
+            f.material_index = 1 if abs(f.normal.z) < 0.5 else 0
         props = {"zb_type": "stand-shelf", "shelf_id": s["id"]}
         if s.get("inferred"):
             props["inferred"] = True
-        obj = zb.to_object(f"Shelf_{s['id']}", bm, mats["pine"], coll, props)
+        obj = zb.to_object(f"Shelf_{s['id']}", bm, [mats["pine"], mats["pine_end"]], coll, props)
         obj.parent = root
         out[s["id"]] = (Vector((cx, cy, top)), s)
+        if dh:
+            # Dowel hole under the rim, on the side facing outward from the trunk.
+            ox, oy = polar(1.0, s["azimuth"]) if s["offset"] else (0.0, -1.0)
+            rr = s["diameter"] / 2 - dh["inset"]
+            zb.add_cylinder(holes, dh["radius"], 0.004, (cx + ox * rr, cy + oy * rr, top - th - 0.0015), segments=12)
 
         if s["id"] in cfg.get("unsupported_shelves", []):
             continue
@@ -155,9 +220,12 @@ def build_shelves(cfg, mats, coll, z0, root):
         p1 = Vector((dx * (rt + 0.06), dy * (rt + 0.06), z0 + h0 + 0.02))
         path = [(1 - t) ** 2 * p0 + 2 * (1 - t) * t * p1 + t * t * p2 for t in (i / 14 for i in range(15))]
         bm = bmesh.new()
-        sweep(bm, path, br["radius"], br["radius"] * 0.75)
+        sweep(bm, path, br["radius"], br.get("tip_radius", br["radius"] * 0.75))
         arm = zb.to_object(f"Branch_{s['id']}", bm, mats["pine"], coll, {"zb_type": "stand-branch"}, smooth=True)
         arm.parent = root
+    if dh:
+        obj = zb.to_object("Shelf_DowelHoles", holes, mats["knot"], coll)
+        obj.parent = root
     return out
 
 
@@ -259,8 +327,10 @@ def build_stand(cfg, coll, location=(0, 0, 0), rotation_deg=0.0):
     zb.add_cylinder(bm, stump["diameter"] / 2, stump["height"], (0, 0, stump["height"] / 2), segments=72)
     s = zb.to_object("Stump", bm, mats["pine"], coll, {"zb_type": "stand-stump", "zb_collider": True})
     s.parent = root
-    trunk = build_trunk(cfg, mats, coll, z0)
+    trunk, knot_patches = build_trunk(cfg, mats, coll, z0)
     trunk.parent = root
+    for o in knot_patches:
+        o.parent = root
     shelves = build_shelves(cfg, mats, coll, z0, root)
     n = build_bottles(cfg, shelves, mats, coll, z0, root)
 
@@ -305,7 +375,8 @@ def main():
     if args.render:
         preview = zb.collection("PreviewOnly")
         add_stand_preview_lights(preview)
-        cam = zb.add_camera("Ref_StandPhoto", (0, -6.5, 1.35), (0, 0, 1.41), preview, lens_mm=195)
+        pc = cfg["preview_camera"]
+        cam = zb.add_camera("Ref_StandPhoto", pc["position"], pc["look_at"], preview, lens_mm=pc["lens_mm"])
         zb.render_preview(cam, args.render, samples=args.samples, res=args.res, aspect=(1167, 1778))
         print(f"[stand] preview -> {args.render}")
 
