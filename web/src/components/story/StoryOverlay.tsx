@@ -7,12 +7,15 @@ import Lenis from "lenis";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { brand } from "@/brand";
 import { sound } from "./sound";
+import { portalLabels } from "./StoryPortal";
 import { storyState } from "./state";
 import { chapterAt, S, STORY_LENGTH } from "./timeline";
 
 gsap.registerPlugin(SplitText);
 
 const SOUND_KEY = "zb-sound";
+/** Once through the threshold, coming back from explore mode skips it. */
+let enteredOnce = false;
 
 type Beat = { at: number; out: number; className: string; title?: string; italic?: string; body?: string; kicker?: string };
 
@@ -28,12 +31,13 @@ const BEATS: Beat[] = [
     const at = S.moods[i] + 0.05;
     return { at, out: at + 0.75, className: "beat beat--mood", kicker: `${brand.chapters[3].number} · ${brand.chapters[3].label}`, italic: m.name, body: m.line };
   }),
-  { at: 19.3, out: 20.2, className: "beat beat--title beat--center", title: brand.chapters[3].title, italic: brand.chapters[3].italic },
+  { at: S.choose, out: S.archOpen[0] + 0.2, className: "beat beat--title beat--center", title: brand.chapters[3].title, italic: brand.chapters[3].italic },
+  { at: S.dial + 0.1, out: S.dialTurn[0] + 0.1, className: "beat beat--title beat--left", kicker: `${brand.chapters[4].number} · ${brand.chapters[4].label}`, title: brand.chapters[4].title, italic: brand.chapters[4].italic, body: brand.chapters[4].body },
 ];
 
 export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: () => void }) {
   const { progress } = useProgress();
-  const [entered, setEntered] = useState(false);
+  const [entered, setEntered] = useState(enteredOnce);
   const [soundOn, setSoundOn] = useState(false);
   const [remembered, setRemembered] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -46,7 +50,8 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
     storyState.target = storyState.s = 0;
     const l = new Lenis({ lerp: 0.075, smoothWheel: true, wheelMultiplier: 0.8 });
     lenis.current = l;
-    l.stop();
+    if (!enteredOnce) l.stop();
+    setSoundOn(sound.on);
     l.on("scroll", ({ scroll }: { scroll: number }) => {
       storyState.target = scroll / window.innerHeight;
     });
@@ -94,6 +99,18 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
         tl.fromTo(mq, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 13.9).to(mq, { opacity: 0, duration: 0.3 }, 15.35);
         tl.fromTo(mq.firstElementChild, { xPercent: 0 }, { xPercent: -50, ease: "none", duration: 1.8 }, 13.9);
       }
+      const panel = (sel: string, a: number, b: number) => {
+        const p = el.querySelector<HTMLElement>(sel);
+        if (!p) return;
+        tl!.set(p, { autoAlpha: 0 }, 0).set(p, { autoAlpha: 1 }, a);
+        tl!.fromTo(p.children, { opacity: 0, filter: "blur(10px)", y: 14 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.3, stagger: 0.08 }, a);
+        tl!.to(p.children, { opacity: 0, duration: 0.2 }, b - 0.2).set(p, { autoAlpha: 0 }, b);
+      };
+      panel(".portal-card", S.name + 0.2, S.dial - 0.1);
+      panel(".portal-notes", S.notes[0] + 0.2, S.dial - 0.1);
+      panel(".dial-label", S.dialTurn[0] - 0.1, S.fade[0]);
+      const fade = el.querySelector<HTMLElement>(".fade");
+      if (fade) tl.fromTo(fade, { opacity: 0 }, { opacity: 1, duration: S.fade[1] - S.fade[0], ease: "power1.in" }, S.fade[0]).to(fade, { opacity: 0, duration: S.fade[2] - S.fade[1], ease: "power1.out" }, S.fade[1]);
       const footer = el.querySelector<HTMLElement>(".story-footer");
       if (footer) {
         tl.set(footer, { autoAlpha: 0 }, 0).set(footer, { autoAlpha: 1 }, S.footer);
@@ -109,10 +126,31 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
       const bar = el.querySelector<HTMLElement>(".progress span");
       const chapter = el.querySelector<HTMLElement>(".chapter");
       let lastChapter = -2;
+      let lastDial = "";
+      const fill = (sel: string, text: string) => {
+        const n = el.querySelector(sel);
+        if (n && n.textContent !== text) n.textContent = text;
+      };
       const loop = () => {
         const s = storyState.s;
         tl?.time(Math.min(s, STORY_LENGTH));
         if (bar) bar.style.transform = `scaleX(${Math.min(1, s / STORY_LENGTH)})`;
+        const h = portalLabels.hero;
+        fill(".portal-card .pc-collection", h.collection);
+        fill(".portal-card .pc-name", h.name);
+        fill(".portal-card .pc-meta", h.meta);
+        fill(".portal-notes .pn-top", h.top);
+        fill(".portal-notes .pn-heart", h.heart);
+        fill(".portal-notes .pn-base", h.base);
+        const d = portalLabels.dial;
+        if (d.name !== lastDial) {
+          lastDial = d.name;
+          const nm = el.querySelector<HTMLElement>(".dial-label .dl-name");
+          if (nm) gsap.fromTo(nm, { opacity: 0, y: 8, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45 });
+          fill(".dial-label .dl-name", d.name);
+          fill(".dial-label .dl-collection", d.collection);
+          fill(".dial-label .dl-index", `${String(d.index + 1).padStart(2, "0")} / 10`);
+        }
         const c = chapterAt(s);
         if (chapter && c !== lastChapter) {
           lastChapter = c;
@@ -157,6 +195,7 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
     if (withSound) sound.enable();
     setSoundOn(withSound);
     setEntered(true);
+    enteredOnce = true;
     lenis.current?.start();
   };
 
@@ -202,6 +241,23 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
             {b.body && <p className="beat__body">{b.body}</p>}
           </div>
         ))}
+
+        <div className="portal-card">
+          <p className="beat__kicker pc-collection" />
+          <p className="pc-name" />
+          <p className="pc-meta" />
+        </div>
+        <dl className="portal-notes">
+          <div><dt>Top</dt><dd className="pn-top" /></div>
+          <div><dt>Heart</dt><dd className="pn-heart" /></div>
+          <div><dt>Base</dt><dd className="pn-base" /></div>
+        </dl>
+        <div className="dial-label">
+          <p className="dl-index" />
+          <p className="dl-name" />
+          <p className="dl-collection" />
+        </div>
+        <div className="fade" aria-hidden />
 
         <div className="marquee" aria-hidden>
           <div>{[0, 1].map((k) => <span key={k}>{brand.notes.join("  ·  ")}  ·  </span>)}</div>

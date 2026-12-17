@@ -26,7 +26,9 @@ import {
 } from "three";
 import { brand } from "@/brand";
 import { storyUniforms } from "@/lib/reveal";
+import type { World } from "@/lib/types";
 import { sound } from "./sound";
+import { StoryPortal } from "./StoryPortal";
 import { postState, storyState } from "./state";
 import {
   beamStrength,
@@ -133,7 +135,7 @@ const dustFrag = /* glsl */ `
     gl_FragColor = vec4(uColor * a * max(vTw, 0.0) * uStrength, 1.0);
   }`;
 
-export function StoryRig({ exposure }: { exposure: number }) {
+export function StoryRig({ exposure, world }: { exposure: number; world: World }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const size = useThree((s) => s.size);
   const dpr = useThree((s) => s.viewport.dpr);
@@ -300,7 +302,7 @@ export function StoryRig({ exposure }: { exposure: number }) {
     if (refs.beam.current) refs.beam.current.visible = b > 0.001;
     if (refs.dust.current) refs.dust.current.visible = b > 0.001;
     if (refs.pool.current) refs.pool.current.visible = b > 0.001;
-    postState.allowRefine = b < 0.01;
+    postState.allowRefine = b < 0.01 && (s < S.portal || s > S.endStart);
 
     // Stopper: rises back into the ceiling once the room is awake.
     if (refs.stopper.current) {
@@ -378,6 +380,10 @@ export function StoryRig({ exposure }: { exposure: number }) {
       for (let i = 0; i < 6; i++) if (crossed(S.impact + 0.5 + i * 0.55)) sound.chime(i);
       for (let i = 0; i < 12; i++) if (crossed(S.growStart + 0.15 + i * 0.17)) sound.ting(i);
       for (const x of S.moods) if (crossed(x - 0.1)) sound.whoosh();
+      if (crossed(S.archOpen[0] + 0.1)) sound.chime(3, 0.1);
+      if (crossed(S.through[0] + 0.4)) sound.whoosh();
+      if (crossed(S.name)) sound.chime(5, 0.08);
+      for (let i = 0; i < 9; i++) if (crossed(S.dialTurn[0] + (i + 0.5) * ((S.dialTurn[1] - S.dialTurn[0]) / 9))) sound.ting(i);
       if (crossed(S.dimStart + 0.2)) sound.chime(4, 0.08);
       if (crossed(S.dimEnd - 0.1)) sound.chime(0, 0.1);
     }
@@ -385,6 +391,7 @@ export function StoryRig({ exposure }: { exposure: number }) {
 
   return (
     <group>
+      <StoryPortal world={world} gain={gain} />
       <mesh ref={refs.beam} geometry={parts.beamGeo} material={parts.beam} position={[IMPACT.x, BEAM_TOP / 2, IMPACT.z]} renderOrder={10} />
       <points ref={refs.dust} geometry={parts.dustGeo} material={parts.dust} frustumCulled={false} renderOrder={11} />
       <mesh ref={refs.pool} material={parts.pool} position={[IMPACT.x, 0.004, IMPACT.z]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={9}>

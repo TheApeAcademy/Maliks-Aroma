@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
     if (m.type() === "error" && !m.location().url.includes("favicon")) errors.push(m.text());
   });
   (page as unknown as { errors: string[] }).errors = errors;
-  await page.goto("/");
+  await page.goto("/?explore");
   await expect(page.locator(".stage")).toHaveAttribute("data-ready", "true");
 });
 
@@ -60,7 +60,7 @@ test("walking forward moves, and the stand blocks the way", async ({ page, isMob
 test("performance: bottles are batched, draw calls stay within budget", async ({ page }) => {
   // The high tier compiles the refraction and post shaders: slow on the software GPU used in CI.
   test.setTimeout(180_000);
-  await page.goto("/?perf&tier=high");
+  await page.goto("/?explore&perf&tier=high");
   await expect(page.locator(".stage")).toHaveAttribute("data-ready", "true", { timeout: 120_000 });
   const perf = page.locator(".perf");
   await expect(perf).toBeVisible({ timeout: 30000 });
@@ -71,7 +71,7 @@ test("performance: bottles are batched, draw calls stay within budget", async ({
 
 test("low tier (phones) loads without errors", async ({ page }) => {
   const errors = (page as unknown as { errors: string[] }).errors;
-  await page.goto("/?tier=low");
+  await page.goto("/?explore&tier=low");
   await expect(page.locator(".stage")).toHaveAttribute("data-ready", "true");
   await expect(page.locator(".stage")).toHaveAttribute("data-tier", "low");
   expect(errors).toEqual([]);

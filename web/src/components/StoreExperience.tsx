@@ -101,7 +101,7 @@ export default function StoreExperience() {
         <Suspense fallback={null}>
           <StoreScene quality={quality} onWorld={onWorld} onFloorClick={walk} onHover={setHover} />
           {world && mode === "explore" && <Walker world={world} ref={nav} />}
-          {world && mode === "story" && <StoryRig exposure={exposure} />}
+          {world && mode === "story" && <StoryRig exposure={exposure} world={world} />}
         </Suspense>
       </Canvas>
 

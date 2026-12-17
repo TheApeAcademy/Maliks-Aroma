@@ -15,6 +15,7 @@ export const brand = {
     { id: "stand", number: "02", label: "The stand", title: "Grown,", italic: "not made.", body: "A prestige stand carved like a tree, its branches holding the rarest oils." },
     { id: "walls", number: "03", label: "The walls", title: "Every drop,", italic: "a memory.", body: "Two hundred oils, arranged like a library of moments." },
     { id: "scent", number: "04", label: "Find your scent", title: "Choose", italic: "yours.", body: "Three moods. One of them is you." },
+    { id: "collection", number: "05", label: "The collection", title: "The collection,", italic: "turned by hand.", body: "Every oil in the house, one turn away." },
   ],
   notes: ["Oud", "Saffron", "Amber", "Leather", "Rose", "Musk", "Vanilla", "Sandalwood"],
   moods: [

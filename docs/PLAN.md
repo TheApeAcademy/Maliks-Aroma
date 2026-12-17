@@ -96,8 +96,21 @@ Visual experience only: invented bottles, no checkout. Each stage ends with Bank
 
 | Stage | Scope | Status |
 |---|---|---|
-| R. Realism | Camera effects and progressive refinement; glass, liquid and metal; bevels, contact shadows, light pools, layered lightmaps, props | **In progress** |
-| S1. Intro and scroll story | Loader, sound choice, the pre-rendered drop sequence (scenes 1 to 5), live scenes 6 to 9 and 12, stand growth, moods, editorial type, Lenis + GSAP | Pending |
-| S2. Portals and dial | Bottle lift, arch portal, scent worlds with notes, collection dial | Pending |
+| R. Realism | Camera effects and progressive refinement; glass, liquid and metal; bevels, contact shadows, light pools, reflection probe | **Done** (layered lightmaps and props moved to S3) |
+| S1. Intro and scroll story | Loader, sound choice, the drop, the fall, the splash, the ring of light waking the room, stand growth, walls, moods, ending; editorial type, Lenis + GSAP | **First pass done** (all live 3D; the drop is not pre-rendered, see below) |
+| S2. Portals and dial | Bottle lift, arch portal, scent world with name and notes, collection dial | **First pass done** (one hero bottle; tap-any-bottle portals pending) |
 | S3. Sound and polish | Licensed sound design with mute, pacing pass, phone framing, real-device speed | Pending |
 | S4. Review and showcase | Independent inspector review, walkthrough video, brand config for reuse | Pending |
+
+### What changed from the blueprint in the first pass (for Banks to judge)
+
+- Scenes 1 to 5 (darkness, the drop, the fall, the splash, the room waking) run live in the
+  browser instead of a pre-rendered image sequence. Live keeps them sharp at any screen size and
+  costs no download; a Blender-rendered sequence can still replace them if the live drop is not
+  cinematic enough.
+- The room wakes with a ring of light running out from where the drop lands (every surface lights
+  as the ring passes, ceiling coves last). The per-light "fuse" (coves, then pendants one by one)
+  needs layered lightmaps and is still to do.
+- Sound is synthesised in the browser (our own, nothing to license): ambient chord, the tok of the
+  drop, chimes as the room wakes, glass tings, air between moods. Recorded sound can replace it in S3.
+- The portal opens for one hero bottle (Oud Vault). Tapping any bottle to open its own world is next.

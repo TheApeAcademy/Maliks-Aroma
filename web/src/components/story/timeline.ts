@@ -4,7 +4,7 @@ import { Vector3 } from "three";
  * THE DROP, as numbers. Everything is a pure function of `s`, the scroll position measured in screen
  * heights, so any frame of the film can be reproduced exactly (tests jump straight to a scene).
  */
-export const STORY_LENGTH = 22; // screens of scroll
+export const STORY_LENGTH = 29.5; // screens of scroll
 
 /** Scene boundaries, in screens. */
 export const S = {
@@ -22,11 +22,42 @@ export const S = {
   walls: 13.4,
   scent: 16.8,
   moods: [16.9, 17.8, 18.7] as const,
-  endStart: 19.6,
-  dimStart: 20.4,
-  dimEnd: 21.4,
-  footer: 21.2,
+  choose: 19.3,
+  portal: 19.4, // from here the camera path is in "virtual" coordinates (see PORTAL)
+  heroRise: [19.6, 20.4] as const,
+  archOpen: [20.4, 21.0] as const,
+  through: [21.1, 22.0] as const,
+  world: 22.0,
+  name: 22.15,
+  notes: [22.6, 23.6] as const,
+  dial: 24.2,
+  dialTurn: [24.9, 26.2] as const,
+  fade: [26.3, 26.8, 27.25] as const, // to black, teleport home, back from black
+  endStart: 26.8,
+  dimStart: 27.8,
+  dimEnd: 28.8,
+  footer: 28.6,
 };
+
+/**
+ * The portal. In the store an arch opens at ARCH_Z; beyond it lies the scent world, built far away at
+ * WORLD. The camera path is written as if the world sat right behind the arch ("virtual" coordinates);
+ * anything past the arch is shifted by OFFSET into the real world set. The arch shows a live view of
+ * that same place, so stepping through is seamless.
+ */
+export const PORTAL = {
+  archZ: -1.9,
+  archCenter: new Vector3(-0.15, 1.45, -1.9),
+  archSize: [0.66, 1.02] as const,
+  world: new Vector3(0, 1.45, 60),
+  /** The hero bottle's home in virtual coordinates (WORLD minus OFFSET). */
+  heroVirtual: new Vector3(-0.15, 1.45, -2.95),
+  offset: new Vector3(0.15, 0, 62.95),
+  dialRadius: 0.5,
+  dialCount: 10,
+};
+/** Dial centre (virtual): below where the hero bottle floats. */
+export const DIAL_CENTER_V = new Vector3(-0.15, 0.88, -2.95);
 
 export const IMPACT = new Vector3(0, 0, 1.25);
 export const STOPPER_TIP = 3.25;
@@ -70,10 +101,19 @@ const KEYS: Key[] = [
   { s: 15.6, p: [-0.2, 1.6, -1.0], t: [2.65, 1.7, -1.6] },
   { s: 16.4, p: [1.73, 1.75, -1.4], t: [2.13, 2.3, -3.5] },
   { s: 17.0, p: [-0.2, 1.55, -1.0], t: [-0.2, 1.25, -3.1] },
-  { s: 19.4, p: [-0.05, 1.5, -0.6], t: [-0.2, 1.25, -3.1] },
-  { s: 19.95, p: [-1.15, 2.1, 0.15], t: [0, 1.3, -0.3], ease: "linear" },
-  { s: 20.6, p: [0.12, 1.6, 2.9], t: [0, 1.5, -3.6] },
-  { s: 22, p: [0.12, 1.55, 3.1], t: [0, 1.4, -3.6] },
+  { s: 19.4, p: [-0.15, 1.52, -0.95], t: [-0.2, 1.3, -3.1] },
+  // Portal (virtual coordinates): face the rising bottle, hold while the arch opens, go through.
+  { s: 20.3, p: [-0.15, 1.5, -1.0], t: [-0.15, 1.45, -1.9] },
+  { s: 21.1, p: [-0.15, 1.48, -1.06], t: [-0.15, 1.45, -1.9] },
+  { s: 22.0, p: [-0.15, 1.46, -2.38], t: [-0.15, 1.45, -3.3], ease: "out" },
+  { s: 23.1, p: [0.2, 1.5, -2.42], t: [-0.15, 1.45, -2.95] },
+  { s: 24.1, p: [-0.47, 1.55, -2.4], t: [-0.15, 1.45, -2.95] },
+  { s: 24.9, p: [-0.15, 1.72, -1.72], t: [-0.15, 0.9, -2.95] },
+  { s: 26.75, p: [-0.15, 1.74, -1.66], t: [-0.15, 0.9, -2.95] },
+  // Home: the entrance, for the lights out.
+  { s: 26.8, p: [0.12, 1.6, 2.9], t: [0, 1.5, -3.6] },
+  { s: 28.0, p: [0.12, 1.58, 3.0], t: [0, 1.5, -3.6] },
+  { s: 29.5, p: [0.12, 1.55, 3.15], t: [0, 1.4, -3.6] },
 ];
 
 const FALL_FROM = KEYS.findIndex((k) => k.s === 2.9);
@@ -144,6 +184,17 @@ export function cameraAt(s: number, pos: Vector3, tgt: Vector3) {
     return;
   }
   sample(KEYS, s, pos, tgt);
+  if (s >= S.portal && s < S.endStart && (s >= S.world || pos.z < PORTAL.archZ)) {
+    pos.add(PORTAL.offset);
+    tgt.add(PORTAL.offset);
+  }
+}
+
+/** Virtual to real: past the arch (or once in the world), shift into the world set. */
+export function toReal(v: Vector3, s: number, out: Vector3) {
+  out.copy(v);
+  if (s >= S.portal && s < S.endStart && (s >= S.world || v.z < PORTAL.archZ)) out.add(PORTAL.offset);
+  return out;
 }
 
 /** Radius of the sphere of light that wakes the room (0 = dark, large = fully lit). */
@@ -179,7 +230,7 @@ export function beamStrength(s: number) {
 /** Index of the mood shown (After Dark, Floral, Fresh) and how strongly. */
 export function moodAt(s: number): { a: number; b: number; t: number; weight: number } {
   const [m0, m1, m2] = S.moods;
-  const weight = smooth(range(s, m0 - 0.2, m0 + 0.3)) * (1 - smooth(range(s, S.endStart - 0.3, S.endStart + 0.3)));
+  const weight = smooth(range(s, m0 - 0.2, m0 + 0.3)) * (1 - smooth(range(s, S.choose, S.choose + 0.7)));
   if (s < m1) return { a: 0, b: 0, t: 0, weight };
   if (s < m2) return { a: 0, b: 1, t: smooth(range(s, m1 - 0.25, m1 + 0.25)), weight };
   return { a: 1, b: 2, t: smooth(range(s, m2 - 0.25, m2 + 0.25)), weight };
@@ -191,6 +242,7 @@ export function chapterAt(s: number) {
   if (s < S.standStart) return 0;
   if (s < S.walls) return 1;
   if (s < S.scent) return 2;
-  if (s < S.endStart) return 3;
+  if (s < S.world) return 3;
+  if (s >= S.dial && s < S.fade[0]) return 4;
   return -1;
 }

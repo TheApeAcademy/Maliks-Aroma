@@ -22,7 +22,7 @@ import { markStand, revealAll } from "@/lib/reveal";
 import { instanceProducts, PICK_LAYER } from "@/lib/instancing";
 import { ktx2For } from "@/lib/ktx2";
 import type { Quality } from "@/lib/quality";
-import type { Vec3, View, World } from "@/lib/types";
+import type { Product, Vec3, View, World } from "@/lib/types";
 import { FloorReflection } from "./FloorReflection";
 import { PostFX } from "./PostFX";
 
@@ -117,12 +117,20 @@ function parseWorld(store: Object3D, stand: Object3D): World {
   const colliders: Box3[] = [];
   const walkables: Object3D[] = [];
   let productSlots = 0;
+  const products = new Map<string, Product>();
   for (const root of [store, stand]) {
     root.traverse((o) => {
       const u = o.userData;
       if (u.zb_collider) colliders.push(new Box3().setFromObject(o));
       if (u.zb_walkable) walkables.push(o);
-      if (u.zb_type === "product-slot") productSlots++;
+      if (u.zb_type === "product-slot") {
+        productSlots++;
+        if (u.product_id && !products.has(u.product_id))
+          products.set(u.product_id, {
+            id: u.product_id, name: u.product_name ?? u.product_id, collection: u.collection ?? "", sizeMl: u.size_ml ?? 0,
+            notes: { top: u.notes_top ?? "", heart: u.notes_heart ?? "", base: u.notes_base ?? "" }, slot: o,
+          });
+      }
     });
   }
 
@@ -131,6 +139,7 @@ function parseWorld(store: Object3D, stand: Object3D): World {
     colliders,
     walkables,
     productSlots,
+    products: [...products.values()],
     spawn: { position: sp.position, lookAt: sp.look_at, eyeHeight: sp.eye_height },
     views: (extras.zb_views ?? {}) as Record<string, View>,
   };
