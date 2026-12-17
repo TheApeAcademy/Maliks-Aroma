@@ -1,5 +1,7 @@
 # Prompt: rebuild maliksaroma.com around the 3D boutique
 
+> **Superseded by `docs/PITCH_PLAN.md`.** Banks narrowed the scope: visual experience only, no checkout, payments or policy pages. Keep this file for reference if the client later commissions the full shop.
+
 Paste everything below the line into a Claude Code session that has the
 `TheApeAcademy/maliks-aroma` repository attached, and the hosts
 `maliksaroma.com` and `www.maliksaroma.com` allowed on its network.
