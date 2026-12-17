@@ -17,15 +17,17 @@ import {
   Vector3,
 } from "three";
 import { isGlobe, patchMaterial } from "@/lib/bakedMaterials";
+import { addContactShadows, tuneMaterials } from "@/lib/glass";
 import { instanceProducts, PICK_LAYER } from "@/lib/instancing";
 import { ktx2For } from "@/lib/ktx2";
 import type { Quality } from "@/lib/quality";
 import type { Vec3, View, World } from "@/lib/types";
 import { FloorReflection } from "./FloorReflection";
+import { PostFX } from "./PostFX";
 
 export const STORE_URL = "/models/store.glb";
 export const STAND_URL = "/models/stand.glb";
-export const ENV_URL = "/models/store_env.hdr";
+export const ENV_URL = "/models/store_env.exr";
 const DRAG_THRESHOLD = 6;
 /** Pendant globes: share of their glow lost at the rim (frosted glass), as in the Blender material. */
 const GLOBE_FALLOFF = 0.55;
@@ -146,7 +148,8 @@ function simplifyGlass(root: Object3D) {
       const c = mat.clone();
       c.transmission = 0;
       c.transparent = true;
-      c.opacity = 0.35;
+      c.opacity = 0.22;
+      c.envMapIntensity = 2;
       c.depthWrite = false;
       swapped.set(mat, (flat = c));
     }
@@ -190,8 +193,10 @@ export function StoreScene({ quality, onWorld, onFloorClick, onHover }: Props) {
       simplifyGlass(store.scene);
       simplifyGlass(stand.scene);
     }
+    tuneMaterials(store.scene, quality.refraction);
+    tuneMaterials(stand.scene, quality.refraction);
     raycaster.layers.enable(PICK_LAYER);
-    const undo = [instanceProducts(store.scene), instanceProducts(stand.scene)];
+    const undo = [addContactShadows([store.scene, stand.scene]), instanceProducts(store.scene), instanceProducts(stand.scene)];
     return () => undo.forEach((f) => f());
   }, [store.scene, stand.scene, raycaster, quality.refraction]);
 
@@ -220,6 +225,7 @@ export function StoreScene({ quality, onWorld, onFloorClick, onHover }: Props) {
     <>
       {/* Baked lighting: lightmaps from the Cycles bake, reflections from a probe rendered inside the store. */}
       <ToneMapping exposure={exposure} />
+      <PostFX quality={quality} exposure={exposure} />
       <Environment files={ENV_URL} />
       {storeLm && <Lightmap root={store.scene} info={storeLm} />}
       {standLm && <Lightmap root={stand.scene} info={standLm} />}

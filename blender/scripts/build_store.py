@@ -651,6 +651,38 @@ class Store:
         }
 
 
+def bevel_edges(objs, width, segments, angle_deg, max_verts):
+    """Bevel the sharp edges of static meshes. Skipped: products, glowing strips (their vertices place the
+    strip lights), organic swarms of loose pieces such as stems and leaves, and smooth-shaded meshes, which
+    already carry rounded edges whose highlights hardened normals would flatten (the lacquered wave)."""
+    import lighting
+
+    def glows(m):
+        b = m.node_tree.nodes.get("Principled BSDF") if m and m.node_tree else None
+        return b is not None and b.inputs["Emission Strength"].default_value > 0 and max(b.inputs["Emission Color"].default_value[:3]) > 0
+
+    count = 0
+    for o in objs:
+        if o.type != "MESH" or o.get("zb_type") == "product-slot" or len(o.data.vertices) > max_verts:
+            continue
+        if not o.data.polygons or any(glows(m) for m in o.data.materials) or lighting.loose_parts(o.data) > 40:
+            continue
+        if sum(p.use_smooth for p in o.data.polygons) > len(o.data.polygons) / 2:
+            continue
+        mod = o.modifiers.new("ZB_Bevel", "BEVEL")
+        mod.width = width
+        mod.segments = segments
+        mod.limit_method = "ANGLE"
+        mod.angle_limit = math.radians(angle_deg)
+        mod.harden_normals = True
+        mod.miter_outer = "MITER_ARC"
+        mod.use_clamp_overlap = True
+        with bpy.context.temp_override(object=o, active_object=o, selected_objects=[o]):
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+        count += 1
+    return count
+
+
 def main():
     args = zb.parse_args(ROOT / "blender/config/store.json", ROOT / "build/store.raw.glb",
                          extra=[(("--stand-config",), {"default": str(ROOT / "blender/config/stand.json")}),
@@ -672,6 +704,12 @@ def main():
     stand_root, _ = build_stand.build_stand(stand_cfg, zb.collection("PrestigeStand"), (*st["position"], 0), st["rotation_deg"])
     stand_objs = [stand_root] + list(stand_root.children_recursive)
     bpy.context.view_layer.update()
+
+    # Real objects never have razor edges: a few millimetres of bevel lets every edge catch a line of light.
+    bv = cfg.get("bevel")
+    if bv:
+        n = bevel_edges(store_objs + stand_objs, bv["width"], bv["segments"], bv["angle_deg"], bv["max_verts"])
+        print(f"[bevel] {n} objects bevelled ({bv['width'] * 1000:.0f} mm)")
 
     rig = zb.collection("Lights")
     print(f"[light] {lighting.add_rig(cfg, rig)} lights")
@@ -710,6 +748,8 @@ def main():
         env = L["environment"]
         probe = lighting.render_environment(env["position"], ROOT / "build/lightmaps/store_env.hdr", rig, env["size"], env["samples"])
         print(f"[light] environment -> {probe}")
+        web = lighting.web_environment(probe, probe.with_suffix(".exr"), env.get("web_size", 1536))
+        print(f"[light] web environment -> {web} ({web.stat().st_size} bytes)")
 
     if args.blend:
         zb.save_blend(args.blend)

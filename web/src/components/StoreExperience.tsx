@@ -6,6 +6,7 @@ import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import type { Vector3 } from "three";
 import { detectQuality } from "@/lib/quality";
 import type { World } from "@/lib/types";
+import { frameStats } from "./PostFX";
 import { StoreScene } from "./StoreScene";
 import { Walker, type NavApi } from "./Walker";
 
@@ -42,7 +43,10 @@ function PerfProbe({ onStats }: { onStats: (s: Stats) => void }) {
     a.frames++;
     const now = performance.now();
     if (now - a.t < 500) return;
-    onStats({ fps: (a.frames * 1000) / (now - a.t), calls: gl.info.render.calls, triangles: gl.info.render.triangles });
+    // With the post passes on, the renderer's own counter only holds the last full-screen pass.
+    const calls = frameStats.sceneCalls || gl.info.render.calls;
+    const triangles = frameStats.sceneTriangles || gl.info.render.triangles;
+    onStats({ fps: (a.frames * 1000) / (now - a.t), calls, triangles });
     a.frames = 0;
     a.t = now;
   });

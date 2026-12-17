@@ -1,6 +1,7 @@
 {
   "name": "Malik's Aroma boutique",
   "reference": "reference/store-interior.jpg",
+  "bevel": {"width": 0.004, "segments": 2, "angle_deg": 35, "max_verts": 20000},
   "notes": [
     "Metres. Blender axes: X = right (east), Y = into the store (north, toward the feature wall), Z = up.",
     "Origin = centre of the shop floor. Measured from the reference render by reversing its perspective:",
@@ -200,7 +201,7 @@
     "exposure": -3.2,
     "world": [0.02, 0.016, 0.012],
     "world_strength": 0.2,
-    "downlight": {"power": 18, "spot_deg": 45, "blend": 0.6, "kelvin": 5000},
+    "downlight": {"power": 18, "spot_deg": 42, "blend": 0.3, "kelvin": 5000},
     "tray_cove": {"power": 36, "scale": 0.96, "count": 72, "kelvin": 3200},
     "dome_cove": {"power": 16, "scale": 0.93, "count": 48, "kelvin": 3200},
     "pendant": {"power": 20, "kelvin": 2700},
@@ -225,7 +226,7 @@
       {"name": "FlutedArch_Downlight", "type": "SPOT", "position": [-1.695, 3.69, 3.35], "power": 25, "spot_deg": 70}
     ],
     "lightmap": {"draft": {"size": 1024, "samples": 24}, "final": {"size": 2048, "samples": 96}, "stand_ratio": 0.5, "margin": 0.004},
-    "environment": {"position": [0.12, 1.0, 1.6], "size": 512, "samples": 64},
+    "environment": {"position": [0.12, 1.0, 1.6], "size": 2048, "samples": 128, "web_size": 1536},
     "keys": [{"name": "Key_FrontLeft", "position": [-1.6, -3.2, 2.9], "target": [0.4, 2.2, 0.7], "size": 2.2, "power": 1500, "kelvin": 5500}]
   }
 }

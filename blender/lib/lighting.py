@@ -309,3 +309,18 @@ def render_environment(position, out, coll, size=1024, samples=64):
     scene.camera, scene.render.resolution_x, scene.render.resolution_y, scene.render.image_settings.file_format, scene.cycles.samples = prev
     bpy.data.objects.remove(cam, do_unlink=True)
     return out
+
+
+def web_environment(hdr, out, width):
+    """The probe as shipped: scaled to `width` and stored as half-float EXR with DWAA compression
+    (lossy, invisible in blurred reflections, about a fifth of the HDR's size). Stays scene-linear."""
+    img = bpy.data.images.load(str(hdr))
+    img.scale(width, width // 2)
+    s = bpy.context.scene.render.image_settings
+    prev = (s.file_format, s.color_depth, s.exr_codec)
+    s.file_format, s.color_depth, s.exr_codec = "OPEN_EXR", "16", "DWAA"
+    out = Path(out).resolve()
+    img.save_render(str(out), scene=bpy.context.scene)
+    s.file_format, s.color_depth, s.exr_codec = prev
+    bpy.data.images.remove(img)
+    return out
