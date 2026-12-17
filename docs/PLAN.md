@@ -87,3 +87,16 @@ of the side alcoves, the back of the stand. Those are educated choices, open to 
 ## Open items for Banks
 
 1. **Logo.** The sign uses placeholder lettering until the real logo file is supplied.
+
+## The road from here (approved by Banks)
+
+The pitch is now a scroll film, THE DROP, described in `docs/EXPERIENCE_BLUEPRINT.md`.
+Visual experience only: invented bottles, no checkout. Each stage ends with Banks's review.
+
+| Stage | Scope | Status |
+|---|---|---|
+| R. Realism | Camera effects and progressive refinement; glass, liquid and metal; bevels, contact shadows, light pools, layered lightmaps, props | **In progress** |
+| S1. Intro and scroll story | Loader, sound choice, the pre-rendered drop sequence (scenes 1 to 5), live scenes 6 to 9 and 12, stand growth, moods, editorial type, Lenis + GSAP | Pending |
+| S2. Portals and dial | Bottle lift, arch portal, scent worlds with notes, collection dial | Pending |
+| S3. Sound and polish | Licensed sound design with mute, pacing pass, phone framing, real-device speed | Pending |
+| S4. Review and showcase | Independent inspector review, walkthrough video, brand config for reuse | Pending |

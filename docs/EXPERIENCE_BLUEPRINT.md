@@ -12,8 +12,8 @@ Decisions already made by Banks:
 
 ## 1. The big answer: scroll, first person, or both?
 
-**Both, in that order.** The story is told on scroll, and the free walk is the
-reward at the end.
+**Scroll only** (Banks, agreed). The story is told on scroll; the free walk is
+at most a small desktop extra after the ending.
 
 Why: most visitors never take the controls. If the site opens straight into
 first person, half of them wander into a corner, see the store from a bad angle
@@ -22,88 +22,55 @@ store from its best angles with perfect timing, the way a film does. Then, once
 they are hooked, we hand them the keys: "Step inside", and they walk freely.
 Phones benefit most, because scrolling is what thumbs already do.
 
-## 2. Start to finish
+## 2. The storyline: THE DROP (locked)
 
-### 0. Arrival (0 to 4 seconds)
-- Black screen. The brand mark draws itself in gold line by line. Underneath,
-  a thin gold line fills as the store downloads (real progress, not fake).
-- When it is ready, two choices appear: **Enter with sound** / **Enter in
-  silence**. This is how the best sites handle sound: browsers block audio
-  until a tap, and asking makes the choice feel deliberate and premium.
+Scroll only. No WASD walk in the story. The free walk survives only as a small
+"Explore the boutique" link after the ending, desktop only.
 
-### 1. Hero: the drop (first scroll)
-- Total darkness. The brand name sits across the bottom of the screen in huge
-  serif capitals (the giant wordmark idea from the SOLCO reference).
-- First scroll: a single drop of amber oil falls through a beam of light and
-  lands on the polished floor. Slow motion, sharp, glowing.
-- The ripple spreads outward across the floor, and **as the ripple passes, the
-  store lights up behind it**: the stand, then the cove lights, the pendants,
-  the alcoves, until the whole room glows. The ripple settles into the brown
-  "river" pattern that is already inlaid in the store's floor, so the opening
-  shot literally becomes the store.
-- This is our answer to the Mercedes "liquid becomes the car" reference: one
-  continuous transformation, scrubbed by scroll, but made for perfume and
-  impossible to mistake for anyone else's site.
-- It needs the lighting baked in separate layers so each group can fade up on
-  its own (see section 4).
-- **Technique for maximum realism:** this opening is rendered offline in
-  Blender (full ray tracing, the quality of a photograph) as an image sequence
-  that scroll plays frame by frame, the way Apple's product pages do it. Every
-  phone shows a photographic image, not a game engine approximation. At the
-  end of the sequence the camera lands exactly where the live 3D scene
-  begins, and the switch is invisible.
+### Pacing rules
+- The whole film takes about **2 minutes at a relaxed scroll** (roughly 20 to
+  24 screen heights). Long enough to feel like an experience, short enough
+  that nobody checks their phone.
+- **Nothing reacts instantly.** Scroll is smoothed (Lenis) and every camera
+  move is eased, so a hard flick of the wheel still plays as a glide.
+- **Breathing holds.** After each big reveal the scroll pins for about one
+  screen: the image stays still, only light and particles move. That is where
+  the visitor takes it in.
+- **Something always moves**, even when the visitor stops scrolling: dust in
+  the beam, flickering cove light, slow camera drift, smoke. A still frame
+  never looks frozen.
+- **One idea per screen.** At most one line of type at a time.
+- Each chapter is labelled (01 The house, 02 The stand...) and a thin progress
+  line shows where you are, so the length never feels endless.
 
-### 2. The house (scroll chapter)
-- The camera glides along the left wall, past the oval shelving, then across
-  to the right wall alcoves. Bottles drift past in the foreground, slightly out
-  of focus, the far wall sharp.
-- Short lines of copy reveal word by word at each stop: the collections, the
-  craft, the materials.
+### Scenes (approximate share of the scroll)
 
-### 3. The prestige stand (scroll chapter)
-- The camera circles the stand while the scroll turns it. Bottles on each tier
-  come into focus one at a time with their names.
-- Brand lettering on the stand catches the light as it turns.
+| # | Scene | Scroll | What happens |
+|---|---|---|---|
+| 0 | Threshold | loader | Gold brand mark traces itself while the store loads. *Enter with sound* / *Enter in silence*. |
+| 1 | Darkness | 1 screen | Black. MALIK'S AROMA huge across the bottom, bleeding off the edges. A beam switches on far above; dust drifts in it. |
+| 2 | The drop forms | 1.5 | Camera rises up the beam to a crystal stopper. A drop of amber oil swells on its tip; inside it, upside down, the boutique is reflected. Music drops out. |
+| 3 | The fall | 1.5 | It lets go. Camera falls with it in slow motion; the giant wordmark bends through the drop like a lens. One heartbeat. |
+| 4 | Impact | 1 | It hits the black polished floor: a deep *tok*, a gold crown splash, a ring of light racing outward. |
+| 5 | The room wakes | 3 + hold | Wherever the ring passes the world appears: floor, river inlay drawing itself, the stand lit from below, the coves igniting around the ceiling like a fuse, pendants one two three, alcove shelves row by row. Each light adds a note to one warm chord. The wordmark sinks into the floor as its reflection. |
+| 6 | The house | hold | The full boutique, still and glowing. **THE HOUSE,** *of oud.* |
+| 7 | The stand grows (02) | 3 + hold | Branches unfold like a time-lapse tree, shelves open like leaves, bottles rise through them one by one with a glass *ting*. Camera spirals up the turning trunk, each tier's star bottle snapping into focus with its name. Top-down view through the branches. **GROWN,** *not made.* |
+| 8 | The walls (03) | 3 | Long glide past the oval shelving, near bottles soft, far ones sharp; outlined marquee OUD · SAFFRON · AMBER · LEATHER · ROSE. Whip pan to the right alcoves; the three signature niches glow up in turn. **EVERY DROP,** *a memory.* |
+| 9 | Find your scent (04) | 3 | At the counter. Scroll previews three moods: After Dark (deep red amber, smoke across the floor), Floral (pink light, petals falling), Fresh (cool morning light). Then *Choose yours.* |
+| 10 | The portal | 2.5 | A bottle lifts and floats to camera; an arch opens and the store dissolves into the scent's world. The name huge behind it, the bottle passing through the letters. Top, heart and base notes assemble around it as objects. Smoke from the cap. |
+| 11 | The dial (05) | 2 | Camera rises out of the store onto a pine and brass dial holding the collection; scrolling turns it, the top bottle swinging forward. |
+| 12 | The ending | 1.5 | Back to the entrance. Lights go out in reverse, the ripple running back to the centre, the beam shrinking to one point of light, which becomes the full stop of the giant wordmark. Footer. |
 
-### 4. Find your scent (scroll chapter)
-- The camera settles at the counter. Six moods appear (for the demo
-  collection: for example Woods, Amber, Smoke, Floral, Fresh, Musk).
-- Choosing one shifts the whole room: the light colour changes, only that
-  mood's bottles stay lit and glowing, the rest fall into shadow, and a matching
-  atmosphere drifts in (smoke for Smoke, petals for Floral, a citrus glow for
-  Fresh).
+Throughout: any bottle can be tapped to open its portal; the story resumes
+where it was.
 
-### 5. The portal (product screen)
-- Tapping any bottle: it lifts off its shelf, turns toward the camera and
-  floats forward. The room dims behind it.
-- **Discover** opens the portal: an arch, the same shape as the store's arches,
-  opens over the screen and the room dissolves through it into that scent's own
-  world. The bottle sits at the centre and can be dragged to turn. Its notes
-  orbit around it as real 3D objects (wood, resin, flowers, citrus). A wisp of
-  smoke rises. Name, story and notes are set in the brand serif.
-- Scrolling inside the portal reveals the details. Closing it folds the arch
-  back down and the bottle returns to its shelf.
-- Sound: glass clink on lift, a soft whoosh into the portal, a distinct
-  ambient bed inside each scent world.
+**Pre-rendered or live:** scenes 1 to 5 (the drop, the splash, the waking
+room) are rendered in Blender at photographic quality and played as a scroll
+scrubbed image sequence, desktop and portrait versions. The last frame matches
+the live scene exactly, so scenes 6 onwards are live 3D (interactive bottles,
+moods, portals) with no visible switch.
 
-### 6. Step inside (first person)
-- End of the scroll: **Step inside the boutique.** The interface fades away,
-  and the visitor walks freely: drag to look, tap the floor to walk, keys on
-  desktop. Every bottle still opens its portal.
-- A small "Back to the story" button returns to the scroll.
-
-### 7. The collection: the dial
-- After the store, the collection appears on a large engraved dial (in pine
-  and brass, echoing the stand), like the watch-face carousel in the perfume
-  reference. Scrolling turns the dial: the bottle at the top swings forward,
-  large and sharp, the others tilt away around the rim. Theirs uses flat
-  photos; ours are real 3D bottles catching real light.
-- Mood filters re-arrange the dial. Every bottle opens its portal.
-
-### 8. Close
-- A last wide shot of the store with the lights dimming down, the brand mark,
-  links (visit, contact, social). For the Zebraish version: "Built by Zebraish.
-  Want one for your brand?"
+The earlier draft of the journey is replaced by the table above.
 
 ## 2b. Reference study (Banks's five videos) and what we take
 
