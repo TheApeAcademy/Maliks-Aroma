@@ -98,8 +98,8 @@ Visual experience only: invented bottles, no checkout. Each stage ends with Bank
 |---|---|---|
 | R. Realism | Camera effects and progressive refinement; glass, liquid and metal; bevels, contact shadows, light pools, reflection probe | **Done** (layered lightmaps and props moved to S3) |
 | S1. Intro and scroll story | Loader, sound choice, the drop, the fall, the splash, the ring of light waking the room, stand growth, walls, moods, ending; editorial type, Lenis + GSAP | **First pass done** (all live 3D; the drop is not pre-rendered, see below) |
-| S2. Portals and dial | Bottle lift, arch portal, scent world with name and notes, collection dial | **First pass done** (one hero bottle; tap-any-bottle portals pending) |
-| S3. Sound and polish | Licensed sound design with mute, pacing pass, phone framing, real-device speed | Pending |
+| S2. Portals and dial | Bottle lift, arch portal, scent world with name and notes, collection dial | **Done** (tap any bottle from the house to the walls to make it the hero) |
+| S3. Sound and polish | Licensed sound design with mute, pacing pass, phone framing, real-device speed | **In progress** (first independent review fixed: dial labels, camera cuts, phone scroll range, copy, leaks, reduced motion; real-device speed and recorded sound still to do) |
 | S4. Review and showcase | Independent inspector review, walkthrough video, brand config for reuse | Pending |
 
 ### What changed from the blueprint in the first pass (for Banks to judge)
