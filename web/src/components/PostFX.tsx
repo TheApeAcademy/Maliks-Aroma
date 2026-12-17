@@ -11,6 +11,7 @@ import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import { TAARenderPass } from "three/examples/jsm/postprocessing/TAARenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import type { Quality } from "@/lib/quality";
+import { postState } from "./story/state";
 
 /**
  * The camera: what turns a render into a photograph.
@@ -32,6 +33,8 @@ const GradeShader = {
     uHighlights: { value: 0.3 },
     uBalance: { value: [0.97, 1.0, 1.1] },
     uAspect: { value: 1 },
+    uTint: { value: [1, 1, 1] },
+    uExposure: { value: 1 },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -40,10 +43,13 @@ const GradeShader = {
     uniform sampler2D tDiffuse;
     uniform float uTime, uGrain, uVignette, uSaturation, uHighlights, uAspect;
     uniform vec3 uBalance;
+    uniform vec3 uTint;
+    uniform float uExposure;
     varying vec2 vUv;
     float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
     void main() {
-      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      // Story moods push the whole picture through a colour (1,1,1 and 1.0 leave it untouched).
+      vec3 c = texture2D(tDiffuse, vUv).rgb * uTint * uExposure;
       float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
       // Only the bright warm areas were over-coloured: desaturate and cool the highlights, keep rich darks (burgundy, walnut).
       float hi = smoothstep(0.25, 0.75, luma);
@@ -133,11 +139,13 @@ export function PostFX({ quality, exposure }: { quality: Quality; exposure: numb
     const moved = !s.last.equals(camera.matrixWorld);
     s.last.copy(camera.matrixWorld);
     s.frames = moved ? 0 : s.frames + 1;
-    const accumulate = s.frames > 2;
+    const accumulate = s.frames > 2 && postState.allowRefine;
     // Once converged, stop SMAA from softening the finished image; it only helps while moving.
     fx.smaa.enabled = !accumulate;
     fx.taa.accumulate = accumulate;
     fx.grade.uniforms.uTime.value = state.clock.elapsedTime;
+    fx.grade.uniforms.uTint.value = postState.tint;
+    fx.grade.uniforms.uExposure.value = postState.exposure;
     // Count this frame's draws from here (the scene pass renders in several calls, see StatsPass).
     gl.info.autoReset = false;
     gl.info.reset();

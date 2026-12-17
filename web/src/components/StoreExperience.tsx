@@ -8,6 +8,8 @@ import { detectQuality } from "@/lib/quality";
 import type { World } from "@/lib/types";
 import { frameStats } from "./PostFX";
 import { StoreScene } from "./StoreScene";
+import { StoryOverlay } from "./story/StoryOverlay";
+import { StoryRig } from "./story/StoryRig";
 import { Walker, type NavApi } from "./Walker";
 
 const VIEW_LABELS: Record<string, string> = {
@@ -62,6 +64,17 @@ export default function StoreExperience() {
   const [world, setWorld] = useState<World | null>(null);
   const [view, setView] = useState("entrance");
   const [hover, setHover] = useState<string | null>(null);
+  // The scroll story is the front door; ?explore (or the button at the end of the film) opens the free walk.
+  const [mode, setMode] = useState<"story" | "explore">(() => (new URLSearchParams(window.location.search).has("explore") ? "explore" : "story"));
+  const [exposure, setExposure] = useState(0);
+  const onWorld = useCallback((w: World, exp: number) => {
+    setWorld(w);
+    setExposure(exp);
+  }, []);
+  const explore = useCallback(() => {
+    window.scrollTo(0, 0);
+    setMode("explore");
+  }, []);
   const nav = useRef<NavApi>(null);
 
   const goTo = useCallback(
@@ -79,19 +92,23 @@ export default function StoreExperience() {
   }, []);
 
   return (
-    <div className="stage" data-ready={world ? "true" : "false"} data-view={view} data-tier={quality.tier}>
+    <>
+    <div className="stage" data-ready={world ? "true" : "false"} data-view={view} data-tier={quality.tier} data-mode={mode}>
       <Canvas dpr={dpr} camera={{ fov: 62, near: 0.02, far: 60, position: [0, 1.6, 3] }} gl={{ antialias: true }} aria-label="Interactive 3D boutique">
-        <color attach="background" args={["#1a1512"]} />
+        <color attach="background" args={[mode === "story" ? "#000000" : "#1a1512"]} />
         <PerformanceMonitor onDecline={() => setDpr(quality.dpr[0])} onIncline={() => setDpr(quality.dpr[1])} />
         {showPerf && <PerfProbe onStats={setStats} />}
         <Suspense fallback={null}>
-          <StoreScene quality={quality} onWorld={setWorld} onFloorClick={walk} onHover={setHover} />
-          {world && <Walker world={world} ref={nav} />}
+          <StoreScene quality={quality} onWorld={onWorld} onFloorClick={walk} onHover={setHover} />
+          {world && mode === "explore" && <Walker world={world} ref={nav} />}
+          {world && mode === "story" && <StoryRig exposure={exposure} />}
         </Suspense>
       </Canvas>
 
-      <Loading ready={!!world} />
+      {mode === "explore" && <Loading ready={!!world} />}
 
+      {mode === "explore" && (
+      <>
       <header className="hud">
         <div>
           <strong>Malik&apos;s Aroma</strong>
@@ -117,6 +134,11 @@ export default function StoreExperience() {
       )}
 
       {world && <p className="hint">{hover ?? "Drag to look · Click the floor to walk · WASD / arrow keys to move"}</p>}
+      <button className="back-to-story" onClick={() => setMode("story")}>Back to the film</button>
+      </>
+      )}
     </div>
+    {mode === "story" && <StoryOverlay ready={!!world} onExplore={explore} />}
+    </>
   );
 }

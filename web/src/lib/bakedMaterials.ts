@@ -1,3 +1,4 @@
+import { applyReveal, revealKey } from "./reveal";
 import { type Material, type MeshStandardMaterial, ShaderChunk, type Texture, type Matrix4, type Vector2 } from "three";
 
 /**
@@ -26,7 +27,8 @@ export type ReflectionUniforms = {
 type Patch = { reflection?: ReflectionUniforms; glowFalloff?: number };
 
 export function patchMaterial(mat: MeshStandardMaterial, patch: Patch = {}) {
-  const key = `zb-baked${patch.reflection ? "-refl" : ""}${patch.glowFalloff ? `-glow${patch.glowFalloff}` : ""}`;
+  const key = `zb-baked${patch.reflection ? "-refl" : ""}${patch.glowFalloff ? `-glow${patch.glowFalloff}` : ""}${revealKey(mat)}`;
+  mat.userData.zbBaked = true;
   mat.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace("#include <lights_fragment_maps>", MAPS_SPECULAR_ONLY);
 
@@ -64,6 +66,7 @@ export function patchMaterial(mat: MeshStandardMaterial, patch: Patch = {}) {
           #include <opaque_fragment>`,
         );
     }
+    applyReveal(shader, !!mat.userData.zbStand);
   };
   mat.customProgramCacheKey = () => key;
   mat.needsUpdate = true;

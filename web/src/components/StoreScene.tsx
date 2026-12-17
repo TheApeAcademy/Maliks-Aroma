@@ -18,6 +18,7 @@ import {
 } from "three";
 import { isGlobe, patchMaterial } from "@/lib/bakedMaterials";
 import { addContactShadows, tuneMaterials } from "@/lib/glass";
+import { markStand, revealAll } from "@/lib/reveal";
 import { instanceProducts, PICK_LAYER } from "@/lib/instancing";
 import { ktx2For } from "@/lib/ktx2";
 import type { Quality } from "@/lib/quality";
@@ -98,7 +99,7 @@ function ToneMapping({ exposure }: { exposure: number }) {
 
 type Props = {
   quality: Quality;
-  onWorld: (world: World) => void;
+  onWorld: (world: World, exposure: number) => void;
   onFloorClick: (point: Vector3) => void;
   onHover: (label: string | null) => void;
 };
@@ -184,7 +185,11 @@ export function StoreScene({ quality, onWorld, onFloorClick, onHover }: Props) {
   const withKTX2 = useCallback((loader: GLTFLoader) => void loader.setKTX2Loader(ktx2For(gl) as unknown as Parameters<GLTFLoader["setKTX2Loader"]>[0]), [gl]);
   const store = useGLTF(STORE_URL, false, true, withKTX2);
   const stand = useGLTF(STAND_URL, false, true, withKTX2);
-  const world = useMemo(() => parseWorld(store.scene, stand.scene), [store.scene, stand.scene]);
+  const world = useMemo(() => {
+    // Before anything clones the stand's materials: the story grows the stand from its stump.
+    markStand(stand.scene);
+    return parseWorld(store.scene, stand.scene);
+  }, [store.scene, stand.scene]);
   const raycaster = useThree((s) => s.raycaster);
 
   // Draw each bottle design once per material (instancing); pick through the hidden originals.
@@ -197,10 +202,13 @@ export function StoreScene({ quality, onWorld, onFloorClick, onHover }: Props) {
     tuneMaterials(stand.scene, quality.refraction);
     raycaster.layers.enable(PICK_LAYER);
     const undo = [addContactShadows([store.scene, stand.scene]), instanceProducts(store.scene), instanceProducts(stand.scene)];
+    // The story's light (reveal ring, stand growth) on every material without a baked patch of its own.
+    revealAll([store.scene, stand.scene]);
     return () => undo.forEach((f) => f());
   }, [store.scene, stand.scene, raycaster, quality.refraction]);
 
-  useEffect(() => onWorld(world), [world, onWorld]);
+  const exposureValue = (store.scene.userData.zb_exposure as number | undefined) ?? 0;
+  useEffect(() => onWorld(world, exposureValue), [world, onWorld, exposureValue]);
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > DRAG_THRESHOLD) return;
