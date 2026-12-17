@@ -31,16 +31,21 @@ Phones benefit most, because scrolling is what thumbs already do.
   silence**. This is how the best sites handle sound: browsers block audio
   until a tap, and asking makes the choice feel deliberate and premium.
 
-### 1. Hero: darkness to light (first scroll)
-- Opens on a macro close-up: one bottle on the prestige stand, in darkness, lit
-  by a single beam. Gold catches the light, the glass throws a bright edge.
-  The brand name sits over it in large serif type.
-- As the visitor scrolls, the camera pulls back slowly. **The store's lights
-  come on in sequence**: the beam, then the stand, then the cove lights around
-  the ceiling, then the pendants, then the wall alcoves, until the whole room
-  glows. With sound, each bank of light has a soft warm hum.
-- This "lights on" moment is the jaw drop. It needs the lighting baked in
-  separate layers so each group can fade up on its own (see section 4).
+### 1. Hero: the drop (first scroll)
+- Total darkness. The brand name sits across the bottom of the screen in huge
+  serif capitals (the giant wordmark idea from the SOLCO reference).
+- First scroll: a single drop of amber oil falls through a beam of light and
+  lands on the polished floor. Slow motion, sharp, glowing.
+- The ripple spreads outward across the floor, and **as the ripple passes, the
+  store lights up behind it**: the stand, then the cove lights, the pendants,
+  the alcoves, until the whole room glows. The ripple settles into the brown
+  "river" pattern that is already inlaid in the store's floor, so the opening
+  shot literally becomes the store.
+- This is our answer to the Mercedes "liquid becomes the car" reference: one
+  continuous transformation, scrubbed by scroll, but made for perfume and
+  impossible to mistake for anyone else's site.
+- It needs the lighting baked in separate layers so each group can fade up on
+  its own (see section 4).
 - **Technique for maximum realism:** this opening is rendered offline in
   Blender (full ray tracing, the quality of a photograph) as an image sequence
   that scroll plays frame by frame, the way Apple's product pages do it. Every
@@ -87,14 +92,72 @@ Phones benefit most, because scrolling is what thumbs already do.
   desktop. Every bottle still opens its portal.
 - A small "Back to the story" button returns to the scroll.
 
-### 7. The collection
-- After the store, a slow 3D carousel of every bottle, filterable by mood,
-  each opening its portal.
+### 7. The collection: the dial
+- After the store, the collection appears on a large engraved dial (in pine
+  and brass, echoing the stand), like the watch-face carousel in the perfume
+  reference. Scrolling turns the dial: the bottle at the top swings forward,
+  large and sharp, the others tilt away around the rim. Theirs uses flat
+  photos; ours are real 3D bottles catching real light.
+- Mood filters re-arrange the dial. Every bottle opens its portal.
 
 ### 8. Close
 - A last wide shot of the store with the lights dimming down, the brand mark,
   links (visit, contact, social). For the Zebraish version: "Built by Zebraish.
   Want one for your brand?"
+
+## 2b. Reference study (Banks's five videos) and what we take
+
+**1. Perfume site (@amr.oraby80).** Black, monochrome, very restrained.
+- Bottles orbiting a watch dial on scroll: taken, as our collection dial.
+- Product page: a huge serif title with the bottle rising *through* the
+  letters, some letters behind it and some in front: taken for the portal
+  (the 3D bottle sits between two layers of type).
+- Small editorial labels at the edges ("Extrait de Parfum", "Haute
+  Parfumerie"): taken.
+- Notes set as a clean typographic list, lifestyle images in a parallax strip:
+  taken, with our own renders.
+
+**2. Mercedes G (@net.pilot).** Black liquid becomes a hand, the emblem,
+ferrofluid spikes, an engine, then the full car, all scrubbed by scroll, with
+one headline and one button. Lesson: one continuous transformation beats ten
+separate effects, and the interface stays almost empty. Taken as the drop hero.
+This kind of shot is pre-rendered (a video or image sequence), which confirms
+our plan to render the hero offline.
+
+**3. "$15K elements" (@marcelodesignx).** The checklist: 3D animation,
+parallax, scroll effects, a visual experience, storytelling. Our blueprint
+covers all five. Their glitch and colour split transitions are too techy for
+luxury perfume; we use soft blur and light instead.
+
+**4. SOLCO (@gomore.studio), "step inside a website".** The closest to us.
+- Giant wordmark over the hero: taken.
+- Type pairing of bold capitals with an italic: "FROM NOTHING, *a form.*",
+  "THE CITY, *in silence.*": taken in our own voice, serif capitals with
+  serif italic: "THE HOUSE, *of oud.*", "EVERY DROP, *a memory.*"
+- Paragraphs that sharpen from a blur as they scroll in: taken.
+- Numbered chapters with small labels (01 The house, 02 The stand): taken.
+- A slow marquee of outlined words: taken for the notes ("OUD · SAFFRON ·
+  AMBER · LEATHER ·").
+- An index list where hovering a name shows its picture: taken for the
+  collection list on desktop.
+- A custom round cursor: taken, a thin gold ring that grows over a bottle and
+  says "Discover".
+- Giant wordmark again in the footer: taken.
+
+**5. GetLayers (@textura.us).** A paid library of prompts, 3D scenes and
+gradients that plugs into an AI assistant. Useful for quick generic sites. Our
+store, bottles and portals are custom, so it cannot give us the main moments.
+I cannot open the site from this session to check it properly; worth a look
+later for small background effects only, and only if the licence allows client
+work.
+
+**What all five share, and what we must match:** one big idea per screen,
+almost no interface, huge confident type, slow easing, and dark restraint.
+Our current interface (rows of pill buttons) looks like an app, not a luxury
+house. It gets replaced by an editorial header and the scroll chapters.
+
+**Tools:** GSAP ScrollTrigger and SplitText drive the chapters and text
+effects, Lenis gives the smooth scroll, React Three Fiber renders the store.
 
 ## 3. Phones
 
