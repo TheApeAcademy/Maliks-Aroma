@@ -128,8 +128,17 @@
     "placeholder_bottle": {"color": [0.7, 0.72, 0.75], "roughness": 0.3},
     "cork": {"color": [0.72, 0.56, 0.38], "roughness": 0.8},
     "black_cap": {"color": [0.05, 0.05, 0.05], "roughness": 0.35},
-    "knot_ring": {"color": [0.3, 0.17, 0.09], "roughness": 0.65}
+    "knot_ring": {"color": [0.3, 0.17, 0.09], "roughness": 0.65},
+    "silver": {"color": [0.93, 0.93, 0.95], "roughness": 0.12, "metallic": 1.0}
   },
   "dowel_holes": {"radius": 0.011, "inset": 0.05, "note": "small dark holes on shelf undersides near the front edge, as in the photo"},
-  "preview_camera": {"position": [-0.02, -6.5, 1.35], "look_at": [-0.02, 0, 1.44], "lens_mm": 195}
+  "preview_camera": {"position": [-0.02, -6.5, 1.35], "look_at": [-0.02, 0, 1.44], "lens_mm": 195},
+  "brand": {
+    "note": "Banks's request: the brand in bold polished silver on the stump, facing the entrance (local -Y), so it reads first on entering. Placeholder lettering (Cinzel) until the real logo arrives.",
+    "font": "blender/fonts/Cinzel.ttf",
+    "material": "silver",
+    "azimuth_deg": 0,
+    "depth": 0.012,
+    "lines": [{"text": "MALIK'S", "cap_height": 0.19, "width": 1.0, "z": 0.43}, {"text": "AROMA", "cap_height": 0.095, "width": 0.7, "z": 0.19}]
+  }
 }

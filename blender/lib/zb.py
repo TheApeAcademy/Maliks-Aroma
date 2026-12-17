@@ -64,6 +64,10 @@ def collection(name, parent=None):
 TEXTURE_DIR = Path(__file__).resolve().parents[2] / "build" / "textures"
 
 
+# Same curve as three.js NeutralToneMapping, so the browser matches the Blender previews.
+VIEW_TRANSFORM = "Khronos PBR Neutral"
+
+
 def make_material(name, spec):
     mat = bpy.data.materials.new(name)
     if hasattr(mat, "use_nodes") and not mat.use_nodes:
@@ -98,9 +102,23 @@ def make_material(name, spec):
     if spec.get("transmission"):
         bsdf.inputs["Transmission Weight"].default_value = spec["transmission"]
         bsdf.inputs["IOR"].default_value = 1.5
+    if spec.get("coat"):  # lacquer / polish: exported as KHR_materials_clearcoat
+        bsdf.inputs["Coat Weight"].default_value = spec["coat"]
+        bsdf.inputs["Coat Roughness"].default_value = spec.get("coat_roughness", 0.05)
     if spec.get("emission"):
-        bsdf.inputs["Emission Color"].default_value = color
+        bsdf.inputs["Emission Color"].default_value = (*spec.get("emission_color", spec["color"]), 1.0)
         bsdf.inputs["Emission Strength"].default_value = spec["emission"]
+        mat["zb_emission"] = spec["emission"]  # the web reads it: a node-driven strength does not export
+        mat["zb_emission_falloff"] = spec.get("emission_falloff", 0.0)
+        if spec.get("emission_falloff"):
+            # Frosted globe: brightest where it faces the eye, dimmer towards the rim.
+            lw = nt.nodes.new("ShaderNodeLayerWeight")
+            lw.inputs["Blend"].default_value = 0.5
+            mp = nt.nodes.new("ShaderNodeMapRange")
+            mp.inputs["To Min"].default_value = spec["emission"]
+            mp.inputs["To Max"].default_value = spec["emission"] * (1 - spec["emission_falloff"])
+            nt.links.new(lw.outputs["Facing"], mp.inputs["Value"])
+            nt.links.new(mp.outputs["Result"], bsdf.inputs["Emission Strength"])
     mat.diffuse_color = color
     return mat
 
@@ -594,7 +612,7 @@ def render_preview(camera, out, samples=48, res=900, aspect=(1, 1), world_color=
     scene.cycles.samples = samples
     scene.cycles.use_denoising = True
     scene.cycles.max_bounces = 6
-    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.view_transform = VIEW_TRANSFORM
     scene.view_settings.exposure = exposure
     w, h = aspect
     scale = res / max(w, h)

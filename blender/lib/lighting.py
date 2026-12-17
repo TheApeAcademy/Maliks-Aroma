@@ -68,12 +68,13 @@ def add_rig(cfg, coll):
 
     # Downlights: narrow-ish spots straight down from every can in the ceiling.
     d = L["downlight"]
+    fill = kelvin_rgb(d.get("kelvin", L["kelvin"]))
     for i, (x, y) in enumerate(c["downlights"] + c["downlights_inferred"]):
-        light(coll, f"Downlight_{i}", "SPOT", (x, y, ceil - 0.02), d["power"], warm, radius=0.03,
+        light(coll, f"Downlight_{i}", "SPOT", (x, y, ceil - 0.02), d["power"], fill, radius=0.03,
               spot_size=math.radians(d["spot_deg"]), spot_blend=d["blend"])
         n += 1
     for i, (x, y) in enumerate(c["tray_downlights"]):
-        light(coll, f"TrayDownlight_{i}", "SPOT", (x, y, c["tray"]["height"] - 0.02), d["power"], warm, radius=0.03,
+        light(coll, f"TrayDownlight_{i}", "SPOT", (x, y, c["tray"]["height"] - 0.02), d["power"], fill, radius=0.03,
               spot_size=math.radians(d["spot_deg"]), spot_blend=d["blend"])
         n += 1
 
@@ -87,7 +88,7 @@ def add_rig(cfg, coll):
         for i in range(k):
             a = 2 * math.pi * i / k
             p = (cx + rx * cv.get("scale", 0.95) * math.cos(a), cy + ry * cv.get("scale", 0.95) * math.sin(a), z)
-            light(coll, f"Cove_{key}_{i}", "POINT", p, cv["power"] / k, warm, radius=0.07)
+            light(coll, f"Cove_{key}_{i}", "POINT", p, cv["power"] / k, kelvin_rgb(cv.get("kelvin", L["kelvin"])), radius=0.07)
             n += 1
 
     # Pendant bulbs: a light inside each globe; the globe itself is skipped by shadow rays.
@@ -118,6 +119,15 @@ def add_rig(cfg, coll):
             extra = {"spot_size": math.radians(s.get("spot_deg", 70)), "spot_blend": s.get("blend", 0.6)}
         light(coll, s["name"], kind, s["position"], s["power"], kelvin_rgb(s.get("kelvin", L["kelvin"])),
               radius=s.get("radius", 0.03), rot=tuple(math.radians(a) for a in s.get("rotation_deg", (0, 0, 0))), **extra)
+        n += 1
+
+    # Key lights: big soft area lights standing in for daylight from the open front left, so the
+    # room has a direction to its light (bright side, shadow side) instead of an even wash.
+    for kl in L.get("keys", []):
+        pos, tgt = Vector(kl["position"]), Vector(kl["target"])
+        rot = (tgt - pos).to_track_quat("-Z", "Y").to_euler()
+        light(coll, kl["name"], "AREA", pos, kl["power"], kelvin_rgb(kl.get("kelvin", 5000)), rot=tuple(rot),
+              shape="DISK", size=kl.get("size", 1.5))
         n += 1
 
     world = bpy.context.scene.world or bpy.data.worlds.new("World")

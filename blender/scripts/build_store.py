@@ -34,6 +34,15 @@ SIMPLE_BOTTLE = {"kind": "round", "r": 0.035, "h": 0.16, "shoulder": 0.72, "cap"
 SIMPLE_BOX_BOTTLE = {"kind": "box", "w": 0.065, "d": 0.045, "h": 0.15, "cap": "black"}
 
 
+def face_down(bm):
+    """Point every face of a ceiling piece down into the room. The bake lights a face on its normal's
+    side only, so an upward-facing ceiling bakes its hidden top (dark) instead of the side we see."""
+    bm.normal_update()
+    for f in bm.faces:
+        if f.normal.z > 0:
+            f.normal_flip()
+
+
 def m_or(mats, name, fallback="branch"):
     return mats.get(name) or mats[fallback]
 
@@ -458,11 +467,11 @@ class Store:
         self.foliage(Vector((v["x"], cyc, top + v["height"] - 0.03)), v)
 
     def foliage(self, base, v):
-        """A dense fan of dried branches: stems that fork, each twig carrying small rust leaves (single quads)."""
+        """An airy fan of dried branches: stems that fork, each twig carrying small heads (single quads) in rust and dusty pink."""
         import random
 
         rnd = random.Random(7)
-        stems, leaves = bmesh.new(), bmesh.new()
+        stems, leaves, leaves_light = bmesh.new(), bmesh.new(), bmesh.new()
         spread = v.get("spread", 1.2)
 
         def stem(p0, d, length, radius, depth):
@@ -477,12 +486,13 @@ class Store:
                 bmesh.ops.rotate(stems, cent=(0, 0, 0), matrix=seg.to_track_quat("Z", "Y").to_matrix(), verts=verts)
                 bmesh.ops.translate(stems, vec=(a + b) / 2, verts=verts)
             for k in range(1, 6):
-                for _ in range(7 if depth < 2 else 3):
-                    p = pts[k] + Vector((rnd.uniform(-0.045, 0.045), rnd.uniform(-0.04, 0.04), rnd.uniform(-0.03, 0.04)))
-                    sz = rnd.uniform(0.018, 0.032)
+                for _ in range(10 if depth < 2 else 3):
+                    p = pts[k] + Vector((rnd.uniform(-0.05, 0.05), rnd.uniform(-0.045, 0.045), rnd.uniform(-0.03, 0.045)))
+                    sz = rnd.uniform(0.011, 0.022)
+                    tgt = leaves_light if rnd.random() < 0.45 else leaves
                     q = [Vector((0, -sz * 0.45, 0)), Vector((sz, 0, 0.002)), Vector((0, sz * 0.45, 0)), Vector((-sz * 0.6, 0, 0))]
                     rot = Matrix.Rotation(rnd.uniform(0, 2 * math.pi), 3, "Z") @ Matrix.Rotation(rnd.uniform(-1.1, 1.1), 3, "X")
-                    leaves.faces.new([leaves.verts.new(p + rot @ c) for c in q])
+                    tgt.faces.new([tgt.verts.new(p + rot @ c) for c in q])
             if depth:
                 for k in ((2, 3, 4) if depth > 1 else (3, 4)):
                     side = Vector((d.y, -d.x, 0)).normalized() * rnd.choice((-1, 1))
@@ -499,6 +509,8 @@ class Store:
             stem(base, d, v["branches"] * rnd.uniform(0.6, 1.0), 0.003, 2)
         zb.to_object("Vase_Stems", stems, m_or(self.mats, "branch"), self.fixtures)
         zb.to_object("Vase_Foliage", leaves, m_or(self.mats, "foliage"), self.fixtures)
+        # Paler, dusty-pink heads mixed through the spray, like the dried flowers in the reference.
+        zb.to_object("Vase_FoliageLight", leaves_light, m_or(self.mats, "foliage_light", "foliage"), self.fixtures)
 
     def glass_counter(self):
         m = self.mats
@@ -546,18 +558,21 @@ class Store:
         center = tray["center"]
         bm = bmesh.new()
         zb.annulus(bm, center, zb.rect_fn(*center, -W / 2, W / 2, -D / 2, D / 2), zb.ellipse_fn(*tray["radii"]), H)
+        face_down(bm)
         zb.to_object("Ceiling", bm, m["plaster"], self.shell)
         bm = bmesh.new()
         zb.wall_band(bm, center, zb.ellipse_fn(*tray["radii"]), H, tray["height"])
         zb.to_object("Ceiling_TrayCove", bm, m["glow_warm"], self.lighting)
         bm = bmesh.new()
         zb.annulus(bm, center, zb.ellipse_fn(*tray["radii"]), zb.ellipse_fn(*dome["radii"]), tray["height"])
+        face_down(bm)
         zb.to_object("Ceiling_Tray", bm, m["plaster"], self.shell)
         bm = bmesh.new()
         zb.wall_band(bm, dome["center"], zb.ellipse_fn(*dome["radii"]), tray["height"], dome["height"])
         zb.to_object("Ceiling_DomeCove", bm, m["glow_warm"], self.lighting)
         bm = bmesh.new()
         zb.annulus(bm, dome["center"], zb.ellipse_fn(*dome["radii"]), zb.ellipse_fn(0.001, 0.001), dome["height"])
+        face_down(bm)
         zb.to_object("Ceiling_Dome", bm, m["plaster"], self.shell)
         bm = bmesh.new()
         for x, y in c["downlights"] + c.get("downlights_inferred", []):

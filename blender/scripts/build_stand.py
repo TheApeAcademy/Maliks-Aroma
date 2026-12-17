@@ -186,6 +186,8 @@ def sweep(bm, path, r0, r1, segs=12, radii=None):
             bm.faces.new((rings[a][s_], rings[a][t], rings[a + 1][t], rings[a + 1][s_]))
     bm.faces.new(list(reversed(rings[0])))
     bm.faces.new(rings[-1])
+    # The quads above wind inwards; the bake lights a face on its normal's side, so point them out.
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
 
 
 def branch_path(p0, p3, out_dir, seed, samples=28):
@@ -306,6 +308,27 @@ def build_bottles(cfg, shelves, coll, z0, root, cat):
 # --------------------------------------------------------------------------- entry points
 
 
+def build_brand(cfg, mats, coll, root):
+    """Raised silver lettering wrapped onto the stump: each line is laid out flat, then bent around
+    the cylinder so the letters sit on the wood like applied metal, facing the entrance."""
+    b = cfg.get("brand")
+    if not b:
+        return
+    R = cfg["stump"]["diameter"] / 2
+    az0 = math.radians(b.get("azimuth_deg", 0))
+    for line in b["lines"]:
+        obj = zb.text_mesh(f"Brand_{line['text'].replace(chr(39), '')}", line["text"], 0.2, b["depth"], mats[b["material"]], coll,
+                           font=ROOT / b["font"], cap_height=line["cap_height"], width=line.get("width"))
+        for v in obj.data.vertices:
+            x, y, d = v.co  # along the line, up, depth (+ is towards the viewer)
+            th = az0 + x / R
+            r = R - 0.002 + b["depth"] / 2 + d
+            v.co = (r * math.sin(th), -r * math.cos(th), line["z"] + y)
+        obj.data.update()
+        obj["zb_type"] = "stand-brand"
+        obj.parent = root
+
+
 def build_stand(cfg, coll, location=(0, 0, 0), rotation_deg=0.0):
     """Build the whole stand under a root empty. Returns the root."""
     mats = zb.make_materials(cfg["materials"], "Stand")
@@ -327,6 +350,7 @@ def build_stand(cfg, coll, location=(0, 0, 0), rotation_deg=0.0):
     shelves = build_shelves(cfg, mats, coll, z0, root)
     cat = catalogue.Catalogue(ROOT / "blender/config/catalogue.json", cfg["bottles"]["shapes"])
     n = build_bottles(cfg, shelves, coll, z0, root, cat)
+    build_brand(cfg, mats, coll, root)
 
     root.location = location
     root.rotation_euler = (0, 0, math.radians(rotation_deg))

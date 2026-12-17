@@ -4,7 +4,7 @@ import { Environment, useGLTF, useTexture } from "@react-three/drei";
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import {
-  AgXToneMapping,
+  NeutralToneMapping,
   Box3,
   type Material,
   type Mesh,
@@ -15,39 +15,52 @@ import {
   type Texture,
   Vector3,
 } from "three";
+import { isGlobe, patchMaterial } from "@/lib/bakedMaterials";
 import type { Vec3, View, World } from "@/lib/types";
+import { FloorReflection } from "./FloorReflection";
 
 export const STORE_URL = "/models/store.glb";
 export const STAND_URL = "/models/stand.glb";
 export const ENV_URL = "/models/store_env.hdr";
 const DRAG_THRESHOLD = 6;
-/** How much of the reflection probe a baked, non-metal surface still takes (its gloss); the
- * lightmap already holds its diffuse light, so a full-strength probe would light it twice. */
-const BAKED_ENV = 0.2;
+/** Pendant globes: share of their glow lost at the rim (frosted glass), as in the Blender material. */
+const GLOBE_FALLOFF = 0.55;
 
 type LightmapInfo = { file: string; intensity: number };
 
 /** Put the baked lightmap on every mesh that has lightmap UVs (uv1). Glass and glowing materials
- * keep their own look; each lit material is cloned once, so meshes without uv1 never get it. */
+ * keep their own look (the pendant globes get a frosted falloff); each lit material is cloned once, so meshes without uv1 never get it. */
 function applyLightmap(root: Object3D, tex: Texture, intensity: number) {
   const cache = new Map<Material, Material>();
   const swap = (mat: Material): Material => {
     if (!(mat instanceof MeshStandardMaterial) || mat.lightMap) return mat;
     if (mat instanceof MeshPhysicalMaterial && mat.transmission > 0) return mat;
-    if (mat.emissiveIntensity > 0 && mat.emissive.r + mat.emissive.g + mat.emissive.b > 0) return mat;
+    const glowing = mat.emissiveIntensity > 0 && mat.emissive.r + mat.emissive.g + mat.emissive.b > 0;
     let lit = cache.get(mat) as MeshStandardMaterial | undefined;
+    if (!lit && glowing) {
+      if (!isGlobe(mat)) return mat;
+      lit = mat.clone();
+      // Blender drives the globe's strength through nodes, which glTF cannot carry: use the extras.
+      lit.emissiveIntensity = (mat.userData.zb_emission as number | undefined) ?? lit.emissiveIntensity;
+      patchMaterial(lit, { glowFalloff: (mat.userData.zb_emission_falloff as number | undefined) || GLOBE_FALLOFF });
+      cache.set(mat, lit);
+    }
     if (!lit) {
+      // The probe adds only reflections (patchMaterial), so it can run at full strength.
       lit = mat.clone();
       lit.lightMap = tex;
       lit.lightMapIntensity = intensity;
-      lit.envMapIntensity = mat.metalness > 0.5 ? 1 : BAKED_ENV;
+      lit.envMapIntensity = 1;
+      patchMaterial(lit);
       cache.set(mat, lit);
     }
     return lit;
   };
   root.traverse((o) => {
     const m = o as Mesh;
-    if (!m.isMesh || !m.geometry.attributes.uv1) return;
+    if (!m.isMesh) return;
+    const mats = Array.isArray(m.material) ? m.material : [m.material];
+    if (!m.geometry.attributes.uv1 && !mats.some(isGlobe)) return;
     m.material = Array.isArray(m.material) ? m.material.map(swap) : swap(m.material);
   });
 }
@@ -67,11 +80,11 @@ function Lightmap({ root, info }: { root: Object3D; info: LightmapInfo }) {
   return null;
 }
 
-/** Match Blender's view transform (AgX) and the exposure the store was lit for. */
+/** Match Blender's view transform (Khronos PBR Neutral) and the exposure the store was lit for. */
 function ToneMapping({ exposure }: { exposure: number }) {
   const gl = useThree((s) => s.gl);
   useEffect(() => {
-    gl.toneMapping = AgXToneMapping;
+    gl.toneMapping = NeutralToneMapping;
     gl.toneMappingExposure = Math.pow(2, exposure);
   }, [gl, exposure]);
   return null;
@@ -161,6 +174,7 @@ export function StoreScene({ onWorld, onFloorClick, onHover }: Props) {
       <Environment files={ENV_URL} />
       {storeLm && <Lightmap root={store.scene} info={storeLm} />}
       {standLm && <Lightmap root={stand.scene} info={standLm} />}
+      <FloorReflection root={store.scene} />
       <group onClick={handleClick} onPointerMove={handleMove} onPointerOut={() => { onHover(null); document.body.style.cursor = ""; }}>
         <primitive object={store.scene} />
         <primitive object={stand.scene} />

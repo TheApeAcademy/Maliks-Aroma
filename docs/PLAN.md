@@ -53,12 +53,18 @@ Still to improve (next pass):
 
 ## Stage 4 notes
 
-- **Light rig** (`blender/lib/lighting.py`, settings in `store.json` "lighting"): about 300 lights. Every glowing strip in the model (arch, alcove glows, shelf LEDs, counter and glass counter floor washes, vitrine LEDs) becomes a row of small lights 10 cm apart, so what glows is what lights the room. Downlights are 45 degree spots from every ceiling can; the tray and dome coves are rings of lights just inside their edges, so the light grazes out across the ceiling; pendants have a bulb inside each globe; the trio niches and the fluted arch have their own lights. 3700 K overall, 2300 to 2700 K accents.
+- **Light rig** (`blender/lib/lighting.py`, settings in `store.json` "lighting"): about 300 lights. Every glowing strip in the model (arch, alcove glows, shelf LEDs, counter and glass counter floor washes, vitrine LEDs) becomes a row of small lights 10 cm apart, so what glows is what lights the room. Downlights are 45 degree spots from every ceiling can; the tray and dome coves are rings of lights just inside their edges, so the light grazes out across the ceiling; pendants have a bulb inside each globe; the trio niches and the fluted arch have their own lights. Near-neutral 5000 K downlights, 3000 to 3200 K gold accents (strips, coves, niches, pendants), and a soft 5500 K key light from the open front left so the room has a lit side and a shadow side.
 - **Bake:** the store and the stand are baked together (each shadows and lights the other) into two lightmap atlases on a second UV set: 2048 px for the store, 1024 px for the stand. Glass, glowing parts, metal, products and swarms of tiny pieces (leaves, lettering) are not baked; they take their light from the reflection probe.
 - **Reflection probe:** a 360 degree HDR rendered inside the store lights the bottles, glass and bronze in the browser with the shop's real surroundings.
-- **Web:** no real-time lights any more. Lightmaps on the static surfaces, the probe for reflections, AgX tone mapping and exposure matched to Blender.
+- **Web:** no real-time lights any more. Lightmaps on the static surfaces; the probe adds reflections only (its diffuse part is cut in the shader, since the lightmap already holds it), so lacquer, polished stone and bronze shine at full strength; the floor and marble rivers get a live planar mirror with Fresnel; the pendant globes glow brighter at the centre than the rim. Khronos PBR Neutral tone mapping in both Blender and the browser, so the two match.
 - **Builds:** `LIGHTMAPS=draft ./scripts/build.sh` bakes in about 5 minutes for iteration; the default (final) takes about 30.
 - **Known:** the stand's lighting is baked in its home position, so when the visitor twists it (Stage 6) the soft shading turns with it. At this softness it reads naturally.
+
+### Stage 4 corrections (after Banks's review)
+
+Fixed: colour cast (AgX pushed warm tones to pink and flattened contrast; now neutral base light with gold accents), no direction to the light (added the front-left key), missing gloss (floor mirror, clearcoat lacquer on the wave and flutes, honed travertine, specular-only probe), flat white pendants (warm frosted glow), dense brown foliage (airy two-tone spray), weak counter under-glow, pink niches, and a ceiling that baked its hidden top side (normals now face the room).
+
+Added at Banks's request: MALIK'S AROMA in bold polished silver lettering wrapped around the front of the stand's stump, facing the entrance, so the brand reads first even while the stand covers the wall sign (`stand.json` "brand"; placeholder lettering until the logo arrives).
 
 ## How the measurements were taken
 
