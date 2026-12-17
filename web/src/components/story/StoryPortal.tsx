@@ -34,7 +34,7 @@ import {
   TorusGeometry,
   Vector3,
   WebGLRenderTarget,
-  BoxGeometry,
+  DodecahedronGeometry,
 } from "three";
 import type { Product, World } from "@/lib/types";
 import { heroState, storyState } from "./state";
@@ -183,7 +183,7 @@ export function StoryPortal({ world, gain }: { world: World; gain: number }) {
 
     // Sky: smoke in the oil's colour, turning to dark walnut for the dial.
     const sky = new ShaderMaterial({
-      vertexShader: skyVert, fragmentShader: skyFrag, side: BackSide, depthWrite: false,
+      vertexShader: skyVert, fragmentShader: skyFrag, side: BackSide, depthWrite: true, // hides the store behind the world set
       uniforms: { uTime: { value: 0 }, uA: { value: deep }, uB: { value: rich }, uDark: { value: new Color(0.07, 0.045, 0.03) }, uDial: { value: 0 }, uGain: { value: gain * 0.9 } },
     });
     const skyGeo = new SphereGeometry(9, 48, 32);
@@ -197,9 +197,9 @@ export function StoryPortal({ world, gain }: { world: World; gain: number }) {
     const noteMats = [
       new MeshStandardMaterial({ color: "#e8c787", metalness: 1, roughness: 0.18, emissive: new Color(1, 0.7, 0.35), emissiveIntensity: 0.12 * gain, envMapIntensity: 1.8 }),
       new MeshPhysicalMaterial({ color: rich.clone().offsetHSL(0, 0, 0.12), roughness: 0.15, clearcoat: 1, envMapIntensity: 1.4 }),
-      new MeshStandardMaterial({ color: new Color(0.16, 0.09, 0.05), roughness: 0.7, envMapIntensity: 0.4 }),
+      new MeshStandardMaterial({ color: new Color(0.16, 0.09, 0.05), roughness: 0.85, envMapIntensity: 0.12, flatShading: true }),
     ];
-    const noteGeos = [new OctahedronGeometry(0.009), new IcosahedronGeometry(0.016, 1), new BoxGeometry(0.012, 0.012, 0.012)];
+    const noteGeos = [new OctahedronGeometry(0.009), new IcosahedronGeometry(0.016, 1), new DodecahedronGeometry(0.008)];
     const perBand = 14;
     const notes = noteMats.map((m, b) => {
       const im = new InstancedMesh(noteGeos[b], m, perBand);
