@@ -33,9 +33,10 @@ Needs Blender 4.2 or newer, Node.js 20 or newer, git.
 
 ```bash
 cd ~/maliks-aroma
-git pull
-./scripts/build.sh             # regenerates the GLBs (add --render for preview images)
-cd web && npm install && npm run dev
+git fetch origin && git checkout claude/boutique-blockout
+cd web && npm install && npm run dev     # the models are already built and committed
+# Only after changing a config or script:
+cd ~/maliks-aroma && ./scripts/build.sh   # rebuilds the GLBs (add --render for preview images)
 ```
 
 Open http://localhost:3000. Drag to look, click the floor to walk, WASD or arrow keys to move,
