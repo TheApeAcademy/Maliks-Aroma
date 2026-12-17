@@ -8,10 +8,11 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "optimize:models": "npm run optimize:store && npm run optimize:stand",
+    "optimize:models": "npm run optimize:store && npm run optimize:stand && npm run optimize:lightmaps",
     "optimize:store": "gltf-transform optimize ../build/store.raw.glb public/models/store.glb --compress meshopt --join false --flatten false --instance false --palette false --simplify false --prune-attributes false --texture-compress webp",
     "optimize:stand": "gltf-transform optimize ../build/stand.raw.glb public/models/stand.glb --compress meshopt --join false --flatten false --instance false --palette false --simplify false --prune-attributes false --texture-compress webp",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "optimize:lightmaps": "node scripts/lightmaps.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

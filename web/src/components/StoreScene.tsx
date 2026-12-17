@@ -1,14 +1,81 @@
 "use client";
 
-import { useGLTF } from "@react-three/drei";
-import type { ThreeEvent } from "@react-three/fiber";
+import { Environment, useGLTF, useTexture } from "@react-three/drei";
+import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
-import { Box3, Object3D, Vector3 } from "three";
+import {
+  AgXToneMapping,
+  Box3,
+  type Material,
+  type Mesh,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  Object3D,
+  SRGBColorSpace,
+  type Texture,
+  Vector3,
+} from "three";
 import type { Vec3, View, World } from "@/lib/types";
 
 export const STORE_URL = "/models/store.glb";
 export const STAND_URL = "/models/stand.glb";
+export const ENV_URL = "/models/store_env.hdr";
 const DRAG_THRESHOLD = 6;
+/** How much of the reflection probe a baked, non-metal surface still takes (its gloss); the
+ * lightmap already holds its diffuse light, so a full-strength probe would light it twice. */
+const BAKED_ENV = 0.2;
+
+type LightmapInfo = { file: string; intensity: number };
+
+/** Put the baked lightmap on every mesh that has lightmap UVs (uv1). Glass and glowing materials
+ * keep their own look; each lit material is cloned once, so meshes without uv1 never get it. */
+function applyLightmap(root: Object3D, tex: Texture, intensity: number) {
+  const cache = new Map<Material, Material>();
+  const swap = (mat: Material): Material => {
+    if (!(mat instanceof MeshStandardMaterial) || mat.lightMap) return mat;
+    if (mat instanceof MeshPhysicalMaterial && mat.transmission > 0) return mat;
+    if (mat.emissiveIntensity > 0 && mat.emissive.r + mat.emissive.g + mat.emissive.b > 0) return mat;
+    let lit = cache.get(mat) as MeshStandardMaterial | undefined;
+    if (!lit) {
+      lit = mat.clone();
+      lit.lightMap = tex;
+      lit.lightMapIntensity = intensity;
+      lit.envMapIntensity = mat.metalness > 0.5 ? 1 : BAKED_ENV;
+      cache.set(mat, lit);
+    }
+    return lit;
+  };
+  root.traverse((o) => {
+    const m = o as Mesh;
+    if (!m.isMesh || !m.geometry.attributes.uv1) return;
+    m.material = Array.isArray(m.material) ? m.material.map(swap) : swap(m.material);
+  });
+}
+
+function prepareLightmap(t: Texture | Texture[]) {
+  for (const tex of Array.isArray(t) ? t : [t]) {
+    tex.flipY = false; // glTF UV convention
+    tex.colorSpace = SRGBColorSpace; // the bake is stored sRGB-encoded for 8-bit precision
+    tex.channel = 1; // lightmap UVs
+  }
+}
+
+function Lightmap({ root, info }: { root: Object3D; info: LightmapInfo }) {
+  // Set up in onLoad, before the first upload: a colour space changed later can be ignored.
+  const tex = useTexture(`/models/${info.file}`, prepareLightmap);
+  useEffect(() => applyLightmap(root, tex, info.intensity), [root, tex, info.intensity]);
+  return null;
+}
+
+/** Match Blender's view transform (AgX) and the exposure the store was lit for. */
+function ToneMapping({ exposure }: { exposure: number }) {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    gl.toneMapping = AgXToneMapping;
+    gl.toneMappingExposure = Math.pow(2, exposure);
+  }, [gl, exposure]);
+  return null;
+}
 
 type Props = {
   onWorld: (world: World) => void;
@@ -83,21 +150,17 @@ export function StoreScene({ onWorld, onFloorClick, onHover }: Props) {
     document.body.style.cursor = l ? "pointer" : o?.userData.zb_walkable ? "crosshair" : "";
   };
 
-  const standTarget = useMemo(() => {
-    const t = new Object3D();
-    t.position.copy(stand.scene.position).add(new Vector3(0, 1.3, 0));
-    return t;
-  }, [stand.scene]);
+  const storeLm = store.scene.userData.zb_lightmap as LightmapInfo | undefined;
+  const standLm = stand.scene.userData.zb_lightmap as LightmapInfo | undefined;
+  const exposure = (store.scene.userData.zb_exposure as number | undefined) ?? 0;
 
   return (
     <>
-      {/* Blockout lighting. Stage 4 replaces most of this with baked lightmaps. */}
-      <hemisphereLight args={["#fff6ea", "#b9a48f", 0.9]} />
-      <ambientLight intensity={0.25} />
-      <pointLight position={[0, 3.6, -1.9]} intensity={6} distance={9} decay={1.6} color="#ffd9ad" />
-      <pointLight position={[0, 3.6, 1.5]} intensity={4} distance={8} decay={1.6} color="#ffe2bf" />
-      <spotLight position={[1.2, 3.8, 1.8]} target={standTarget} angle={0.5} penumbra={0.7} intensity={30} distance={8} decay={1.5} color="#ffdcb0" />
-      <primitive object={standTarget} />
+      {/* Baked lighting: lightmaps from the Cycles bake, reflections from a probe rendered inside the store. */}
+      <ToneMapping exposure={exposure} />
+      <Environment files={ENV_URL} />
+      {storeLm && <Lightmap root={store.scene} info={storeLm} />}
+      {standLm && <Lightmap root={stand.scene} info={standLm} />}
       <group onClick={handleClick} onPointerMove={handleMove} onPointerOut={() => { onHover(null); document.body.style.cursor = ""; }}>
         <primitive object={store.scene} />
         <primitive object={stand.scene} />

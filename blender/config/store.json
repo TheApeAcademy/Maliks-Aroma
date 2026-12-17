@@ -167,7 +167,7 @@
   "materials": {
     "travertine": {"color": [0.86, 0.8, 0.71], "roughness": 0.5, "texture": "travertine", "tile": 0.75, "normal_strength": 0.5},
     "travertine_floor": {"color": [0.84, 0.78, 0.68], "roughness": 0.12, "texture": "travertine_floor", "tile": 1.3, "normal_strength": 0.25},
-    "burgundy": {"color": [0.085, 0.012, 0.016], "roughness": 0.35, "texture": "lacquer", "tile": 2.0},
+    "burgundy": {"color": [0.05, 0.008, 0.011], "roughness": 0.35, "texture": "lacquer", "tile": 2.0},
     "burgundy_marble": {"color": [0.13, 0.022, 0.026], "roughness": 0.1, "texture": "rosso_marble", "tile": 1.1},
     "lacquer": {"color": [0.065, 0.01, 0.012], "roughness": 0.12},
     "bronze": {"color": [0.55, 0.37, 0.2], "roughness": 0.28, "metallic": 1.0, "texture": "brushed_bronze", "tile": 0.6, "normal_strength": 0.3},
@@ -175,13 +175,46 @@
     "shelf_white": {"color": [0.92, 0.9, 0.86], "roughness": 0.5},
     "plaster": {"color": [0.9, 0.86, 0.79], "roughness": 0.8},
     "glow_warm": {"color": [1.0, 0.78, 0.5], "roughness": 1.0, "emission": 3.0},
-    "glow_gold": {"color": [1.0, 0.82, 0.58], "roughness": 0.6, "emission": 1.2},
-    "globe": {"color": [1.0, 0.9, 0.75], "roughness": 0.5, "emission": 1.5},
+    "glow_gold": {"color": [0.95, 0.6, 0.28], "roughness": 0.6, "emission": 0.5},
+    "globe": {"color": [1.0, 0.72, 0.42], "roughness": 0.5, "emission": 1.4},
     "vase": {"color": [0.82, 0.78, 0.72], "roughness": 0.85, "texture": "speckled_stone", "tile": 0.32, "normal_strength": 1.0},
     "branch": {"color": [0.55, 0.3, 0.2], "roughness": 0.9},
     "placeholder_bottle": {"color": [0.7, 0.72, 0.75], "roughness": 0.3},
     "placeholder_cap": {"color": [0.08, 0.08, 0.08], "roughness": 0.4},
     "bronze_dark": {"color": [0.12, 0.075, 0.045], "roughness": 0.35, "metallic": 1.0},
     "foliage": {"color": [0.42, 0.2, 0.09], "roughness": 0.85}
+  },
+  "lighting": {
+    "note": "Stage 4 light rig. Powers are Blender watts, tuned against the reference render. Strips: every glowing object whose name starts with `match` becomes a row of point lights.",
+    "kelvin": 4000,
+    "exposure": -1.1,
+    "world": [0.02, 0.016, 0.012],
+    "world_strength": 0.2,
+    "downlight": {"power": 30, "spot_deg": 45, "blend": 0.6},
+    "tray_cove": {"power": 70, "scale": 0.96, "count": 72},
+    "dome_cove": {"power": 40, "scale": 0.93, "count": 48},
+    "pendant": {"power": 20, "kelvin": 2700},
+    "strip_spacing": 0.1,
+    "strips": [
+      {"match": "Glow_FeatureArch", "w_per_m": 12, "offset": [0, -0.1, 0], "radius": 0.05},
+      {"match": "Glow_CornerNiche", "w_per_m": 6, "offset": [0, -0.08, 0], "kelvin": 2700, "radius": 0.05},
+      {"match": "Glow_left-collection", "w_per_m": 8, "offset": [0.1, 0, 0], "kelvin": 2700, "radius": 0.05},
+      {"match": "Glow_left-narrow", "w_per_m": 6, "offset": [0.08, 0, 0], "kelvin": 2700, "radius": 0.05},
+      {"match": "Glow_right-collection", "w_per_m": 8, "offset": [-0.1, 0, 0], "kelvin": 2700, "radius": 0.05},
+      {"match": "Glow_right-narrow", "w_per_m": 6, "offset": [-0.08, 0, 0], "kelvin": 2700, "radius": 0.05},
+      {"match": "ShelfLED_", "w_per_m": 5, "offset": [-0.05, 0, -0.03], "radius": 0.05},
+      {"match": "Counter_LED", "w_per_m": 12, "offset": [0, -0.01, 0.05], "radius": 0.05},
+      {"match": "GlassCounter_LED", "w_per_m": 12, "offset": [-0.01, 0, 0.05], "radius": 0.05},
+      {"match": "Counter_GlassCaseLED", "w_per_m": 3, "offset": [0, 0.04, -0.04], "radius": 0.05},
+      {"match": "Counter_GlassCaseBaseLED", "w_per_m": 3, "offset": [0, 0.04, 0.04], "radius": 0.05}
+    ],
+    "spots": [
+      {"name": "Niche_1", "position": [2.1, 3.45, 3.29], "power": 4, "kelvin": 2300},
+      {"name": "Niche_2", "position": [2.13, 3.45, 2.52], "power": 4, "kelvin": 2300},
+      {"name": "Niche_3", "position": [2.13, 3.45, 1.75], "power": 4, "kelvin": 2300},
+      {"name": "FlutedArch_Downlight", "type": "SPOT", "position": [-1.695, 3.69, 3.35], "power": 25, "spot_deg": 70}
+    ],
+    "lightmap": {"draft": {"size": 1024, "samples": 24}, "final": {"size": 2048, "samples": 96}, "stand_ratio": 0.5, "margin": 0.004},
+    "environment": {"position": [0.12, 1.0, 1.6], "size": 1024, "samples": 64}
   }
 }

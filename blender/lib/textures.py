@@ -138,7 +138,7 @@ def brushed_bronze(n, seed=41):
 def lacquer_flutes(n, seed=51):
     """Burgundy lacquer: almost uniform, a faint depth variation so large panels are not flat colour."""
     cloud = field(n, 2.0, seed)
-    return mix((70, 12, 18), (92, 18, 24), 0.5 + 0.5 * cloud), None
+    return mix((50, 9, 14), (68, 14, 19), 0.5 + 0.5 * cloud), None
 
 
 TEXTURES = {

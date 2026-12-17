@@ -18,8 +18,8 @@
 | 0. Setup | HP tools installed, repo created and cloned | Done |
 | 1. Reference breakdown | Both images measured into `blender/config/*.json` | Done |
 | 2. Blockout | Python builds the full store and stand; walkable in the browser. Detail pass re-measured from a level camera | Approved |
-| 3. Exact copying | Distinct bottle for every product, textured materials, counter vitrine and vase rebuilt to the reference, floor river ends fixed, curved branches on the stand | **In progress** (notes below) |
-| 4. Lighting and bake | Coves, downlights, backlit arch and niches, LED strips, pendants; Cycles bakes lightmaps | |
+| 3. Exact copying | Distinct bottle for every product, textured materials, counter vitrine and vase rebuilt to the reference, floor river ends fixed, curved branches on the stand | Done (notes below) |
+| 4. Lighting and bake | Coves, downlights, backlit arch and niches, LED strips, pendants; Cycles bakes lightmaps | **In review**, final bake done (notes below) |
 | 5. Export and optimise | Compressed GLBs and KTX2 textures, progressive loading | Pipeline already in place |
 | 6. Interaction | The experience below | |
 | 7. QA and delivery | Browser tests, independent review, private link, 60 second video for the client | Tests in place |
@@ -50,6 +50,15 @@ Still to improve (next pass):
 - The pine trunk could use a projection of the photo itself for the knots and colour shifts.
 - Lighting warmth and contrast (the reference is moodier); that is Stage 4, the bake.
 - File size: textures and the denser bottles make the store GLB larger; Stage 5 compresses textures to KTX2 and shares bottle meshes.
+
+## Stage 4 notes
+
+- **Light rig** (`blender/lib/lighting.py`, settings in `store.json` "lighting"): about 300 lights. Every glowing strip in the model (arch, alcove glows, shelf LEDs, counter and glass counter floor washes, vitrine LEDs) becomes a row of small lights 10 cm apart, so what glows is what lights the room. Downlights are 45 degree spots from every ceiling can; the tray and dome coves are rings of lights just inside their edges, so the light grazes out across the ceiling; pendants have a bulb inside each globe; the trio niches and the fluted arch have their own lights. 3700 K overall, 2300 to 2700 K accents.
+- **Bake:** the store and the stand are baked together (each shadows and lights the other) into two lightmap atlases on a second UV set: 2048 px for the store, 1024 px for the stand. Glass, glowing parts, metal, products and swarms of tiny pieces (leaves, lettering) are not baked; they take their light from the reflection probe.
+- **Reflection probe:** a 360 degree HDR rendered inside the store lights the bottles, glass and bronze in the browser with the shop's real surroundings.
+- **Web:** no real-time lights any more. Lightmaps on the static surfaces, the probe for reflections, AgX tone mapping and exposure matched to Blender.
+- **Builds:** `LIGHTMAPS=draft ./scripts/build.sh` bakes in about 5 minutes for iteration; the default (final) takes about 30.
+- **Known:** the stand's lighting is baked in its home position, so when the visitor twists it (Stage 6) the soft shading turns with it. At this softness it reads naturally.
 
 ## How the measurements were taken
 

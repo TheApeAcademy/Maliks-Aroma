@@ -62,7 +62,7 @@ export default function StoreExperience() {
       <header className="hud">
         <div>
           <strong>Malik&apos;s Aroma</strong>
-          <span className="muted"> · 3D boutique · blockout</span>
+          <span className="muted"> · 3D boutique · preview</span>
         </div>
         {world && <span className="pill">{world.productSlots} product slots</span>}
       </header>

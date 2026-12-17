@@ -427,7 +427,7 @@ class Store:
                                     prefix=f"counter-discovery_b{k + 1}_t{t + 1}_r{row + 1}", face=0.0)
         zb.to_object("Counter_Risers", glass, m["glass"], self.fixtures)
         zb.to_object("Counter_RiserRims", rims, m["bronze"], self.fixtures)
-        zb.to_object("Counter_RiserGlow", glow, m["glow_warm"], self.lighting)
+        zb.to_object("Counter_RiserGlow", glow, m["glow_gold"], self.lighting)
         # Gift box on the fluted end, where the reference has its single display box.
         fx = x_right - rad
         zb.box("Counter_GiftBox", (0.16, 0.12, 0.09), (fx - 0.05, cyc, c["fluted"]["height"] + 0.045), m["burgundy"], self.fixtures)
@@ -635,55 +635,83 @@ class Store:
         }
 
 
-def add_store_preview_lights(cfg, coll):
-    """Blender-only fill light standing in for the bounce light the Stage 4 bake will add."""
-    tray = cfg["ceiling"]["tray"]
-    for name, loc, size, energy in (("PreviewTray", (*tray["center"], cfg["room"]["ceiling"] - 0.05), 3.0, 160),
-                                     ("PreviewFront", (0.0, -2.2, cfg["room"]["ceiling"] - 0.05), 3.0, 90)):
-        data = bpy.data.lights.new(name, type="AREA")
-        data.energy = energy
-        data.size = size
-        data.color = (1.0, 0.86, 0.7)
-        obj = bpy.data.objects.new(name, data)
-        obj.location = loc
-        coll.objects.link(obj)
-
-
 def main():
     args = zb.parse_args(ROOT / "blender/config/store.json", ROOT / "build/store.raw.glb",
-                         extra=[(("--stand-config",), {"default": str(ROOT / "blender/config/stand.json")})])
+                         extra=[(("--stand-config",), {"default": str(ROOT / "blender/config/stand.json")}),
+                                (("--stand-out",), {"default": str(ROOT / "build/stand.raw.glb")}),
+                                (("--lightmaps",), {"default": "final", "choices": ["final", "draft", "none"]})])
+    import build_stand
+    import lighting
+
     cfg = zb.load_config(args.config)
+    L = cfg["lighting"]
     zb.reset_scene()
     store = Store(cfg)
     store.build()
+    store_objs = list(bpy.context.scene.objects)
 
-    store_objs = [o for o in bpy.context.scene.objects]
+    # The stand stands in the store while the light is baked, so each lights and shadows the other.
+    stand_cfg = zb.load_config(args.stand_config)
+    st = cfg["prestige_stand"]
+    stand_root, _ = build_stand.build_stand(stand_cfg, zb.collection("PrestigeStand"), (*st["position"], 0), st["rotation_deg"])
+    stand_objs = [stand_root] + list(stand_root.children_recursive)
+    bpy.context.view_layer.update()
+
+    rig = zb.collection("Lights")
+    print(f"[light] {lighting.add_rig(cfg, rig)} lights")
+
+    extras = store.scene_extras()
+    stand_extras = {}
+    if args.lightmaps != "none":
+        q = L["lightmap"][args.lightmaps]
+        out_dir = ROOT / "build/lightmaps"
+        groups = {"store": [o for o in store_objs if lighting.bakeable(o)],
+                  "stand": [o for o in stand_objs if lighting.bakeable(o)]}
+        zb.apply_box_uvs([o for g in groups.values() for o in g], force=True)
+        for name, objs in groups.items():
+            size = q["size"] if name == "store" else int(q["size"] * L["lightmap"]["stand_ratio"])
+            lighting.unwrap(objs, L["lightmap"]["margin"])
+            path, scale = lighting.bake_group(name, objs, size, q["samples"], out_dir)
+            info = {"file": f"lightmap_{name}.webp", "intensity": round(math.pi * scale, 4), "objects": len(objs)}
+            (extras if name == "store" else stand_extras)["zb_lightmap"] = info
+            print(f"[bake] {name}: {len(objs)} objects, {size}px, {q['samples']} samples -> {path} (scale {scale:.3f})")
+    extras["zb_exposure"] = L["exposure"]
     zb.apply_box_uvs(list(bpy.data.objects))
-    out = zb.export_glb(args.out, selection=store_objs, scene_extras=store.scene_extras())
+
+    out = zb.export_glb(args.out, selection=store_objs, scene_extras=extras)
     print(f"[store] {len(store_objs)} objects, {store.slot_count} product slots -> {out} ({out.stat().st_size} bytes)")
+    # The stand ships at the origin; the web app places it from zb_stand.
+    loc, rot = stand_root.location.copy(), stand_root.rotation_euler.copy()
+    stand_root.location, stand_root.rotation_euler = (0, 0, 0), (0, 0, 0)
+    for k in list(bpy.context.scene.keys()):
+        if k.startswith("zb_"):
+            del bpy.context.scene[k]
+    sout = zb.export_glb(args.stand_out, selection=stand_objs, scene_extras=stand_extras)
+    stand_root.location, stand_root.rotation_euler = loc, rot
+    print(f"[stand] {len(stand_objs)} objects -> {sout} ({sout.stat().st_size} bytes)")
 
-    preview = None
-    if args.render:
-        preview = zb.collection("PreviewOnly")
-        add_store_preview_lights(cfg, preview)
-        rc = cfg["reference_camera"]
-        cam = zb.add_camera("Ref_StoreRender", rc["position"], rc["look_at"], preview, hfov_deg=rc["horizontal_fov_deg"], shift=(0.0, rc.get("shift_y", 0.0)))
-        zb.render_preview(cam, args.render, samples=args.samples, res=args.res, aspect=(1, 1), exposure=cfg.get("preview_exposure", 0.0))
-        print(f"[store] reference-view preview (no stand) -> {args.render}")
+    if args.lightmaps != "none":
+        env = L["environment"]
+        probe = lighting.render_environment(env["position"], ROOT / "build/lightmaps/store_env.hdr", rig, env["size"], env["samples"])
+        print(f"[light] environment -> {probe}")
 
-    if args.blend or args.render:
-        import build_stand
-
-        stand_cfg = zb.load_config(args.stand_config)
-        st = cfg["prestige_stand"]
-        build_stand.build_stand(stand_cfg, zb.collection("PrestigeStand"), (*st["position"], 0), st["rotation_deg"])
-        zb.apply_box_uvs(list(zb.collection("PrestigeStand").all_objects))
     if args.blend:
         zb.save_blend(args.blend)
     if args.render:
+        preview = zb.collection("PreviewOnly")
+        world = dict(world_color=tuple(L["world"]), world_strength=L["world_strength"], exposure=L["exposure"])
+        stand_root.hide_render = True  # the reference image has no stand in it
+        for o in stand_root.children_recursive:
+            o.hide_render = True
+        rc = cfg["reference_camera"]
+        cam = zb.add_camera("Ref_StoreRender", rc["position"], rc["look_at"], preview, hfov_deg=rc["horizontal_fov_deg"], shift=(0.0, rc.get("shift_y", 0.0)))
+        zb.render_preview(cam, args.render, samples=args.samples, res=args.res, aspect=(1, 1), **world)
+        print(f"[store] reference-view preview (no stand) -> {args.render}")
+        for o in [stand_root] + list(stand_root.children_recursive):
+            o.hide_render = False
         cam2 = zb.add_camera("EntranceView", (0.12, -3.3, 1.6), (0.0, 3.6, 1.7), preview, hfov_deg=80)
         alt = str(Path(args.render).with_name(Path(args.render).stem + "_entrance.png"))
-        zb.render_preview(cam2, alt, samples=args.samples, res=args.res, aspect=(16, 10), exposure=cfg.get("preview_exposure", 0.0))
+        zb.render_preview(cam2, alt, samples=args.samples, res=args.res, aspect=(16, 10), **world)
         print(f"[store] entrance preview -> {alt}")
 
 

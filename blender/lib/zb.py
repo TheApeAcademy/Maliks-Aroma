@@ -105,16 +105,20 @@ def make_material(name, spec):
     return mat
 
 
-def apply_box_uvs(objects):
+def apply_box_uvs(objects, force=False):
     """Box-project UVs for every polygon that uses a textured material (one with zb_tile): each face
     takes the two world axes across its dominant normal, divided by the material's tile size in
     metres. Side faces get (horizontal, height), so travertine beds run level and pine grain runs up."""
     for obj in objects:
-        if obj.type != "MESH" or not any(m and "zb_tile" in m for m in obj.data.materials):
+        if obj.type != "MESH" or not (force or any(m and "zb_tile" in m for m in obj.data.materials)):
             continue
+        if force and "zb_tile" not in "".join(k for m in obj.data.materials if m for k in m.keys()) and obj.data.uv_layers:
+            continue  # untextured but already has UVs (e.g. printed labels)
         me = obj.data
         tiles = [m["zb_tile"] if (m and "zb_tile" in m) else 1.0 for m in me.materials]
         uv = me.uv_layers.new(name="UVMap") if not me.uv_layers else me.uv_layers[0]
+        if uv.name == "Lightmap":
+            continue
         mw = obj.matrix_world
         rot = mw.to_3x3()
         for poly in me.polygons:
