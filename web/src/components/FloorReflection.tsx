@@ -20,15 +20,14 @@ import { patchMaterial, type ReflectionUniforms } from "@/lib/bakedMaterials";
 /** Meshes that make up the polished floor (travertine and the marble rivers), all at height 0. */
 const FLOOR = /^(Floor|FloorRiver_)/;
 const STRENGTH = 2.2;
-/** Reflection resolution as a share of the screen: the image is softened anyway. */
-const SCALE = 0.5;
 
 /**
  * A planar mirror for the floor, like three's Reflector but feeding the floor's own (lightmapped)
  * material: each frame the room is rendered once more from a camera mirrored in the floor, and the
  * floor shader adds that image with Fresnel, so the counter glow and lights reflect in the stone.
  */
-export function FloorReflection({ root }: { root: Object3D }) {
+/** `scale`: reflection resolution as a share of the screen (the image is softened anyway). */
+export function FloorReflection({ root, scale }: { root: Object3D; scale: number }) {
   const { gl, scene, camera, size } = useThree();
 
   const state = useMemo(() => {
@@ -44,11 +43,11 @@ export function FloorReflection({ root }: { root: Object3D }) {
 
   useEffect(() => {
     const dpr = gl.getPixelRatio();
-    const w = Math.max(1, Math.round(size.width * dpr * SCALE));
-    const h = Math.max(1, Math.round(size.height * dpr * SCALE));
+    const w = Math.max(1, Math.round(size.width * dpr * scale));
+    const h = Math.max(1, Math.round(size.height * dpr * scale));
     state.target.setSize(w, h);
     state.uniforms.zbReflTexel.value.set(1 / w, 1 / h);
-  }, [gl, size, state]);
+  }, [gl, size, state, scale]);
 
   useEffect(() => () => state.target.dispose(), [state]);
 

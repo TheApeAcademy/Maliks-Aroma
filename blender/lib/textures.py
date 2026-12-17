@@ -103,15 +103,16 @@ def rosso_marble(n, seed=11):
 
 
 def pine(n, seed=21):
-    """Warm pine: flowing grain along V that swirls round soft figure, darker late-wood lines."""
+    """Pale pine: flowing grain along V that swirls round soft figure, darker late-wood lines."""
     wander = field(n, 2.6, seed, stretch=(1.0, 2.5))
     swirl = field(n, 2.2, seed + 3)
     fine = field(n, 1.0, seed + 1, stretch=(1.0, 20.0), lo=20)
     u = np.linspace(0, 1, n, endpoint=False)[None, :].repeat(n, 0)
     phase = (u * 16 + wander * 2.2 + swirl * 1.2) * 2 * np.pi
     rings = (0.5 + 0.5 * np.sin(phase)) ** 4
-    col = mix((236, 186, 128), (214, 152, 94), 0.5 + 0.5 * field(n, 1.8, seed + 2, stretch=(1.0, 4.0)))
-    col = mix(col, (170, 104, 56), rings * 0.7 + np.clip(fine, 0, 1) * 0.15)
+    # Pale, creamy pine as in the stand photo: low saturation, soft late-wood lines.
+    col = mix((238, 204, 160), (224, 182, 134), 0.5 + 0.5 * field(n, 1.8, seed + 2, stretch=(1.0, 4.0)))
+    col = mix(col, (188, 132, 86), rings * 0.55 + np.clip(fine, 0, 1) * 0.12)
     height = -rings * 0.3 + fine * 0.1
     return col, normal_from_height(height, 1.5)
 

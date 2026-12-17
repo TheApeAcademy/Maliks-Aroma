@@ -158,10 +158,11 @@ class Store:
                 ow, oh, oz = ph["width"], ph["height"], ph["center_z"]
                 bm = bmesh.new()
                 zb.prism_on_wall(bm, zb.ellipse_outline(ow, oh, oz), wall, -dep + 0.01, -dep - ph["depth"])
-                cutters[a["wall"]].append(zb.to_object(f"cut_{aid}_oval", bm, m["bronze"], self.shell))
+                cutters[a["wall"]].append(zb.to_object(f"cut_{aid}_oval", bm, m["travertine"], self.shell))
                 bm = bmesh.new()
                 zb.prism_on_wall(bm, zb.ellipse_outline(ow, oh, oz), wall, -dep - ph["depth"] + 0.004, -dep - ph["depth"] + 0.012)
-                zb.to_object(f"Glow_{aid}", bm, m["glow_gold"], self.lighting)
+                # Backlit cream panel, as in the reference: the oval reads as a bright window in the flutes.
+                zb.to_object(f"Glow_{aid}", bm, m_or(m, "glow_cream", "glow_gold"), self.lighting)
                 bm = bmesh.new()
                 ring = zb.ellipse_outline(ow, oh, oz)
                 zb.tube_on_wall(bm, ring + [ring[0]], wall, 0, 0.035, -dep - 0.005, -dep + 0.02)

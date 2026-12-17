@@ -29,7 +29,9 @@ docs/              plan and preview renders
 
 ## Run it on your machine (Ubuntu)
 
-Needs Blender 4.2 or newer, Node.js 20 or newer, git.
+Needs Blender 4.2 or newer, Node.js 20 or newer, git. Rebuilding the models also wants KTX-Software
+(the `ktx` tool, from https://github.com/KhronosGroup/KTX-Software/releases) for GPU-compressed
+textures; without it the build still works and falls back to WebP textures.
 
 ```bash
 cd ~/maliks-aroma

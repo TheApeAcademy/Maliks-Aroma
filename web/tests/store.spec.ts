@@ -56,3 +56,21 @@ test("walking forward moves, and the stand blocks the way", async ({ page, isMob
   // Stand stump: radius 0.575 at z = -0.3 (Y-up). Body radius 0.3 keeps the eye out of it.
   expect(Math.hypot(end.x - 0, end.z - -0.3)).toBeGreaterThan(0.575 + 0.25);
 });
+
+test("performance: bottles are batched, draw calls stay within budget", async ({ page }) => {
+  await page.goto("/?perf&tier=high");
+  await expect(page.locator(".stage")).toHaveAttribute("data-ready", "true");
+  const perf = page.locator(".perf");
+  await expect(perf).toBeVisible({ timeout: 30000 });
+  const draws = Number((await perf.textContent())!.match(/(\d+) draws/)![1]);
+  expect(draws).toBeGreaterThan(20);
+  expect(draws).toBeLessThan(600); // 2,478 before shared meshes and batching; about 450 after
+});
+
+test("low tier (phones) loads without errors", async ({ page }) => {
+  const errors = (page as unknown as { errors: string[] }).errors;
+  await page.goto("/?tier=low");
+  await expect(page.locator(".stage")).toHaveAttribute("data-ready", "true");
+  await expect(page.locator(".stage")).toHaveAttribute("data-tier", "low");
+  expect(errors).toEqual([]);
+});

@@ -1,9 +1,10 @@
 "use client";
 
-import { useProgress } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
-import { Suspense, useCallback, useRef, useState } from "react";
+import { PerformanceMonitor, useProgress } from "@react-three/drei";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import type { Vector3 } from "three";
+import { detectQuality } from "@/lib/quality";
 import type { World } from "@/lib/types";
 import { StoreScene } from "./StoreScene";
 import { Walker, type NavApi } from "./Walker";
@@ -27,7 +28,33 @@ function Loading({ ready }: { ready: boolean }) {
   );
 }
 
+type Stats = { fps: number; calls: number; triangles: number };
+
+/** Frame rate and draw calls, for the ?perf overlay (open it on the target laptop or phone). */
+function PerfProbe({ onStats }: { onStats: (s: Stats) => void }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  // For profiling from the browser console on the device under test (only with ?perf).
+  (window as unknown as { __zbScene?: unknown }).__zbScene = scene;
+  const acc = useRef({ frames: 0, t: performance.now() });
+  useFrame(() => {
+    const a = acc.current;
+    a.frames++;
+    const now = performance.now();
+    if (now - a.t < 500) return;
+    onStats({ fps: (a.frames * 1000) / (now - a.t), calls: gl.info.render.calls, triangles: gl.info.render.triangles });
+    a.frames = 0;
+    a.t = now;
+  });
+  return null;
+}
+
 export default function StoreExperience() {
+  const quality = useMemo(detectQuality, []);
+  const showPerf = useMemo(() => new URLSearchParams(window.location.search).has("perf"), []);
+  const [stats, setStats] = useState<Stats | null>(null);
+  // Start at the tier's best resolution; drop to its floor if the frame rate cannot keep up.
+  const [dpr, setDpr] = useState(quality.dpr[1]);
   const [world, setWorld] = useState<World | null>(null);
   const [view, setView] = useState("entrance");
   const [hover, setHover] = useState<string | null>(null);
@@ -48,11 +75,13 @@ export default function StoreExperience() {
   }, []);
 
   return (
-    <div className="stage" data-ready={world ? "true" : "false"} data-view={view}>
-      <Canvas dpr={[1, 2]} camera={{ fov: 62, near: 0.02, far: 60, position: [0, 1.6, 3] }} gl={{ antialias: true }} aria-label="Interactive 3D boutique">
+    <div className="stage" data-ready={world ? "true" : "false"} data-view={view} data-tier={quality.tier}>
+      <Canvas dpr={dpr} camera={{ fov: 62, near: 0.02, far: 60, position: [0, 1.6, 3] }} gl={{ antialias: true }} aria-label="Interactive 3D boutique">
         <color attach="background" args={["#1a1512"]} />
+        <PerformanceMonitor onDecline={() => setDpr(quality.dpr[0])} onIncline={() => setDpr(quality.dpr[1])} />
+        {showPerf && <PerfProbe onStats={setStats} />}
         <Suspense fallback={null}>
-          <StoreScene onWorld={setWorld} onFloorClick={walk} onHover={setHover} />
+          <StoreScene quality={quality} onWorld={setWorld} onFloorClick={walk} onHover={setHover} />
           {world && <Walker world={world} ref={nav} />}
         </Suspense>
       </Canvas>
@@ -75,6 +104,12 @@ export default function StoreExperience() {
             </button>
           ))}
         </nav>
+      )}
+
+      {showPerf && stats && (
+        <pre className="perf" aria-hidden>
+          {`${quality.tier} · ${stats.fps.toFixed(0)} fps · ${stats.calls} draws · ${(stats.triangles / 1000).toFixed(0)}k tris · dpr ${dpr}`}
+        </pre>
       )}
 
       {world && <p className="hint">{hover ?? "Drag to look · Click the floor to walk · WASD / arrow keys to move"}</p>}

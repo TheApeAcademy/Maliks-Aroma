@@ -2,7 +2,8 @@
 
 import { Environment, useGLTF, useTexture } from "@react-three/drei";
 import { useThree, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
+import type { GLTFLoader } from "three-stdlib";
 import {
   NeutralToneMapping,
   Box3,
@@ -16,6 +17,9 @@ import {
   Vector3,
 } from "three";
 import { isGlobe, patchMaterial } from "@/lib/bakedMaterials";
+import { instanceProducts, PICK_LAYER } from "@/lib/instancing";
+import { ktx2For } from "@/lib/ktx2";
+import type { Quality } from "@/lib/quality";
 import type { Vec3, View, World } from "@/lib/types";
 import { FloorReflection } from "./FloorReflection";
 
@@ -91,6 +95,7 @@ function ToneMapping({ exposure }: { exposure: number }) {
 }
 
 type Props = {
+  quality: Quality;
   onWorld: (world: World) => void;
   onFloorClick: (point: Vector3) => void;
   onHover: (label: string | null) => void;
@@ -128,7 +133,35 @@ function parseWorld(store: Object3D, stand: Object3D): World {
   };
 }
 
-function label(o: Object3D | undefined): string | null {
+/** Bottle glass without refraction (low tier): tinted and see-through, one material per original. */
+function simplifyGlass(root: Object3D) {
+  const swapped = new Map<Material, Material>();
+  root.traverse((o) => {
+    const m = o as Mesh;
+    if (!m.isMesh || Array.isArray(m.material)) return;
+    const mat = m.material;
+    if (!(mat instanceof MeshPhysicalMaterial) || mat.transmission === 0) return;
+    let flat = swapped.get(mat);
+    if (!flat) {
+      const c = mat.clone();
+      c.transmission = 0;
+      c.transparent = true;
+      c.opacity = 0.35;
+      c.depthWrite = false;
+      swapped.set(mat, (flat = c));
+    }
+    m.material = flat;
+  });
+}
+
+/** The nearest object (itself or a parent) that carries a zb_type, e.g. a product slot. */
+function tagged(o: Object3D | undefined): Object3D | undefined {
+  for (let p = o; p; p = p.parent ?? undefined) if (p.userData.zb_type) return p;
+  return o;
+}
+
+function label(hit: Object3D | undefined): string | null {
+  const o = tagged(hit);
   const u = o?.userData ?? {};
   if (u.zb_type === "product-slot") {
     if (u.product_name) return `${u.product_name} · ${u.collection} · ${u.size_ml} ml`;
@@ -141,10 +174,26 @@ function label(o: Object3D | undefined): string | null {
   return null;
 }
 
-export function StoreScene({ onWorld, onFloorClick, onHover }: Props) {
-  const store = useGLTF(STORE_URL);
-  const stand = useGLTF(STAND_URL);
+export function StoreScene({ quality, onWorld, onFloorClick, onHover }: Props) {
+  const gl = useThree((s) => s.gl);
+  // Model textures are KTX2 (they stay compressed on the GPU); the loader needs the renderer first.
+  // three's own KTX2Loader (it matches the transcoder in public/basis); drei types the GLTFLoader from three-stdlib.
+  const withKTX2 = useCallback((loader: GLTFLoader) => void loader.setKTX2Loader(ktx2For(gl) as unknown as Parameters<GLTFLoader["setKTX2Loader"]>[0]), [gl]);
+  const store = useGLTF(STORE_URL, false, true, withKTX2);
+  const stand = useGLTF(STAND_URL, false, true, withKTX2);
   const world = useMemo(() => parseWorld(store.scene, stand.scene), [store.scene, stand.scene]);
+  const raycaster = useThree((s) => s.raycaster);
+
+  // Draw each bottle design once per material (instancing); pick through the hidden originals.
+  useEffect(() => {
+    if (!quality.refraction) {
+      simplifyGlass(store.scene);
+      simplifyGlass(stand.scene);
+    }
+    raycaster.layers.enable(PICK_LAYER);
+    const undo = [instanceProducts(store.scene), instanceProducts(stand.scene)];
+    return () => undo.forEach((f) => f());
+  }, [store.scene, stand.scene, raycaster, quality.refraction]);
 
   useEffect(() => onWorld(world), [world, onWorld]);
 
@@ -174,7 +223,7 @@ export function StoreScene({ onWorld, onFloorClick, onHover }: Props) {
       <Environment files={ENV_URL} />
       {storeLm && <Lightmap root={store.scene} info={storeLm} />}
       {standLm && <Lightmap root={stand.scene} info={standLm} />}
-      <FloorReflection root={store.scene} />
+      {quality.reflectionScale > 0 && <FloorReflection root={store.scene} scale={quality.reflectionScale} />}
       <group onClick={handleClick} onPointerMove={handleMove} onPointerOut={() => { onHover(null); document.body.style.cursor = ""; }}>
         <primitive object={store.scene} />
         <primitive object={stand.scene} />
@@ -183,5 +232,3 @@ export function StoreScene({ onWorld, onFloorClick, onHover }: Props) {
   );
 }
 
-useGLTF.preload(STORE_URL);
-useGLTF.preload(STAND_URL);

@@ -184,14 +184,15 @@
     "plaster": {"color": [0.9, 0.86, 0.79], "roughness": 0.8},
     "glow_warm": {"color": [1.0, 0.82, 0.6], "roughness": 1.0, "emission": 2.5, "emission_color": [1.0, 0.72, 0.4]},
     "glow_gold": {"color": [0.95, 0.6, 0.28], "roughness": 0.6, "emission": 0.5, "emission_color": [1.0, 0.62, 0.28]},
-    "globe": {"color": [0.4, 0.35, 0.3], "roughness": 0.45, "emission": 8.0, "emission_color": [1.0, 0.72, 0.45], "emission_falloff": 0.6},
+    "globe": {"color": [0.45, 0.33, 0.22], "roughness": 0.45, "emission": 5.5, "emission_color": [1.0, 0.62, 0.32], "emission_falloff": 0.75},
     "vase": {"color": [0.82, 0.78, 0.72], "roughness": 0.85, "texture": "speckled_stone", "tile": 0.32, "normal_strength": 1.0},
     "branch": {"color": [0.42, 0.26, 0.17], "roughness": 0.9},
     "placeholder_bottle": {"color": [0.7, 0.72, 0.75], "roughness": 0.3},
     "placeholder_cap": {"color": [0.08, 0.08, 0.08], "roughness": 0.4},
     "bronze_dark": {"color": [0.12, 0.075, 0.045], "roughness": 0.35, "metallic": 1.0},
     "foliage": {"color": [0.6, 0.36, 0.24], "roughness": 0.85},
-    "foliage_light": {"color": [0.78, 0.6, 0.5], "roughness": 0.85}
+    "foliage_light": {"color": [0.78, 0.6, 0.5], "roughness": 0.85},
+    "glow_cream": {"color": [0.95, 0.88, 0.76], "roughness": 0.8, "emission": 3.0, "emission_color": [1.0, 0.86, 0.66]}
   },
   "lighting": {
     "note": "Stage 4 light rig. Powers are Blender watts. Fill (downlights) is near neutral, accents (coves, strips, niches, pendants) are gold, and a soft key from the front left gives the room a direction. Strips: every glowing object whose name starts with `match` becomes a row of point lights.",
@@ -224,7 +225,7 @@
       {"name": "FlutedArch_Downlight", "type": "SPOT", "position": [-1.695, 3.69, 3.35], "power": 25, "spot_deg": 70}
     ],
     "lightmap": {"draft": {"size": 1024, "samples": 24}, "final": {"size": 2048, "samples": 96}, "stand_ratio": 0.5, "margin": 0.004},
-    "environment": {"position": [0.12, 1.0, 1.6], "size": 1024, "samples": 64},
+    "environment": {"position": [0.12, 1.0, 1.6], "size": 512, "samples": 64},
     "keys": [{"name": "Key_FrontLeft", "position": [-1.6, -3.2, 2.9], "target": [0.4, 2.2, 0.7], "size": 2.2, "power": 1500, "kelvin": 5500}]
   }
 }

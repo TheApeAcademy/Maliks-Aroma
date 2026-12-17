@@ -19,8 +19,8 @@
 | 1. Reference breakdown | Both images measured into `blender/config/*.json` | Done |
 | 2. Blockout | Python builds the full store and stand; walkable in the browser. Detail pass re-measured from a level camera | Approved |
 | 3. Exact copying | Distinct bottle for every product, textured materials, counter vitrine and vase rebuilt to the reference, floor river ends fixed, curved branches on the stand | Done (notes below) |
-| 4. Lighting and bake | Coves, downlights, backlit arch and niches, LED strips, pendants; Cycles bakes lightmaps | **In review**, final bake done (notes below) |
-| 5. Export and optimise | Compressed GLBs and KTX2 textures, progressive loading | Pipeline already in place |
+| 4. Lighting and bake | Coves, downlights, backlit arch and niches, LED strips, pendants; Cycles bakes lightmaps | Approved (notes below) |
+| 5. Export and optimise | Compressed GLBs and KTX2 textures, quality tiers, fast loading | **In review** (notes below) |
 | 6. Interaction | The experience below | |
 | 7. QA and delivery | Browser tests, independent review, private link, 60 second video for the client | Tests in place |
 
@@ -65,6 +65,15 @@ Still to improve (next pass):
 Fixed: colour cast (AgX pushed warm tones to pink and flattened contrast; now neutral base light with gold accents), no direction to the light (added the front-left key), missing gloss (floor mirror, clearcoat lacquer on the wave and flutes, honed travertine, specular-only probe), flat white pendants (warm frosted glow), dense brown foliage (airy two-tone spray), weak counter under-glow, pink niches, and a ceiling that baked its hidden top side (normals now face the room).
 
 Added at Banks's request: MALIK'S AROMA in bold polished silver lettering wrapped around the front of the stand's stump, facing the entrance, so the brand reads first even while the stand covers the wall sign (`stand.json` "brand"; placeholder lettering until the logo arrives).
+
+## Stage 5 notes
+
+- **One mesh per bottle design.** Blender now builds each of the 34 designs once and places linked copies, and bottles use about half the geometry (still crisp in close-up). Total download 9.1 MB to 5.2 MB (store 3.1, stand 1.3, lightmaps 0.4, probe 0.4).
+- **Batched drawing.** In the browser all bottle geometry that shares a material is drawn in one call (three.js BatchedMesh, each copy culled on its own). Measured for the whole scene: 2,478 draw calls to 454 (287 on the phone tier), 2.2 million triangles to 1.4 million. The original meshes stay hidden on a pick layer, so hover and click still reach each product with its data.
+- **KTX2 textures** (`web/scripts/models.mjs`): UASTC for the label atlas, ETC1S for stone, wood and metal. They stay compressed on the GPU: about 8 MB of texture memory instead of about 50. Lightmaps stay WebP (their soft gradients band in ETC1S). The reflection probe is 512 px (it is blurred anyway).
+- **Quality tiers** (`web/src/lib/quality.ts`): high (dedicated GPUs), medium (Intel laptop graphics such as the HD 520: capped resolution, coarser floor mirror), low (phones: no live mirror, bottle glass without refraction). Picked from the GPU automatically; force one with `?tier=high|medium|low`. The resolution also drops by itself if the frame rate falls.
+- **`?perf`** shows frame rate, draw calls and triangles on the device being tested. The real check is Banks's HP (HD 520) and a phone: the cloud machine has no GPU, so its frame rate means nothing.
+- Stage 4 follow-ups done here: amber pendant glow, paler pine on the stand, the left arch's oval now a cream backlit window.
 
 ## How the measurements were taken
 

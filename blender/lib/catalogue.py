@@ -36,6 +36,7 @@ class Catalogue:
         self.atlas = Path(path).resolve().parents[1] / "textures" / "labels.png"
         self._cycles = {}
         self._mats = {}
+        self._meshes = {}
 
     # ---------------------------------------------------------------- materials
 
@@ -119,9 +120,25 @@ class Catalogue:
         cols, rows = 8, 5
         u0, v1 = (i % cols) / cols, 1 - (i // cols) / rows
         style["label_uv"] = (u0 + 0.004, v1 - 1 / rows + 0.004, u0 + 1 / cols - 0.004, v1 - 0.004)
-        bm = bmesh.new()
-        add_bottle(bm, style, base, scale=self.scale(zone), face=face)
-        return zb.to_object(name, bm, self.materials_for(product), coll, {**self.props(product, zone), **(extra or {})})
+        # One mesh per design, built at the origin; every slot is an object placed and turned onto it.
+        # The export then stores each design once, and the browser can draw all copies of it together.
+        props = {**self.props(product, zone), **(extra or {})}
+        key = (product["id"], zone == "prestige-stand" and bool(fam), self.scale(zone))
+        mesh = self._meshes.get(key)
+        if mesh is None:
+            bm = bmesh.new()
+            add_bottle(bm, style, (0.0, 0.0, 0.0), scale=self.scale(zone))
+            obj = zb.to_object(name, bm, self.materials_for(product), coll, props)
+            obj.data.name = f"Bottle_{product['id']}{'_stand' if key[1] else ''}"
+            self._meshes[key] = obj.data
+        else:
+            obj = bpy.data.objects.new(name, mesh)
+            coll.objects.link(obj)
+            for k, v in props.items():
+                obj[k] = v
+        obj.location = base
+        obj.rotation_euler = (0.0, 0.0, face)
+        return obj
 
 
 # --------------------------------------------------------------------------- the bottle
@@ -256,12 +273,12 @@ def add_bottle(bm, style, base, scale=1.0, face=0.0):
     hn = h * NECK.get(profile, .055)
     hb = h - hn - cap_h * (0.35 if cap == "cork" else 0.85)
     nr = 0.3 * min(w, d) / 2
-    N = 48 if s > 0.5 else 24
+    N = 32 if s > 0.5 else 20  # segments round; enough for a bottle seen from a step away
     faceted = section in ("hex", "oct")
 
     # Glass body.
     body = Body(section, profile, w, d, hb, base)
-    ts = sorted(set([t for t, _ in body.profile] + [i / 18 for i in range(19)]))
+    ts = sorted(set([t for t, _ in body.profile] + [i / 12 for i in range(13)]))
     rings = [[bm.verts.new(body.point(-math.pi / 2 + 2 * math.pi * i / N, t)) for i in range(N)] for t in ts]
     rings_between(bm, rings, close_bottom=True, smooth=not faceted, mat=0)
     # Neck and lip, continuing from the shoulder ring.
