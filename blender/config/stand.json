@@ -1,0 +1,79 @@
+{
+  "name": "Prestige stand (tree trunk)",
+  "reference": "reference/prestige-stand.jpg",
+  "notes": [
+    "Metres, measured from the reference photo at ~957 px per metre (stump diameter 1100 px = 1.15 m).",
+    "Heights are measured from the top of the stump. Azimuth: 0 = facing the visitor (front), +90 = visitor's right, 180 = back.",
+    "The photo only shows the front. Shelves and bottles marked inferred are the back side, which the photo cannot show:",
+    "they mirror the front pattern, shifted in height so the two sides interleave."
+  ],
+
+  "stump": { "diameter": 1.15, "height": 0.75 },
+
+  "trunk": {
+    "base_radius": 0.3,
+    "radius_profile": [[0.0, 0.3], [0.12, 0.2], [0.35, 0.165], [0.8, 0.15], [1.05, 0.15], [1.25, 0.14], [1.4, 0.13], [1.47, 0.11]],
+    "twist_deg": 25,
+    "lumpiness": 0.012,
+    "root_flares": 5
+  },
+
+  "knots": [
+    { "id": "eye_left", "height": 1.28, "azimuth": -31, "size": [0.065, 0.075], "depth": 0.045, "note": "dark oval hollow" },
+    { "id": "eye_right", "height": 1.25, "azimuth": 14, "size": [0.095, 0.065], "depth": 0.04, "note": "wide ringed knot" },
+    { "id": "mouth", "height": 1.11, "azimuth": 12, "size": [0.075, 0.075], "depth": 0.06, "note": "round hollow" }
+  ],
+
+  "shelf_thickness": 0.05,
+  "shelves": [
+    { "id": "T1", "height": 1.36, "azimuth": 0, "offset": 0.0, "diameter": 0.44, "note": "top cap, trunk passes through its centre" },
+    { "id": "L2", "height": 1.18, "azimuth": -45, "offset": 0.2, "diameter": 0.45 },
+    { "id": "R2", "height": 1.2, "azimuth": 85, "offset": 0.22, "diameter": 0.45 },
+    { "id": "R3", "height": 1.03, "azimuth": 55, "offset": 0.21, "diameter": 0.49 },
+    { "id": "L4", "height": 0.82, "azimuth": -60, "offset": 0.21, "diameter": 0.47 },
+    { "id": "R5", "height": 0.51, "azimuth": 55, "offset": 0.22, "diameter": 0.51 },
+    { "id": "L6", "height": 0.28, "azimuth": -75, "offset": 0.22, "diameter": 0.48 },
+    { "id": "B2", "height": 1.11, "azimuth": 160, "offset": 0.21, "diameter": 0.46, "inferred": true },
+    { "id": "B3", "height": 0.92, "azimuth": -130, "offset": 0.21, "diameter": 0.47, "inferred": true },
+    { "id": "B4", "height": 0.67, "azimuth": 130, "offset": 0.22, "diameter": 0.49, "inferred": true },
+    { "id": "B5", "height": 0.4, "azimuth": -150, "offset": 0.22, "diameter": 0.48, "inferred": true }
+  ],
+
+  "branch": { "radius": 0.035, "drop": 0.16 },
+  "unsupported_shelves": ["T1"],
+
+  "bottles": {
+    "shapes": {
+      "square_flask":  { "kind": "box",  "w": 0.075, "d": 0.075, "h": 0.17, "cap": "cork" },
+      "apothecary":    { "kind": "round", "r": 0.045, "h": 0.2, "shoulder": 0.75, "cap": "cork" },
+      "tall_rect":     { "kind": "box",  "w": 0.08, "d": 0.055, "h": 0.23, "cap": "black" },
+      "decanter":      { "kind": "round", "r": 0.06, "h": 0.17, "shoulder": 0.62, "cap": "glass" },
+      "slim_round":    { "kind": "round", "r": 0.035, "h": 0.25, "shoulder": 0.7, "cap": "black" },
+      "big_round":     { "kind": "round", "r": 0.055, "h": 0.34, "shoulder": 0.78, "cap": "glass" }
+    },
+    "placements": {
+      "T1": ["square_flask", "tall_rect"],
+      "L2": [],
+      "R2": [],
+      "R3": ["decanter", "tall_rect"],
+      "L4": ["square_flask", "square_flask"],
+      "R5": ["big_round", "square_flask", "tall_rect", "square_flask"],
+      "L6": ["apothecary", "tall_rect", "decanter"],
+      "B2": ["square_flask", "apothecary"],
+      "B3": ["tall_rect", "decanter"],
+      "B4": ["square_flask", "apothecary", "tall_rect"],
+      "B5": ["decanter", "square_flask", "slim_round"],
+      "stump_ring": { "count": 24, "radius": 0.47, "cycle": ["apothecary", "square_flask", "tall_rect", "square_flask", "slim_round", "apothecary", "tall_rect", "decanter"] }
+    }
+  },
+
+  "materials": {
+    "pine": { "color": [0.83, 0.64, 0.45], "roughness": 0.55 },
+    "pine_end": { "color": [0.72, 0.52, 0.34], "roughness": 0.6 },
+    "knot": { "color": [0.32, 0.2, 0.12], "roughness": 0.7 },
+    "glass": { "color": [0.95, 0.97, 0.98], "roughness": 0.02, "transmission": 1.0 },
+    "placeholder_bottle": { "color": [0.7, 0.72, 0.75], "roughness": 0.3 },
+    "cork": { "color": [0.72, 0.56, 0.38], "roughness": 0.8 },
+    "black_cap": { "color": [0.05, 0.05, 0.05], "roughness": 0.35 }
+  }
+}

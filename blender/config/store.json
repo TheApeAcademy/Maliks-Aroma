@@ -1,0 +1,87 @@
+{
+  "name": "Malik's Aroma boutique",
+  "reference": "reference/store-interior.jpg",
+  "notes": [
+    "Metres. Blender axes: X = right (east), Y = into the store (north, toward the feature wall), Z = up.",
+    "Origin = centre of the shop floor. Measured from the reference render by reversing its perspective:",
+    "reference camera at x 0.12, y -1.17, eye 1.8 m, ~80 deg horizontal FOV, pitched up ~3 deg.",
+    "Everything the reference image cannot show (the entrance side, behind the camera) is marked inferred."
+  ],
+
+  "room": { "width": 5.3, "depth": 7.2, "ceiling": 3.95, "side_wall_thickness": 0.45, "back_wall_thickness": 0.3 },
+
+  "reference_camera": { "position": [0.12, -1.17, 1.8], "look_at": [0.12, 3.6, 2.05], "horizontal_fov_deg": 80 },
+  "spawn": { "position": [0.12, -2.9], "look_at": [0.0, 3.6], "eye_height": 1.6 },
+
+  "ceiling": {
+    "tray": { "center": [0.0, 1.9], "radii": [2.05, 1.5], "height": 4.15, "cove_glow": true },
+    "dome": { "center": [0.0, 1.9], "radii": [1.0, 0.75], "height": 4.4, "cove_glow": true },
+    "downlights": [
+      [-2.2, -2.8], [0.0, -2.8], [2.2, -2.8], [-2.25, -0.6], [2.25, -0.6],
+      [-2.3, 1.2], [2.3, 1.2], [-2.3, 3.2], [2.3, 3.2], [-1.2, 3.35], [1.2, 3.35]
+    ]
+  },
+
+  "floor_rivers": [
+    { "id": "left", "width": 0.62, "points": [[-2.2, -3.6], [-1.8, -1.8], [-1.43, 0.7], [-1.05, 1.5], [-1.12, 2.1], [-1.75, 2.55], [-2.35, 2.85]], "inferred_before_y": 1.0 },
+    { "id": "right", "width": 0.66, "points": [[0.3, -3.6], [0.55, -1.0], [0.89, 0.87], [1.56, 1.4], [1.74, 2.05], [1.87, 2.62]], "inferred_before_y": 0.87 }
+  ],
+
+  "feature_wall": {
+    "arch": { "center_x": 0.17, "width": 2.8, "height": 3.92, "spring": 2.6, "recess": 0.12, "glow": true },
+    "sign": { "text": "MALIK'S AROMA", "center": [0.2, 2.55], "size": 0.19, "depth": 0.02, "placeholder": "Swap for the real logo once supplied" },
+    "wave": {
+      "y": 3.34, "thickness": 0.14, "bottom": 1.0,
+      "top_profile": [[-1.21, 1.62], [-1.12, 1.9], [-0.9, 2.0], [-0.55, 1.88], [-0.15, 1.58], [0.2, 1.47], [0.6, 1.58], [1.0, 1.9], [1.3, 2.12], [1.47, 2.0], [1.57, 1.62]]
+    },
+    "fluted_arch_left": { "x": [-1.98, -1.4], "height": 3.73, "proud": 0.06 },
+    "trio_column": { "x": [1.73, 2.62], "height": 3.93, "proud": 0.32, "niche_x": 2.15, "niche_z": [3.19, 2.41, 1.62], "niche_diameter": 0.55, "niche_depth": 0.22 }
+  },
+
+  "side_alcoves": [
+    { "id": "left-collection", "wall": "west", "center_y": 2.25, "width": 1.5, "height": 3.5, "depth": 0.34, "shelves": 6, "shelf_from": 0.55, "shelf_to": 2.55, "porthole": { "diameter": 1.15, "center_z": 1.65 }, "bronze_trim": true, "inferred": "front half is outside the reference frame" },
+    { "id": "left-narrow", "wall": "west", "center_y": 3.3, "width": 0.46, "height": 3.08, "depth": 0.3, "shelves": 5, "shelf_from": 0.8, "shelf_to": 2.4, "bronze_trim": false },
+    { "id": "right-collection", "wall": "east", "center_y": 2.2, "width": 1.5, "height": 3.49, "depth": 0.34, "shelves": 5, "shelf_from": 1.0, "shelf_to": 2.85, "bronze_trim": true, "inferred": "front half is outside the reference frame" },
+    { "id": "right-narrow", "wall": "east", "center_y": 3.23, "width": 0.56, "height": 3.29, "depth": 0.3, "shelves": 5, "shelf_from": 0.9, "shelf_to": 2.55, "bronze_trim": true }
+  ],
+
+  "counter": {
+    "front_y": 2.8, "depth": 0.62, "x": [-1.93, 1.67],
+    "travertine": { "x_to": 0.95, "height": 1.0, "left_radius": 0.31, "trim_z": 0.7 },
+    "fluted": { "x_from": 0.95, "height": 1.27 },
+    "glass_case": { "x": [-1.22, 0.93], "height": 0.27, "depth": 0.44 },
+    "plinth": { "height": 0.08, "inset": 0.06, "led": true },
+    "vase": { "x": -1.53, "height": 0.54, "max_radius": 0.16, "branches": 0.88 }
+  },
+
+  "glass_counter": { "x": [1.95, 2.62], "y": [-0.15, 2.52], "base_height": 0.86, "glass_height": 0.52, "led": true, "inferred": "only the back end is visible in the reference" },
+
+  "pendants": [
+    { "position": [-1.45, 2.05], "z": 2.94, "radius": 0.12 },
+    { "position": [-1.35, 2.2], "z": 2.67, "radius": 0.165 },
+    { "position": [-1.5, 2.3], "z": 2.29, "radius": 0.1 }
+  ],
+
+  "entrance": { "wall_y": -3.6, "door_width": 1.7, "door_height": 2.6, "glazing_height": 3.1, "inferred": true },
+
+  "prestige_stand": { "position": [0.0, 0.3], "rotation_deg": 0, "note": "Placed on the centre travertine path, under the line of sight to the counter. Layout choice, not in the reference." },
+
+  "materials": {
+    "travertine": { "color": [0.86, 0.8, 0.71], "roughness": 0.55 },
+    "travertine_floor": { "color": [0.84, 0.78, 0.68], "roughness": 0.18 },
+    "burgundy": { "color": [0.085, 0.012, 0.016], "roughness": 0.45 },
+    "burgundy_marble": { "color": [0.13, 0.022, 0.026], "roughness": 0.15 },
+    "lacquer": { "color": [0.065, 0.01, 0.012], "roughness": 0.12 },
+    "bronze": { "color": [0.55, 0.37, 0.2], "roughness": 0.3, "metallic": 1.0 },
+    "glass": { "color": [0.95, 0.97, 0.98], "roughness": 0.02, "transmission": 1.0 },
+    "shelf_white": { "color": [0.92, 0.9, 0.86], "roughness": 0.5 },
+    "plaster": { "color": [0.9, 0.86, 0.79], "roughness": 0.8 },
+    "glow_warm": { "color": [1.0, 0.78, 0.5], "roughness": 1.0, "emission": 3.0 },
+    "glow_gold": { "color": [1.0, 0.82, 0.58], "roughness": 0.6, "emission": 1.2 },
+    "globe": { "color": [1.0, 0.9, 0.75], "roughness": 0.5, "emission": 1.5 },
+    "vase": { "color": [0.82, 0.78, 0.72], "roughness": 0.9 },
+    "branch": { "color": [0.55, 0.3, 0.2], "roughness": 0.9 },
+    "placeholder_bottle": { "color": [0.7, 0.72, 0.75], "roughness": 0.3 },
+    "placeholder_cap": { "color": [0.08, 0.08, 0.08], "roughness": 0.4 }
+  }
+}

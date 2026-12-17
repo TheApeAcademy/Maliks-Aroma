@@ -1,0 +1,41 @@
+/* Neutral UI chrome for the blockout. The boutique itself carries the look. */
+:root {
+  --ink: #f4ede4;
+  --muted: rgba(244, 237, 228, 0.65);
+  --glass: rgba(26, 21, 18, 0.62);
+  --line: rgba(244, 237, 228, 0.18);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+html, body, main { margin: 0; height: 100%; overflow: hidden; background: #1a1512; }
+.stage { position: fixed; inset: 0; }
+.stage canvas { touch-action: none; }
+.muted { color: var(--muted); }
+
+button {
+  font: inherit; color: var(--ink); background: var(--glass); border: 1px solid var(--line);
+  border-radius: 999px; padding: 0.45rem 0.9rem; cursor: pointer; backdrop-filter: blur(8px);
+}
+button:hover { border-color: rgba(244, 237, 228, 0.45); }
+button[aria-pressed="true"] { background: var(--ink); color: #1a1512; }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.loading { position: fixed; inset: 0; display: grid; place-items: center; background: #1a1512; color: var(--muted); z-index: 5; }
+
+.hud { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 1rem; pointer-events: none; }
+.hud > div, .pill { background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 0.9rem; font-size: 0.85rem; backdrop-filter: blur(8px); }
+
+.views { position: absolute; top: 3.7rem; left: 1rem; display: flex; flex-wrap: wrap; gap: 0.4rem; max-width: calc(100vw - 2rem); }
+.views button { font-size: 0.8rem; padding: 0.38rem 0.75rem; }
+
+.hint {
+  position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); margin: 0;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 0.5rem 0.9rem;
+  font-size: 0.8rem; color: var(--muted); white-space: nowrap; pointer-events: none; backdrop-filter: blur(8px);
+}
+
+@media (max-width: 640px) {
+  .hud .muted { display: none; }
+  .hint { white-space: normal; text-align: center; width: calc(100vw - 2rem); border-radius: 12px; }
+}
