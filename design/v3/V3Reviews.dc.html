@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Letters · five real reviews</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter+Tight:wght@300;400;500&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0b0b}
+a{color:inherit}
+
+</style>
+</helmet>
+<section style="position: relative; height: 900px; overflow: hidden; background: #0b0b0b; color: #f4f1ea; font-family: 'Inter Tight', system-ui, sans-serif">
+  <p style="position: absolute; left: 48px; top: 120px; margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 72px; line-height: .92; letter-spacing: -.025em">Words from those<br><span style="font-style: italic">who wear it.</span></p>
+  <figure style="position: absolute; left: 48px; right: 220px; top: 330px; margin: 0">
+    <p aria-hidden="true" style="margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 160px; line-height: .5; color: rgba(244,241,234,.25)">“</p>
+    <blockquote style="margin: 10px 0 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: {{ size }}; line-height: 1.02; letter-spacing: -.025em">{{ quote }}</blockquote>
+    <figcaption style="margin-top: 34px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .08em; color: rgba(244,241,234,.66)"><span role="img" aria-label="Five stars" style="color: #f4f1ea">★★★★★</span>   {{ who }}</figcaption>
+  </figure>
+  <div style="position: absolute; left: 48px; right: 48px; bottom: 40px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; align-items: end; gap: 0; border-top: 1px solid rgba(244,241,234,.18)">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+      <button type="button" onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="min-height: 72px; padding: 16px 20px 0 0; border: 0; border-top: 2px solid {{ t.line }}; margin-top: -1px; background: transparent; color: {{ t.col }}; text-align: left; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .08em">{{ t.no }}</span><span style="font-size: 14px">{{ t.name }}</span></button>
+    </sc-for>
+    <div style="display: flex; gap: 10px; padding-bottom: 8px">
+      <button type="button" onClick="{{ prev }}" aria-label="Previous review" style="width: 48px; height: 48px; border: 1px solid rgba(244,241,234,.18); border-radius: 50%; background: transparent; color: #f4f1ea; cursor: pointer; font: inherit">←</button>
+      <button type="button" onClick="{{ next }}" aria-label="Next review" style="width: 48px; height: 48px; border: 1px solid rgba(244,241,234,.18); border-radius: 50%; background: transparent; color: #f4f1ea; cursor: pointer; font: inherit">→</button>
+    </div>
+  </div>
+  <div style="position: absolute; z-index: 9; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 30px 48px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .08em; color: rgba(244,241,234,.66)">
+    <span>10 — Letters</span>
+    <nav aria-label="Shop" style="display: flex; gap: 22px"><a href="#" style="text-decoration: none; color: rgba(244,241,234,.66)">06 Families</a><a href="#" style="text-decoration: none; color: rgba(244,241,234,.66)">07 Find your scent</a><a href="#" style="text-decoration: none; color: rgba(244,241,234,.66)">08 Why oil</a><a href="#" style="text-decoration: none; color: rgba(244,241,234,.66)">09 The house</a><a href="#" aria-current="true" style="text-decoration: none; color: #f4f1ea">10 Letters</a></nav>
+    <span style="justify-self: end; color: #f4f1ea">From maliksaroma.com</span>
+  </div>
+  <svg aria-hidden="true" style="position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; opacity: .12; mix-blend-mode: soft-light"><filter id="ma-g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#ma-g)"/></svg>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 2 }; }
+  renderVals() {
+    const R = [["Strong, smooth and lasts for hours. The packaging makes it feel like a proper gift.", "A.K.", "London"], ["Ordered through WhatsApp and got help choosing the right scent. Really clean service.", "H.M.", "Manchester"], ["Black Cherry Noir is unreal. Sweet, smoky and different.", "S.R.", "Birmingham"], ["Malik Gold is fresh, warm and easy to wear every day.", "Y.A.", "Leicester"], ["Bought one as a gift and ended up ordering another for myself.", "F.D.", "London"]]; const i = this.state.i; const r = R[i];
+    return {
+      quote: r[0], who: r[1] + ' · ' + r[2], size: r[0].length > 70 ? '76px' : '96px',
+      tabs: R.map((x, k) => ({ no: String(k + 1).padStart(2, '0'), name: x[1] + ' · ' + x[2], on: String(k === i), col: k === i ? '#f4f1ea' : 'rgba(244,241,234,.6)', line: k === i ? '#f4f1ea' : 'transparent', go: () => this.setState({ i: k }) })),
+      prev: () => this.setState({ i: (i + 4) % 5 }), next: () => this.setState({ i: (i + 1) % 5 }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1143 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Crown.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "page": "v1",
+      "title": "03 · The crown",
+      "w": 1440,
+      "x": 0,
+      "y": 3540
+    },
+    "Families.dc.html": {
+      "expand": "fill",
+      "h": 1760,
+      "is_interactive": true,
+      "page": "v1",
+      "title": "06 · Six families + Find your scent",
+      "w": 1440,
+      "x": 0,
+      "y": 7280
+    },
+    "FilmBoutique.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "v1",
+      "title": "04 · Film 03 · Into the boutique",
+      "w": 1440,
+      "x": 0,
+      "y": 4820
+    },
+    "FilmNotes.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "v1",
+      "title": "02 · Film 02 · The notes",
+      "w": 1440,
+      "x": 0,
+      "y": 2520
+    },
+    "House.dc.html": {
+      "expand": "fill",
+      "h": 1380,
+      "is_interactive": true,
+      "page": "v1",
+      "title": "01 · The house of wood",
+      "w": 1440,
+      "x": 0,
+      "y": 1020
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "v1",
+      "title": "00 · Hero · Film 01 overlay",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Offer.dc.html": {
+      "expand": "fill",
+      "h": 1880,
+      "page": "v1",
+      "title": "09 · Offer, reviews, footer",
+      "w": 1440,
+      "x": 0,
+      "y": 11760
+    },
+    "PhoneHero.dc.html": {
+      "h": 844,
+      "page": "v1",
+      "title": "Phone · Hero",
+      "w": 390,
+      "x": 1600,
+      "y": 0
+    },
+    "PhoneHouse.dc.html": {
+      "h": 844,
+      "page": "v1",
+      "title": "Phone · House of wood",
+      "w": 390,
+      "x": 1600,
+      "y": 964
+    },
+    "PhoneStand.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "v1",
+      "title": "Phone · The stand",
+      "w": 390,
+      "x": 1600,
+      "y": 1928
+    },
+    "Stand.dc.html": {
+      "expand": "fill",
+      "h": 1320,
+      "is_interactive": true,
+      "page": "v1",
+      "title": "05 · The stand (end point)",
+      "w": 1440,
+      "x": 0,
+      "y": 5840
+    },
+    "Story.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "v1",
+      "title": "08 · Malik's story",
+      "w": 1440,
+      "x": 0,
+      "y": 10640
+    },
+    "V2Hero1.dc.html": {
+      "h": 900,
+      "page": "v2",
+      "title": "Hero 1/7 · 0.0s · darkness, wood macro · nav dim",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "V2Hero2.dc.html": {
+      "h": 900,
+      "page": "v2",
+      "title": "Hero 2/7 · 2.3s · the drop falls · \"Crafted\" wipes in",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "V2Hero3.dc.html": {
+      "h": 900,
+      "page": "v2",
+      "title": "Hero 3/7 · 3.8s · it lands · \"for\" arrives",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "V2Hero4.dc.html": {
+      "h": 900,
+      "page": "v2",
+      "title": "Hero 4/7 · 6.6s · gold travels · \"Presence.\" starts",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "V2Hero5.dc.html": {
+      "h": 900,
+      "page": "v2",
+      "title": "Hero 5/7 · 8.9s · the bottle forms · headline complete",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "V2Hero6.dc.html": {
+      "h": 900,
+      "page": "v2",
+      "title": "Hero 6/7 · 10.0s · rest state · line + links",
+      "w": 1440,
+      "x": 7600,
+      "y": 0
+    },
+    "V2Hero7.dc.html": {
+      "h": 900,
+      "page": "v2",
+      "title": "Hero 7/7 · Hand-off · page rises, bottle stays",
+      "w": 1440,
+      "x": 9120,
+      "y": 0
+    },
+    "V2HouseDark.dc.html": {
+      "expand": "fill",
+      "h": 2300,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "01 · The house of oud · Dark",
+      "w": 1440,
+      "x": 1520,
+      "y": 1320
+    },
+    "V2HouseLight.dc.html": {
+      "expand": "fill",
+      "h": 2300,
+      "is_interactive": true,
+      "page": "v2",
+      "title": "01 · The house of oud · Light",
+      "w": 1440,
+      "x": 0,
+      "y": 1320
+    },
+    "V3BagDrawer.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "LIVE · Bag drawer · change quantities, remove, gift note",
+      "w": 1440,
+      "x": 0,
+      "y": 21144,
+      "is_interactive": true
+    },
+    "V3BottleMoment.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "v3",
+      "title": "LIVE · the gold fills the bottle, it lands · then press Scroll (or scroll) to straighten it",
+      "w": 1440,
+      "x": 0,
+      "y": 1320
+    },
+    "V3Bout1.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Boutique 1/3 · out of the crown, at the counter",
+      "w": 1440,
+      "x": 0,
+      "y": 9840
+    },
+    "V3Bout2.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Boutique 2/3 · pulling back past the shelves",
+      "w": 1440,
+      "x": 1520,
+      "y": 9840
+    },
+    "V3Bout3.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Boutique 3/3 · arriving at the stand",
+      "w": 1440,
+      "x": 3040,
+      "y": 9840
+    },
+    "V3Checkout.dc.html": {
+      "h": 1320,
+      "page": "v3",
+      "title": "Checkout · one page: contact, delivery, payment",
+      "w": 1440,
+      "x": 1520,
+      "y": 21144
+    },
+    "V3Confirmed.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Order confirmed",
+      "w": 1440,
+      "x": 3040,
+      "y": 21144
+    },
+    "V3CrownDark.dc.html": {
+      "expand": "fill",
+      "h": 1540,
+      "page": "v3",
+      "title": "03 · The crown · Dark",
+      "w": 1440,
+      "x": 1520,
+      "y": 7880
+    },
+    "V3CrownLight.dc.html": {
+      "expand": "fill",
+      "h": 1540,
+      "page": "v3",
+      "title": "03 · The crown · Light",
+      "w": 1440,
+      "x": 0,
+      "y": 7880
+    },
+    "V3CrownPush.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "03 → 04 · Scroll pushes through the crown",
+      "w": 1440,
+      "x": 3040,
+      "y": 7880
+    },
+    "V3FamDark.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Families · Dark & Bold",
+      "w": 1440,
+      "x": 1520,
+      "y": 13000
+    },
+    "V3FamFloral.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Families · Floral & Elegant",
+      "w": 1440,
+      "x": 3040,
+      "y": 13000
+    },
+    "V3FamFresh.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Families · Fresh & Bright · a daylight world",
+      "w": 1440,
+      "x": 4560,
+      "y": 13000
+    },
+    "V3Families.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "LIVE · 06 Families · tap a family: the whole world changes",
+      "w": 1440,
+      "x": 0,
+      "y": 13000,
+      "is_interactive": true
+    },
+    "V3Finder.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "LIVE · 07 Find your scent · answer the three questions",
+      "w": 1440,
+      "x": 0,
+      "y": 14500,
+      "is_interactive": true
+    },
+    "V3FinderQ2.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Find your scent · question 2",
+      "w": 1440,
+      "x": 1520,
+      "y": 14500
+    },
+    "V3FinderResult.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Find your scent · your three, real oils",
+      "w": 1440,
+      "x": 3040,
+      "y": 14500
+    },
+    "V3Footer.dc.html": {
+      "h": 720,
+      "page": "v3",
+      "title": "Footer · the 3D boutique invitation, newsletter, links",
+      "w": 1440,
+      "x": 3040,
+      "y": 17800
+    },
+    "V3Hero1.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Hero 1 · 0.0s · darkness, the dropper",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "V3Hero10.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Hero 10 · 13s · a fast double turn",
+      "w": 1440,
+      "x": 13680,
+      "y": 0
+    },
+    "V3Hero11.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Hero 11 · 14s · it lands bigger, tilted",
+      "w": 1440,
+      "x": 15200,
+      "y": 0
+    },
+    "V3Hero12.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Hero 12 · scroll · it straightens and comes to centre",
+      "w": 1440,
+      "x": 16720,
+      "y": 0
+    },
+    "V3Hero13.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Hero 13 · scroll · the same bottle, upright on the house page",
+      "w": 1440,
+      "x": 18240,
+      "y": 0
+    },
+    "V3Hero2.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Hero 2 · 1.5s · the drop falls · \"Crafted\"",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "V3Hero3.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Hero 3 · 3s · it lands · \"for\"",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "V3Hero4.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Hero 4 · 6s · the gold travels",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "V3Hero5.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Hero 5 · 10.3s · the camera rises into the dark above the wood, the wood falls to black",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "V3Hero6.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Hero 6 · 11s · the gold pours into the bottle",
+      "w": 1440,
+      "x": 7600,
+      "y": 0
+    },
+    "V3Hero7.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Hero 7 · 11.8s · full",
+      "w": 1440,
+      "x": 9120,
+      "y": 0
+    },
+    "V3Hero8.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Hero 8 · 12.1s · the cap drops",
+      "w": 1440,
+      "x": 10640,
+      "y": 0
+    },
+    "V3Hero9.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Hero 9 · 12.3s · it seals, light blooms",
+      "w": 1440,
+      "x": 12160,
+      "y": 0
+    },
+    "V3House.dc.html": {
+      "h": 1060,
+      "page": "v3",
+      "title": "09 · The house · founder story",
+      "w": 1440,
+      "x": 1520,
+      "y": 16000
+    },
+    "V3HouseDark.dc.html": {
+      "expand": "fill",
+      "h": 2640,
+      "is_interactive": true,
+      "page": "v3",
+      "title": "01 · House of oud · Dark · drag the bottle",
+      "w": 1440,
+      "x": 3040,
+      "y": 1320
+    },
+    "V3HouseLight.dc.html": {
+      "expand": "fill",
+      "h": 2640,
+      "is_interactive": true,
+      "page": "v3",
+      "title": "01 · House of oud · Light · drag the bottle",
+      "w": 1440,
+      "x": 1520,
+      "y": 1320
+    },
+    "V3NoteIn1.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "In 1 · the list falls away, the bottle grows",
+      "w": 1440,
+      "x": 0,
+      "y": 5420
+    },
+    "V3NoteIn2.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "In 2 · through the glass: oud appears inside the oil",
+      "w": 1440,
+      "x": 1520,
+      "y": 5420
+    },
+    "V3NoteK1.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "0.2s · Oud",
+      "w": 1440,
+      "x": 3040,
+      "y": 5420
+    },
+    "V3NoteK2.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "1.8s · Amber",
+      "w": 1440,
+      "x": 4560,
+      "y": 5420
+    },
+    "V3NoteK3.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "3.0s · Musk",
+      "w": 1440,
+      "x": 7600,
+      "y": 5420
+    },
+    "V3NoteK4.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "4.0s · Vanilla",
+      "w": 1440,
+      "x": 9120,
+      "y": 5420
+    },
+    "V3NoteK5.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "5.3s · Rose",
+      "w": 1440,
+      "x": 4560,
+      "y": 8600
+    },
+    "V3NoteK6.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "6.3s · Saffron",
+      "w": 1440,
+      "x": 6080,
+      "y": 8600
+    },
+    "V3NoteK7.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "7.5s · Jasmine",
+      "w": 1440,
+      "x": 7600,
+      "y": 8600
+    },
+    "V3NoteK8.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "8.8s · Sandalwood",
+      "w": 1440,
+      "x": 9120,
+      "y": 8600
+    },
+    "V3NoteOut1.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Out 1 · near-black, the dust becomes the crown",
+      "w": 1440,
+      "x": 10640,
+      "y": 8600
+    },
+    "V3NoteOut2.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "Out 2 · light mode: the dark lifts into porcelain",
+      "w": 1440,
+      "x": 12160,
+      "y": 8600
+    },
+    "V3NoteX1.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "2.5s · Amber leaves as Musk arrives",
+      "w": 1440,
+      "x": 6080,
+      "y": 5420
+    },
+    "V3NoteX2.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "6.8s · Saffron leaves as Jasmine arrives",
+      "w": 1440,
+      "x": 3040,
+      "y": 8600
+    },
+    "V3NotesLive.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "v3",
+      "title": "LIVE · notes film · scroll, drag or Play to scrub the real footage",
+      "w": 1440,
+      "x": 0,
+      "y": 4400
+    },
+    "V3Offer.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "The offer · £30, oversized, the bottle stands in front",
+      "w": 1440,
+      "x": 0,
+      "y": 17800
+    },
+    "V3PhoneBag.dc.html": {
+      "h": 844,
+      "page": "v3",
+      "title": "Phone · bag sheet",
+      "w": 390,
+      "x": 4560,
+      "y": 21144
+    },
+    "V3PhoneCheckout.dc.html": {
+      "h": 1560,
+      "page": "v3",
+      "title": "Phone · checkout (scrolls)",
+      "w": 390,
+      "x": 5030,
+      "y": 21144
+    },
+    "V3PhoneConfirmed.dc.html": {
+      "h": 844,
+      "page": "v3",
+      "title": "Phone · confirmed",
+      "w": 390,
+      "x": 5500,
+      "y": 21144
+    },
+    "V3PhoneCrown.dc.html": {
+      "h": 844,
+      "page": "v3",
+      "title": "Phone · Crown",
+      "w": 390,
+      "x": 1880,
+      "y": 19500
+    },
+    "V3PhoneFamilies.dc.html": {
+      "h": 844,
+      "page": "v3",
+      "title": "Phone · families",
+      "w": 390,
+      "x": 6080,
+      "y": 13000
+    },
+    "V3PhoneFinder.dc.html": {
+      "h": 844,
+      "page": "v3",
+      "title": "Phone · find your scent",
+      "w": 390,
+      "x": 4560,
+      "y": 14500
+    },
+    "V3PhoneFooter.dc.html": {
+      "h": 844,
+      "page": "v3",
+      "title": "Phone · Footer",
+      "w": 390,
+      "x": 3290,
+      "y": 19500
+    },
+    "V3PhoneHeroLand.dc.html": {
+      "h": 844,
+      "page": "v3",
+      "title": "Phone · Hero · it lands",
+      "w": 390,
+      "x": 470,
+      "y": 19500
+    },
+    "V3PhoneHeroPour.dc.html": {
+      "h": 844,
+      "page": "v3",
+      "title": "Phone · Hero · the gold pours",
+      "w": 390,
+      "x": 0,
+      "y": 19500
+    },
+    "V3PhoneHouse.dc.html": {
+      "h": 844,
+      "page": "v3",
+      "title": "Phone · House · same bottle",
+      "w": 390,
+      "x": 940,
+      "y": 19500
+    },
+    "V3PhoneNotes.dc.html": {
+      "h": 844,
+      "page": "v3",
+      "title": "Phone · Notes · thumb rail",
+      "w": 390,
+      "x": 1410,
+      "y": 19500
+    },
+    "V3PhoneOffer.dc.html": {
+      "h": 844,
+      "page": "v3",
+      "title": "Phone · offer + letters",
+      "w": 390,
+      "x": 4560,
+      "y": 17800
+    },
+    "V3PhoneStand.dc.html": {
+      "h": 844,
+      "page": "v3",
+      "title": "Phone · the stand sheet",
+      "w": 390,
+      "x": 3040,
+      "y": 11160
+    },
+    "V3PhoneStory.dc.html": {
+      "h": 844,
+      "page": "v3",
+      "title": "Phone · The house · story",
+      "w": 390,
+      "x": 2820,
+      "y": 19500
+    },
+    "V3PhoneWhyOil.dc.html": {
+      "h": 844,
+      "page": "v3",
+      "title": "Phone · Why oil",
+      "w": 390,
+      "x": 2350,
+      "y": 19500
+    },
+    "V3Reviews.dc.html": {
+      "h": 900,
+      "page": "v3",
+      "title": "LIVE · 10 Letters · the five real reviews",
+      "w": 1440,
+      "x": 1520,
+      "y": 17800,
+      "is_interactive": true
+    },
+    "V3StandDark.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "page": "v3",
+      "title": "05 · The stand · Dark · bottle opened",
+      "w": 1440,
+      "x": 1520,
+      "y": 11160
+    },
+    "V3StandLight.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "page": "v3",
+      "title": "05 · The stand · Light · tap a bottle",
+      "w": 1440,
+      "x": 0,
+      "y": 11160
+    },
+    "V3WhyOil.dc.html": {
+      "h": 1200,
+      "page": "v3",
+      "title": "08 · Why oil · Less is luxury",
+      "w": 1440,
+      "x": 0,
+      "y": 16000
+    },
+    "WhyOil.dc.html": {
+      "expand": "fill",
+      "h": 1360,
+      "page": "v1",
+      "title": "07 · Why oil",
+      "w": 1440,
+      "x": 0,
+      "y": 9160
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-18T05:36:34Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "v3",
+    "view": "canvas"
+  },
+  "notes": {
+    "n1": {
+      "fill": "orange",
+      "page": "v1",
+      "text": "Films 01, 02 and 03 are Banks's footage. Each film frame has a picture slot: drop a still on it to preview. The type on top is what the site animates while the film scrubs with scroll.",
+      "w": 400,
+      "x": -520,
+      "y": 0
+    },
+    "n2": {
+      "fill": "teal",
+      "page": "v1",
+      "text": "The stand is live 3D in the build: the boutique blurs behind it as the camera lands, and every bottle is a hotspot. Here, tap the gold rings or the rail to open a bottle.",
+      "w": 400,
+      "x": -520,
+      "y": 5840
+    },
+    "t1": {
+      "kind": "title1",
+      "maxW": 1440,
+      "page": "v1",
+      "text": "Malik's Aroma · desktop, top to bottom",
+      "x": 0,
+      "y": -300
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 900,
+      "page": "v1",
+      "text": "Phone",
+      "x": 1600,
+      "y": -300
+    },
+    "v2n1": {
+      "fill": "orange",
+      "page": "v2",
+      "text": "Stand-in footage: your Veo attempt 2 (frames 1-4) and attempt 1 (frames 5-7). The headline is built by the film: each word lands on a beat (drop, splash, bottle) at the place it keeps, and the bottle sits in the gap of the sentence. The section stays pinned while the film plays; frame 7 is the hand-off, where the page rises and the bottle stays.",
+      "w": 400,
+      "x": -520,
+      "y": 0
+    },
+    "v2n2": {
+      "fill": "teal",
+      "page": "v2",
+      "text": "Both artboards are the same section. The toggle in the top right switches mode live, and every row opens. Gold is never used as a UI colour: only the bottle and the crown carry it.",
+      "w": 400,
+      "x": -520,
+      "y": 1320
+    },
+    "v2t1": {
+      "kind": "title1",
+      "maxW": 10560,
+      "page": "v2",
+      "text": "Hero film · scroll is the playhead · 10s",
+      "x": 0,
+      "y": -300
+    },
+    "v2t2": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "v2",
+      "text": "The house of oud · light and dark",
+      "x": 0,
+      "y": 1020
+    },
+    "v3n1": {
+      "fill": "orange",
+      "page": "v3",
+      "text": "Your film plays to 10s. Then the camera rises into the dark space above the wood and the wood falls away to pure black. The bottle appears there, alone, and gold pours into it (a real 3D render), the cap drops and seals, light blooms, the bottle does a fast double turn and lands bigger and tilted. Scrolling straightens it and brings it to centre while the page turns porcelain. The same bottle then stands on the house page.",
+      "w": 400,
+      "x": -520,
+      "y": 0
+    },
+    "v3n2": {
+      "fill": "teal",
+      "page": "v3",
+      "text": "Hit Play on LIVE: the intro plays (about 7.5s). Then scroll over it, or press Scroll, to watch the bottle straighten into the house page.",
+      "w": 400,
+      "x": -520,
+      "y": 1320
+    },
+    "v3n3": {
+      "fill": "orange",
+      "page": "v3",
+      "text": "Built on notes-8_FINAL. Each word rides its ingredient as a floating label: a hairline drops to a gold point on the ingredient, the word tightens in as it enters from the right and fades as it leaves left, so it holds as long as the scroll holds it. Each label carries how many of the 44 oils use that note and names three. The rail at the bottom jumps to any note. Hit Play on LIVE, or drag across the frame.",
+      "w": 400,
+      "x": -520,
+      "y": 4400
+    },
+    "v3n4": {
+      "fill": "orange",
+      "page": "v3",
+      "text": "The crown rises out of the notes film's last near-black frame (Out 1). In dark mode the page simply stays dark; in light mode the dark opens outwards from the crown into porcelain (Out 2). As you keep scrolling, the camera pushes through the crown into the boutique.",
+      "w": 400,
+      "x": -520,
+      "y": 7880
+    },
+    "v3n5": {
+      "fill": "orange",
+      "page": "v3",
+      "text": "Stills from our own 3D boutique, standing in for your store film. A few lines drift past at different speeds. The last frame matches the live stand exactly.",
+      "w": 400,
+      "x": -520,
+      "y": 9840
+    },
+    "v3n6": {
+      "fill": "teal",
+      "page": "v3",
+      "text": "Play either one. Tap a gold point or a name: the bottle flies off the stand into the panel, where you drag to turn it. Back returns to the stand. The 3D boutique entry sits right under the list. On a phone the panel slides up as a sheet.",
+      "w": 400,
+      "x": -520,
+      "y": 11160
+    },
+    "v3t1": {
+      "kind": "title1",
+      "maxW": 19200,
+      "page": "v3",
+      "text": "Hero · your film runs 10s, then our 3D bottle fills with gold, seals, spins and lands",
+      "x": 0,
+      "y": -300
+    },
+    "v3t2": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "v3",
+      "text": "The bottle, live · and the section it hands into",
+      "x": 0,
+      "y": 1020
+    },
+    "v3t3": {
+      "kind": "title1",
+      "maxW": 10560,
+      "page": "v3",
+      "text": "02 · The notes film · your footage, scrubbed by scroll",
+      "x": 0,
+      "y": 4100
+    },
+    "v3t4": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "v3",
+      "text": "03 · The crown, and through it",
+      "x": 0,
+      "y": 7580
+    },
+    "v3t5": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "v3",
+      "text": "04 · Into the boutique · film stand-ins",
+      "x": 0,
+      "y": 9540
+    },
+    "v3t6": {
+      "kind": "title1",
+      "maxW": 3430,
+      "page": "v3",
+      "text": "05 · The stand · the end of the story",
+      "x": 0,
+      "y": 10860
+    },
+    "v3t7": {
+      "kind": "title1",
+      "maxW": 6470,
+      "page": "v3",
+      "text": "06 · The six families · switching family changes the world",
+      "x": 0,
+      "y": 12700
+    },
+    "v3t8": {
+      "kind": "title1",
+      "maxW": 4950,
+      "page": "v3",
+      "text": "07 · Find your scent · three questions, three real oils",
+      "x": 0,
+      "y": 14200
+    },
+    "v3t9": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "v3",
+      "text": "08 · Why oil   ·   09 · The house",
+      "x": 0,
+      "y": 15700
+    },
+    "v3t10": {
+      "kind": "title1",
+      "maxW": 4950,
+      "page": "v3",
+      "text": "The offer · Letters · Footer",
+      "x": 0,
+      "y": 17500
+    },
+    "v3n7": {
+      "fill": "orange",
+      "page": "v3",
+      "text": "Six worlds. The four deep families sit inside their own ingredient from your notes film (oud, vanilla, smoke and sandalwood, rose). Fresh & Bright and Soft & Clean turn the page to daylight and swap to the light-rendered bottle. Every name is a real oil from the catalogue; tap one to see its notes and add it to the bag.",
+      "w": 400,
+      "x": -520,
+      "y": 13000
+    },
+    "v3n8": {
+      "fill": "teal",
+      "page": "v3",
+      "text": "Play LIVE: pick a mood, when, who. You get three real oils from that family, the same logic as the current site, and can add all three (£90) to the bag.",
+      "w": 400,
+      "x": -520,
+      "y": 14500
+    },
+    "v3n9": {
+      "fill": "orange",
+      "page": "v3",
+      "text": "Why oil reuses the dropper frame from your hero film: the \"1–2 drops\" idea in one image. The founder portrait is a placeholder frame until Malik is photographed; the copy is concept copy from the current site.",
+      "w": 400,
+      "x": -520,
+      "y": 16000
+    },
+    "v3n10": {
+      "fill": "orange",
+      "page": "v3",
+      "text": "The offer leans on oversized type: £30 at 700px with the bottle standing in front of it. Letters are the five real reviews from maliksaroma.com. The footer opens with an invitation into the 3D boutique, not a footnote link.",
+      "w": 400,
+      "x": -520,
+      "y": 17800
+    },
+    "v3t11": {
+      "kind": "title1",
+      "maxW": 3700,
+      "page": "v3",
+      "text": "Phones · the sections that were missing a phone layout",
+      "x": 0,
+      "y": 19200
+    },
+    "v3t12": {
+      "kind": "title1",
+      "maxW": 5890,
+      "page": "v3",
+      "text": "The bag and checkout · desktop and phone",
+      "x": 0,
+      "y": 20844
+    },
+    "v3n11": {
+      "fill": "orange",
+      "page": "v3",
+      "text": "Same story on the phone, rethought for the thumb: full-width buttons at the bottom, swipe to turn the bottle, the notes rail as pills you can tap, stats stacked instead of side by side.",
+      "w": 400,
+      "x": -520,
+      "y": 19500
+    },
+    "v3n12": {
+      "fill": "teal",
+      "page": "v3",
+      "text": "Play the bag: change quantities, remove an oil, tick gift. Checkout is one page (contact, delivery, payment) with the order beside it. UK delivery is always free. Apple Pay and card are placeholders until we know what the shop takes; Order on WhatsApp is how many customers already order.",
+      "w": 400,
+      "x": -520,
+      "y": 21144
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "House.dc.html",
+    "FilmNotes.dc.html",
+    "Crown.dc.html",
+    "FilmBoutique.dc.html",
+    "Stand.dc.html",
+    "Families.dc.html",
+    "WhyOil.dc.html",
+    "Story.dc.html",
+    "Offer.dc.html",
+    "PhoneHero.dc.html",
+    "PhoneHouse.dc.html",
+    "PhoneStand.dc.html",
+    "V2Hero1.dc.html",
+    "V2Hero2.dc.html",
+    "V2Hero3.dc.html",
+    "V2Hero4.dc.html",
+    "V2Hero5.dc.html",
+    "V2Hero6.dc.html",
+    "V2Hero7.dc.html",
+    "V2HouseLight.dc.html",
+    "V2HouseDark.dc.html",
+    "V3Hero1.dc.html",
+    "V3Hero2.dc.html",
+    "V3Hero3.dc.html",
+    "V3Hero4.dc.html",
+    "V3Hero5.dc.html",
+    "V3Hero6.dc.html",
+    "V3Hero7.dc.html",
+    "V3Hero8.dc.html",
+    "V3BottleMoment.dc.html",
+    "V3HouseLight.dc.html",
+    "V3HouseDark.dc.html",
+    "V3CrownLight.dc.html",
+    "V3CrownDark.dc.html",
+    "V3CrownPush.dc.html",
+    "V3Bout1.dc.html",
+    "V3Bout2.dc.html",
+    "V3Bout3.dc.html",
+    "V3StandLight.dc.html",
+    "V3StandDark.dc.html",
+    "V3PhoneStand.dc.html",
+    "V3NotesLive.dc.html",
+    "V3NoteIn1.dc.html",
+    "V3NoteIn2.dc.html",
+    "V3NoteK1.dc.html",
+    "V3NoteK2.dc.html",
+    "V3NoteX1.dc.html",
+    "V3NoteK3.dc.html",
+    "V3NoteK4.dc.html",
+    "V3NoteK5.dc.html",
+    "V3NoteK6.dc.html",
+    "V3NoteX2.dc.html",
+    "V3NoteK7.dc.html",
+    "V3NoteK8.dc.html",
+    "V3NoteOut1.dc.html",
+    "V3NoteOut2.dc.html",
+    "V3Hero9.dc.html",
+    "V3Hero10.dc.html",
+    "V3Hero11.dc.html",
+    "V3Hero12.dc.html",
+    "V3Hero13.dc.html",
+    "V3Families.dc.html",
+    "V3FamDark.dc.html",
+    "V3FamFloral.dc.html",
+    "V3FamFresh.dc.html",
+    "V3PhoneFamilies.dc.html",
+    "V3Finder.dc.html",
+    "V3FinderQ2.dc.html",
+    "V3FinderResult.dc.html",
+    "V3PhoneFinder.dc.html",
+    "V3WhyOil.dc.html",
+    "V3House.dc.html",
+    "V3Offer.dc.html",
+    "V3Reviews.dc.html",
+    "V3Footer.dc.html",
+    "V3PhoneOffer.dc.html",
+    "V3PhoneHeroPour.dc.html",
+    "V3PhoneHeroLand.dc.html",
+    "V3PhoneHouse.dc.html",
+    "V3PhoneNotes.dc.html",
+    "V3PhoneCrown.dc.html",
+    "V3PhoneWhyOil.dc.html",
+    "V3PhoneStory.dc.html",
+    "V3PhoneFooter.dc.html",
+    "V3BagDrawer.dc.html",
+    "V3Checkout.dc.html",
+    "V3Confirmed.dc.html",
+    "V3PhoneBag.dc.html",
+    "V3PhoneCheckout.dc.html",
+    "V3PhoneConfirmed.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "v3",
+      "name": "v3 · 3D bottle"
+    },
+    {
+      "id": "v2",
+      "name": "v2 · New direction"
+    },
+    {
+      "id": "v1",
+      "name": "v1 · First pass"
+    }
+  ],
+  "title": "Malik's Aroma · Redesign"
+}

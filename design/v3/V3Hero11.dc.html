@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>14s · it lands, tilted</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter+Tight:wght@300;400;500&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a}
+a{color:inherit}
+@keyframes ma-smk{0%{opacity:0;translate:0 40px;scale:.8 .8}35%{opacity:1}100%{opacity:0;translate:10px -60px;scale:1.4 1.3}}
+.ma-smoke{animation:ma-smk 6s ease-out infinite}
+@media (prefers-reduced-motion: reduce){.ma-smoke{animation:none}}
+</style>
+</helmet>
+<section onWheel="{{ wheel }}" style="position: relative; height: 900px; overflow: hidden; background: #f2efe9; color: #f4f1ea; font-family: 'Inter Tight', system-ui, sans-serif">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: #0a0907; opacity: {{ darkOp }}"></div>
+  <img src="/_blob/60878709b5f5376f869921fd79652758" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 720px 170px; transform: scale({{ zoom }}); filter: brightness({{ bgBright }}) blur({{ bgBlur }}); opacity: {{ filmOp }}">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,10,10,.55) 0%, rgba(10,10,10,0) 18%, rgba(10,10,10,0) 70%, rgba(10,10,10,.85) 100%); opacity: {{ darkOp }}"></div>
+  <div aria-hidden="true" style="position: absolute; left: 720px; top: 470px; width: 1400px; height: 1400px; margin: -700px 0 0 -700px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,140,.55) 0%, rgba(255,170,70,.22) 18%, rgba(255,150,50,0) 52%); opacity: {{ bloomOp }}; mix-blend-mode: screen; pointer-events: none"></div>
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: {{ flareY }}; height: 3px; background: linear-gradient(90deg, rgba(255,220,160,0), rgba(255,236,200,.95) 50%, rgba(255,220,160,0)); filter: blur(1px); opacity: {{ flareOp }}; transform: scaleX({{ flareX }}); pointer-events: none"></div>
+  <h1 aria-label="Crafted for Presence." style="position: absolute; z-index: 3; inset: 0; margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; line-height: .86; letter-spacing: -.025em; color: #f4f1ea; opacity: {{ heroOp }}; pointer-events: none">
+    <span style="position: absolute; left: 56px; top: 250px; font-size: 120px; white-space: nowrap">Crafted</span>
+    <span style="position: absolute; left: 392px; top: 250px; font-size: 120px; font-style: italic; white-space: nowrap">for</span>
+    <span style="position: absolute; right: 56px; top: 250px; font-size: 120px; white-space: nowrap; opacity: {{ presOp }}; translate: 0 {{ presY }}">Presence.</span>
+  </h1>
+  <h2 aria-label="Forty-four oils, one obsession." style="position: absolute; z-index: 3; left: 0; right: 0; top: 300px; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px minmax(0, 1fr); column-gap: 70px; row-gap: 4px; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 140px; line-height: .9; letter-spacing: -.03em; color: #121212; opacity: {{ houseOp }}; translate: 0 {{ houseY }}; pointer-events: none">
+    <span style="justify-self: end">Forty-four</span><span></span><span>oils,</span>
+    <span style="justify-self: end">one</span><span></span><span style="font-style: italic">obsession.</span>
+  </h2>
+  <div aria-hidden="true" style="position: absolute; z-index: 3; left: {{ shL }}; top: {{ shT }}; width: {{ shW }}; height: 46px; border-radius: 50%; background: radial-gradient(ellipse, {{ shCol }} 0%, rgba(0,0,0,0) 70%); opacity: {{ shOp }}"></div>
+  <div role="img" aria-label="Malik's Aroma oil bottle" style="position: absolute; z-index: 4; left: {{ bL }}; top: {{ bT }}; width: {{ bW }}; height: {{ bH }}; opacity: {{ bOp }}; transform-origin: 50% 96%; transform: translateY({{ hop }}) rotate({{ tilt }}); filter: {{ bFilter }}">
+    <sc-for list="{{ imgs }}" as="im" hint-placeholder-count="2">
+      <img src="{{ im.src }}" alt="" style="position: absolute; left: 0; top: {{ im.top }}; width: 100%; height: {{ im.h }}; opacity: {{ im.op }}">
+    </sc-for>
+  </div>
+  <div aria-hidden="true" style="position: absolute; z-index: 5; left: {{ smL }}; top: {{ smT }}; width: 180px; height: 230px; pointer-events: none; opacity: {{ smokeOp }}">
+    <span class="ma-smoke" style="position: absolute; left: 70px; top: 90px; width: 44px; height: 150px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,248,236,.34) 0%, rgba(255,248,236,0) 70%); filter: blur(9px)"></span>
+    <span class="ma-smoke" style="position: absolute; left: 86px; top: 20px; width: 60px; height: 170px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,248,236,.22) 0%, rgba(255,248,236,0) 70%); filter: blur(12px); animation-delay: -2s"></span>
+  </div>
+  <div style="position: absolute; z-index: 3; left: 48px; bottom: 104px; max-width: 380px; opacity: {{ subOp }}">
+    <p style="margin: 0; font-weight: 300; font-size: 17px; line-height: 1.55; color: rgba(244,241,234,.9)">Concentrated 12ml oud oils from our London atelier. Long lasting, gift-ready, unmistakably yours.</p>
+  </div>
+  <div style="position: absolute; z-index: 3; right: 48px; bottom: 104px; display: flex; gap: 36px; opacity: {{ subOp }}; font-size: 14px">
+    <a href="#" style="display: inline-flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; color: #f4f1ea; border-bottom: 1px solid #f4f1ea">Shop the oils <span aria-hidden="true">→</span></a>
+    <a href="#" style="display: inline-flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; color: rgba(244,241,234,.86); border-bottom: 1px solid rgba(244,241,234,.4)">Enter the 3D boutique <span aria-hidden="true">→</span></a>
+  </div>
+  <svg aria-hidden="true" style="position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; opacity: .12; mix-blend-mode: soft-light"><filter id="ma-g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#ma-g)"/></svg>
+  <div style="position: absolute; z-index: 9; top: 0; left: 0; right: 0; transform: translateY({{ navY }}); opacity: {{ navOp }}">
+  <header style="position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 26px 48px; opacity: 1">
+    <a href="#" style="display: flex; align-items: center; gap: 14px; text-decoration: none; color: #f4f1ea">
+      <img src="/_blob/d90156237855c3ea792926a9a1f97137" alt="" style="width: 30px; height: auto">
+      <span style="font-family: 'Inter Tight', system-ui, sans-serif; font-weight: 500; font-size: 12px; letter-spacing: .38em">MALIK'S AROMA</span>
+    </a>
+    <nav aria-label="Main" style="display: flex; align-items: center; gap: 36px; font-family: 'Inter Tight', system-ui, sans-serif; font-size: 12.5px; letter-spacing: .04em">
+      <a href="#" style="text-decoration: none; color: rgba(244,241,234,.86)">Oils</a>
+      <a href="#" style="text-decoration: none; color: rgba(244,241,234,.86)">The stand</a>
+      <a href="#" style="text-decoration: none; color: rgba(244,241,234,.86)">3D boutique</a>
+      <a href="#" style="text-decoration: none; color: #f4f1ea">Bag (0)</a>
+      <button type="button" aria-label="Switch to light mode" style="width: 44px; height: 44px; margin: -6px -10px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="#f4f1ea" stroke-width="1"/><path d="M9 1.5a7.5 7.5 0 0 1 0 15z" fill="#f4f1ea"/></svg></button>
+    </nav>
+  </header>
+  </div>
+  <div style="position: absolute; z-index: 9; left: 48px; right: 48px; bottom: 26px; display: flex; justify-content: space-between; align-items: center; gap: 24px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .06em; color: {{ barCol }}; text-shadow: {{ barSh }}">
+    <span>{{ label }}</span>
+    <span style="display: flex; gap: 8px">
+      <button type="button" onClick="{{ replay }}" style="min-height: 44px; padding: 0 16px; border: 1px solid {{ barCol }}; background: transparent; color: inherit; font: inherit; letter-spacing: .06em; cursor: pointer">Replay ↺</button>
+      <button type="button" onClick="{{ scrollBtn }}" style="min-height: 44px; padding: 0 16px; border: 1px solid {{ barCol }}; background: transparent; color: inherit; font: inherit; letter-spacing: .06em; cursor: pointer">{{ scrollLabel }}</button>
+    </span>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { t: 1, s: 0 }; }
+  componentDidMount() { if (false) this.play(); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  play() {
+    cancelAnimationFrame(this.raf);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setState({ t: 1, s: 0 }); return; }
+    const t0 = performance.now(); this.setState({ t: 0, s: 0 });
+    const step = () => { const t = Math.min(1, (performance.now() - t0) / 7500); this.setState({ t }); if (t < 1) this.raf = requestAnimationFrame(step); };
+    this.raf = requestAnimationFrame(step);
+  }
+  glide(to) {
+    cancelAnimationFrame(this.raf); const a = this.state.s, t0 = performance.now();
+    const step = () => { const u = Math.min(1, (performance.now() - t0) / 1800); const e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; this.setState({ t: 1, s: a + (to - a) * e }); if (u < 1) this.raf = requestAnimationFrame(step); };
+    this.raf = requestAnimationFrame(step);
+  }
+  renderVals() {
+    const FILL = ["/_blob/67edb96167660e3d00ce88e0735f5099", "/_blob/a6184cb5327fd4b6b9e77a8c3c35c45a", "/_blob/9f2ed07353a4c63e13f3d875b4730ac4", "/_blob/64cc6fcbd5858edceb4439f540d4a3c8", "/_blob/681e1c8d0f3b480a857c7db7fc0dc74a", "/_blob/e36c724235cff63f9a6ee0343f09fdf6", "/_blob/90c630275d468b0738aebb924e9934de", "/_blob/c3f91051316f7ee87dd4b9ed91378ccc", "/_blob/5867ed94f0abe91b726dab86e1d096fb", "/_blob/7df469a07beb238f52600970ff180c25", "/_blob/bf83e390a8567141147cc9b1facee06f", "/_blob/2bed6165bc82ea153a1ff1dede0f9406"];
+    const DK = ["/_blob/0142612a0364fadd5f6617007e56df0c", "/_blob/14894241dc4a07f5898f835ce85a765c", "/_blob/3de8f080f9e42b122c0a1f625e7fb91b", "/_blob/a2e083b8cc2e7bd3966e126fe016d195", "/_blob/b25975a0c57f82a8f4effc6eb8af89c1", "/_blob/b7b0522d11e6f03159a9ca883b0ef1f5", "/_blob/d323e3e397cfa83d4369a064941dbe26", "/_blob/4b6b31618cfb680d4d8496ebbef493cb", "/_blob/eccbb98c482866914e12648e804356e6", "/_blob/1554bb2246c0790ce256c18fc451c384", "/_blob/c1eebddeda037c737c51b10db2845301", "/_blob/1c7ac84e6fa59a1f27e10f5f9f71b393", "/_blob/fec7b12dd7110a425d70b0da62dcfec3", "/_blob/95b4f65a2f0b100c82634af0de014813", "/_blob/6756aad650fb949d14fd13b24c641ed6", "/_blob/4a7b71b570a0683b4949d4f895152467", "/_blob/f12ced19ffb9bc47d8aa7906705742fb", "/_blob/a19026484ecc5a8f683ffbae77f681e9", "/_blob/570029b241fe8f5a553a127dbd3114a6", "/_blob/cd6daf4f6f8cfa3991ca8ff4e650b3ba", "/_blob/d020703a9b708f739e5aac8f3e481be6", "/_blob/3bebce6e975e251614bdd594c647a5a2", "/_blob/df3a13933b316945d21eb8d2b0132016", "/_blob/1962274be20850bc42390a571f917e12"];
+    const LT = ["/_blob/6f10fd6f13f4fed2553d97d585bac6db", "/_blob/b69700fffbbe73bbcbf70a98852fcaa9", "/_blob/bdcb4d01c5d9cd8d1b4a9f2b3fede3d3", "/_blob/347e0090c1f4d79295c6b45fec9e69c0", "/_blob/a7009836dd707f8b4044c7d0cb576d55", "/_blob/affb73745dd88c9f633e610b10dcb35b", "/_blob/a8b9b9bcc0aab846ba2541853e17e52b", "/_blob/3a45f67cc9496141366d2ccbce1fbd18", "/_blob/2695149c6473071714020e72376e0f4e", "/_blob/0511b27adbb5749f3594edeac852b508", "/_blob/20fa12406cdee6ca6496ad9d8e214d1c", "/_blob/1c3845ce3a676b9864e67f16474360c4", "/_blob/65df870fad31c79fbc49a109ce947abf", "/_blob/d99b4bd78dae04452380024b74fc24fe", "/_blob/bde74be25675e1bf133c4d896e33aaf2", "/_blob/b2e5aea053c4244f0263caca89780bcf", "/_blob/1537774deed2542b6a204a03bb4c2198", "/_blob/31feb4709fcacfebb490d53daa745eca", "/_blob/6499b50c0cdbc2e39f6ff7a3e9906b92", "/_blob/7750af3f95e230071b765a8c522af0b5", "/_blob/045bf9709e1a07af1f5ae853f334738a", "/_blob/74aa0f6bfee69270f9e4cf83181e31b3", "/_blob/8c70e8cf33480af7b1cc3c575b5ae9f8", "/_blob/b3c0aeeaf2ec6aa1d0642623b0189719"];
+    const { t, s } = this.state;
+    const cl = (v) => Math.max(0, Math.min(1, v));
+    const seg = (a, b, x = t) => cl((x - a) / (b - a));
+    const eo = (x) => 1 - Math.pow(1 - x, 3);
+    const eio = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const lerp = (a, b, u) => a + (b - a) * u;
+    // intro
+    const dive = eio(seg(0, .12));
+    const fillU = seg(.10, .46), capU = seg(.46, .555), spinU = seg(.66, .82);
+    const flash = seg(.55, .565) * (1 - seg(.565, .70));
+    const bloom = Math.max(flash, .9 * seg(.555, .60) * (1 - .6 * seg(.62, .80)));
+    const land = seg(.80, .88);
+    const tiltI = -7 * eo(land) + 2.2 * Math.sin(Math.PI * land) * (1 - land);
+    // scroll
+    const su = eio(cl(s)), light = seg(.3, .7, s);
+    const W = lerp(342, 396, su), H = lerp(743, 860, su), top = lerp(92, 22, su);
+    const tilt = tiltI * (1 - su);
+    let imgs;
+    const fillTop = (-H * 0.5).toFixed(1) + 'px', fillH = (H * 1.5).toFixed(1) + 'px';
+    if (t < .66) {
+      const fi = t < .46 ? Math.min(7, Math.floor(fillU * 8)) : 8 + Math.min(3, Math.round(3 * capU * capU));
+      imgs = FILL.map((src, i) => ({ src, top: fillTop, h: fillH, op: i === fi ? 1 : 0 }));
+    } else {
+      const di = t < .82 ? Math.round(eio(spinU) * 48) % 24 : 0;
+      imgs = DK.map((src, i) => ({ src, top: '0px', h: '100%', op: i === di ? (1 - light).toFixed(3) : 0 }))
+        .concat(LT.map((src, i) => ({ src, top: '0px', h: '100%', op: i === 0 ? light.toFixed(3) : 0 })));
+    }
+    const spinBlur = Math.sin(Math.PI * spinU) * 2.2;
+    const glow = (.55 * bloom + .25 * seg(.6, .8) * (1 - seg(.85, 1))).toFixed(3);
+    const L = 720 - W / 2;
+    const phase = t < .16 ? 'The camera rises into the dark above the wood' : t < .46 ? 'The gold pours into the bottle' : t < .56 ? 'The cap drops and seals' : t < .66 ? 'Light blooms' : t < .82 ? 'A fast double turn' : 'It lands, tilted';
+    const sec = (10 + t * 4).toFixed(1);
+    return {
+      darkOp: (1 - light).toFixed(3),
+      zoom: (1 + 2.4 * dive).toFixed(3), bgBright: (1 - dive).toFixed(3), bgBlur: (10 * dive).toFixed(1) + 'px', filmOp: ((1 - dive) * (1 - light)).toFixed(3),
+      bloomOp: (bloom * (1 - light)).toFixed(3), flareOp: (flash * 1.2).toFixed(3), flareX: (0.2 + 1.2 * seg(.55, .6)).toFixed(3), flareY: (top + H * 0.08) + 'px',
+      heroOp: (1 - seg(0, .3, s)).toFixed(3), presOp: eo(seg(.86, .97)).toFixed(3), presY: (24 * (1 - eo(seg(.86, .97)))).toFixed(1) + 'px',
+      subOp: (eo(seg(.88, 1)) * (1 - seg(0, .25, s))).toFixed(3),
+      houseOp: eo(seg(.55, .95, s)).toFixed(3), houseY: (30 * (1 - eo(seg(.55, .95, s)))).toFixed(1) + 'px',
+      bL: L.toFixed(1) + 'px', bT: top.toFixed(1) + 'px', bW: W.toFixed(1) + 'px', bH: H.toFixed(1) + 'px',
+      bOp: eo(seg(.08, .18)).toFixed(3),
+      hop: (-46 * Math.sin(Math.PI * spinU)).toFixed(1) + 'px', tilt: tilt.toFixed(2) + 'deg',
+      bFilter: 'blur(' + spinBlur.toFixed(2) + 'px) drop-shadow(0 0 ' + (60 * glow).toFixed(0) + 'px rgba(255,200,120,' + glow + ')) brightness(' + (1 + .35 * bloom).toFixed(3) + ')',
+      shL: (720 - W * .42).toFixed(1) + 'px', shT: (top + H * .955 - 23).toFixed(1) + 'px', shW: (W * .84).toFixed(1) + 'px',
+      shCol: light > .5 ? 'rgba(60,45,30,.35)' : 'rgba(0,0,0,.8)', shOp: Math.max(land, su).toFixed(3),
+      smL: (720 - 90 + tilt * -3).toFixed(1) + 'px', smT: (top - 150) + 'px', smokeOp: (seg(.88, 1) * (1 - seg(0, .2, s))).toFixed(3),
+      imgs,
+      navY: s > 0.02 ? '-100%' : '0', navOp: s > 0.02 ? 0 : 1,
+      barSh: light > .6 ? 'none' : '0 1px 10px rgba(0,0,0,.7)', barCol: light > .6 ? 'rgba(18,18,18,.7)' : 'rgba(244,241,234,.75)',
+      label: s > 0.01 ? (s >= .99 ? 'Scroll · the same bottle now stands on the house page' : 'Scroll · the bottle straightens and comes to centre') : '00:' + sec + ' / 00:14 · ' + phase,
+      replay: () => this.play(),
+      scrollLabel: s > .5 ? 'Scroll back ↑' : 'Scroll ↓',
+      scrollBtn: () => this.glide(this.state.s > .5 ? 0 : 1),
+      wheel: (e) => { if (this.state.t < 1) return; this.setState({ s: cl(this.state.s + e.deltaY / 1200) }); },
+    };
+  }
+}
+</script>
+</body>
+</html>
