@@ -1,12 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
-
-/** The hero holds the page until its film has played once; jump the film to its end to go on. */
-async function skipHold(page: Page) {
-  await page.waitForFunction(() => (document.querySelector("video.hx-film") as HTMLVideoElement | null)?.readyState! >= 1);
-  await page.evaluate(() => { const v = document.querySelector("video.hx-film") as HTMLVideoElement; v.currentTime = (v.duration || 10) - 0.05; });
-  await page.waitForFunction(() => getComputedStyle(document.documentElement).overflow !== "hidden");
-  await page.waitForTimeout(6800); // the page carries itself through the pour
-}
+import { expect, test } from "@playwright/test";
 
 const seed = { "malik-gold": 2, "aurora-mist": 1 };
 
@@ -22,7 +14,6 @@ test.describe("bag and checkout", () => {
 
   test("the bag keeps focus inside, and the gift note reaches checkout", async ({ page }) => {
     await page.goto("/");
-    await skipHold(page);
     await page.locator(".v-menu").click();
     await page.locator(".v-bagbtn").click();
     const dialog = page.getByRole("dialog");
@@ -56,7 +47,6 @@ test.describe("bag and checkout", () => {
 
   test("the newsletter does not claim a sign-up", async ({ page }) => {
     await page.goto("/");
-    await skipHold(page);
     await page.locator("#ft-email").fill("someone@example.com");
     await page.locator(".ft-news button[type=submit]").click();
     await expect(page.locator(".ft-thanks")).toContainText("not saved");
@@ -64,7 +54,6 @@ test.describe("bag and checkout", () => {
 
   test("three answers give three real oils", async ({ page }) => {
     await page.goto("/");
-    await skipHold(page);
     for (let i = 0; i < 3; i++) await page.locator(".fd-opts button").first().click();
     await expect(page.locator(".fd-res li")).toHaveCount(3);
     await expect(page.getByRole("button", { name: "Add all three · £90" })).toBeVisible();
