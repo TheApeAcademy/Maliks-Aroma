@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 /** The hero holds the page until its film has played once; jump the film to its end to go on. */
 async function skipHold(page: Page) {
   await page.waitForFunction(() => (document.querySelector("video.hx-film") as HTMLVideoElement | null)?.readyState! >= 1);
-  await page.evaluate(() => { (document.querySelector("video.hx-film") as HTMLVideoElement).currentTime = 9.9; });
+  await page.evaluate(() => { const v = document.querySelector("video.hx-film") as HTMLVideoElement; v.currentTime = (v.duration || 10) - 0.05; });
   await page.waitForFunction(() => getComputedStyle(document.documentElement).overflow !== "hidden");
 }
 

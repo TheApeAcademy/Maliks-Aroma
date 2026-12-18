@@ -13,6 +13,9 @@ import { theme } from "./theme";
  *  scrolling straightens it to centre as the page turns porcelain: the house page.
  * Timings follow the design's renderVals (V3BottleMoment).
  */
+/** Where the gold stream sits in the film's last frame (px right of centre, and its width, at 1280 wide). */
+const STREAM_X = 20;
+const STREAM_W = 22;
 const FILM = { a: 0, b: 0.04 }; // the film holds the page until it has played once, then scrolling starts the drip
 const INTRO = { a: 0.04, b: 0.84 }; // the bottle moment (t 0 → 1)
 const OUTRO = { a: 0.88, b: 1 }; // straighten into the house (s 0 → 1)
@@ -112,7 +115,7 @@ export function Hero() {
         const d = canvas.duration || 14;
         const wait = performance.now() - started;
         // Done when it reaches the end or wraps; never stuck if the film cannot play.
-        if (now >= d - 0.25 || (lastT > d * 0.6 && now < lastT) || wait > 22000 || (wait > 5000 && now === 0)) release();
+        if (now >= d - 0.2 || (lastT > d * 0.6 && now < lastT) || wait > 22000 || (wait > 5000 && now === 0)) release();
         lastT = now;
       }
       const ft = reduce || played ? 10 : now;
@@ -129,7 +132,9 @@ export function Hero() {
       canvas.style.objectPosition = `50% ${fy}`;
       canvas.style.transformOrigin = `50% ${fy}`;
       const shift = away * L.H * 0.85;
-      canvas.style.transform = zoom > 1 ? `scale(${zoom.toFixed(4)})` : shift > 0 ? `translateY(${(-shift).toFixed(1)}px)` : "";
+      // The film ends on the gold falling into black; it is nudged so that stream runs down the middle of the screen.
+      const vs = Math.max(L.W / 1280, L.H / 720);
+      canvas.style.transform = `translate(${(-STREAM_X * vs).toFixed(1)}px, ${(-shift).toFixed(1)}px)`;
       canvas.style.filter = "";
       canvas.style.opacity = ((1 - dive) * (1 - light)).toFixed(3);
       // At the top the film loops; once the visitor scrolls on, it rests on its last frame, the gold on the wood,
@@ -145,19 +150,17 @@ export function Hero() {
       el.dataset.tone = light > 0.6 ? "light" : "dark";
 
       // --- the drip: a bead gathers on the gold where it meets the wood's edge, falls, and pours into the bottle
-      const seamY = L.H * (L.phone ? 0.64 : 0.71) - shift;
+      // The gold leaves the film at its bottom edge and carries on, same width, into the bottle's mouth.
       const mouthY = L.land.top + (L.land.w / RATIO) * 0.2;
-      const gather = eo(seg(t, 0.05, 0.13)), fall = seg(t, 0.13, 0.19);
-      const dr = (L.phone ? 7 : 10) * (0.5 + 0.5 * gather);
-      const dropY = lerp(seamY + dr, mouthY, fall * fall);
-      R.drop!.style.cssText = `left:${(L.cx - dr).toFixed(1)}px;top:${(dropY - dr).toFixed(1)}px;width:${(2 * dr).toFixed(1)}px;height:${(2.5 * dr).toFixed(1)}px;opacity:${t > 0.05 && fall < 1 && !reduce ? 1 : 0}`;
+      const filmBottom = L.H - shift;
       const thin = seg(t, 0.4, 0.47);
-      const sw = (L.phone ? 5 : 7) * seg(t, 0.17, 0.2) * (1 - thin);
-      const sTop = Math.max(-20, lerp(Math.min(seamY + dr, mouthY), mouthY, thin));
-      R.pour!.style.cssText = `left:${(L.cx - sw / 2).toFixed(1)}px;top:${sTop.toFixed(1)}px;width:${sw.toFixed(1)}px;height:${Math.max(0, mouthY - sTop).toFixed(1)}px;opacity:${sw > 0.3 && !reduce ? 1 : 0}`;
+      const sw = STREAM_W * vs * (1 - thin);
+      const sTop = Math.max(-20, lerp(Math.min(filmBottom, mouthY), mouthY, thin));
+      R.drop!.style.opacity = "0";
+      R.pour!.style.cssText = `left:${(L.cx - sw / 2).toFixed(1)}px;top:${sTop.toFixed(1)}px;width:${sw.toFixed(1)}px;height:${Math.max(0, mouthY - sTop).toFixed(1)}px;opacity:${t > 0 && sw > 0.3 && !reduce ? 1 : 0}`;
 
       // --- the bottle
-      const fillU = seg(t, 0.2, 0.46), capU = seg(t, 0.46, 0.555), spinU = reduce ? 0 : seg(t, 0.66, 0.82);
+      const fillU = seg(t, 0.06, 0.46), capU = seg(t, 0.46, 0.555), spinU = reduce ? 0 : seg(t, 0.66, 0.82);
       const land = seg(t, 0.8, 0.88);
       const tiltI = -7 * eo(land) + 2.2 * Math.sin(Math.PI * land) * (1 - land);
       const BW = lerp(L.land.w, L.end.w, s), BH = BW / RATIO, top = lerp(L.land.top, L.end.top, s);
@@ -167,7 +170,7 @@ export function Hero() {
       b.style.height = BH + "px";
       b.style.left = L.cx - BW / 2 + "px";
       b.style.top = top + "px";
-      b.style.opacity = eo(seg(t, 0.1, 0.17)).toFixed(3);
+      b.style.opacity = eo(seg(t, 0.01, 0.09)).toFixed(3);
       b.style.transform = `translateY(${(-46 * (L.phone ? 0.6 : 1) * Math.sin(Math.PI * spinU)).toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
       const mb = Math.sin(Math.PI * spinU) * 2.2;
       b.style.filter = mb > 0.01 ? `blur(${mb.toFixed(2)}px)` : "";
@@ -228,9 +231,10 @@ export function Hero() {
       R.h2!.style.translate = `0 ${(30 * (1 - house)).toFixed(1)}px`;
 
       // --- the timeline bar
-      const sec = ft < 10 ? ft : 10 + 4 * t;
-      R.time!.textContent = `00:${String(Math.floor(sec)).padStart(2, "0")} / 00:14`;
-      R.track!.style.width = ((sec / 14) * 100).toFixed(1) + "%";
+      const dur = canvas.duration || 10.5;
+      const sec = played ? dur : Math.min(now, dur);
+      R.time!.textContent = `00:${String(Math.floor(sec)).padStart(2, "0")} / 00:${String(Math.round(dur)).padStart(2, "0")}`;
+      R.track!.style.width = ((sec / dur) * 100).toFixed(1) + "%";
       R.bar!.style.opacity = (1 - seg(t, 0, 0.12)).toFixed(3);
     });
     return () => {
