@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { clamp, eio, eo, lerp, onFrame, pinProgress, reducedMotion, scrollToY, seg, inView, yAt } from "./engine";
+import { useEffect, useRef } from "react";
+import { eio, eo, lerp, onFrame, pinProgress, reducedMotion, seg, inView } from "./engine";
 import { TURN, RATIO, houseBottle } from "./bottle";
-import { FrameFilm, drawCover, fitCanvas } from "./frames";
-import { NOTES, at, bestTime } from "./notes";
+import { prepFilm, scrubTo } from "./film";
 import { theme } from "./theme";
 
 /**
@@ -27,34 +26,15 @@ export function NotesCrown() {
   const set = (k: string) => (el: HTMLElement | null) => {
     r.current[k] = el;
   };
-  const [playing, setPlaying] = useState(false);
-  useEffect(() => {
-    if (!playing) return;
-    // Any hand on the page stops the autoplay, so the button never sticks on Pause.
-    const stop = () => {
-      scrollToY(window.scrollY, { immediate: true });
-      setPlaying(false);
-    };
-    const opts = { passive: true } as const;
-    window.addEventListener("wheel", stop, opts);
-    window.addEventListener("touchstart", stop, opts);
-    return () => {
-      window.removeEventListener("wheel", stop);
-      window.removeEventListener("touchstart", stop);
-    };
-  }, [playing]);
-  const [active, setActive] = useState(0);
 
   useEffect(() => {
-    const film = new FrameFilm("/film/notes", 240);
-    const canvas = r.current.film as unknown as HTMLCanvasElement;
-    let last = "";
-    let act = -1;
-    return onFrame(() => {
+    const canvas = r.current.film as unknown as HTMLVideoElement;
+    const unprep = prepFilm(canvas);
+    const off = onFrame(() => {
       const el = root.current;
       if (!el) return;
       if (!inView(el, window.innerHeight * 1.5)) return;
-      film.load([0, 239]);
+      if (canvas.preload !== "auto") canvas.preload = "auto";
       if (!inView(el, 0)) return;
       const R = r.current;
       const W = window.innerWidth, H = window.innerHeight, phone = W < 720;
@@ -86,62 +66,9 @@ export function NotesCrown() {
       R.inHead!.style.translate = `0 ${((1 - eo(seg(pin, 0.35, 0.7))) * 24).toFixed(1)}px`;
 
       // --- the film
-      const fi = Math.min(239, Math.round((t / 10) * 239));
       const filmOp = seg(pin, 0.45, 0.9);
-      const { ctx, w, h } = fitCanvas(canvas);
-      const key = `${fi}|${w}|${h}`;
-      if (key !== last) {
-        const img = film.nearest(fi);
-        if (img) {
-          ctx.fillStyle = "#050404";
-          ctx.fillRect(0, 0, w, h);
-          drawCover(ctx, img, w, h, 1, 0.5, 0.5);
-          if (film.ready[fi]) last = key;
-        }
-      }
+      scrubTo(canvas, t);
       canvas.style.opacity = (filmOp * (1 - seg(push, 0, 0.1))).toFixed(3);
-      canvas.style.transform = `scale(${lerp(1.25, 1, eo(seg(pin, 0.45, 1))).toFixed(4)})`;
-      R.grad!.style.opacity = filmOp.toFixed(3);
-
-      // Labels: each word rides its ingredient (design maths in a 1440 frame, scaled).
-      const S = Math.max(W / 1280, H / 720), ox = (W - 1280 * S) / 2, oy = (H - 720 * S) / 2;
-      const ks = W / 1440;
-      let best = -1, bestA = -1;
-      const inFilm = p >= FILM.a - 0.005 && p <= FILM.b + 0.01;
-      NOTES.forEach((n, i) => {
-        const tag = R[`tag${i}`]!;
-        const pos = inFilm ? at(n.track, t) : null;
-        if (!pos) {
-          tag.style.opacity = "0";
-          return;
-        }
-        const sx = pos[0] * S + ox, sy = pos[1] * S + oy;
-        const aIn = clamp((1330 * ks - sx) / (260 * ks)), aOut = clamp((sx - 40 * ks) / (300 * ks)), a = Math.min(aIn, aOut);
-        // Which note leads is judged in the design's own 1440 frame, so a phone's narrow crop picks the same one.
-        const dx = pos[0] * 1.25 - 80, aD = Math.min(clamp((1330 - dx) / 260), clamp((dx - 40) / 300));
-        if (aD > bestA) {
-          bestA = aD;
-          best = i;
-        }
-        const top = sy - 112 * (S / 1.25);
-        tag.style.opacity = a.toFixed(3);
-        tag.style.setProperty("--x", sx.toFixed(1) + "px");
-        tag.style.setProperty("--top", top.toFixed(1) + "px");
-        tag.style.setProperty("--dy", (sy - 42 * (S / 1.25) - top).toFixed(1) + "px");
-        tag.style.setProperty("--in", ((1 - aIn) * 24).toFixed(1) + "px");
-        tag.style.setProperty("--ls", (-0.04 + (1 - aIn) * 0.12).toFixed(3) + "em");
-      });
-      if (best !== act) {
-        act = best;
-        if (best >= 0) setActive(best);
-      }
-      if (R.phoneTag) R.phoneTag.style.opacity = inFilm && best >= 0 ? clamp(bestA * 1.6).toFixed(3) : "0";
-      const tc = `00:${t.toFixed(1).padStart(4, "0")} / 00:10.0`;
-      R.tc!.textContent = tc;
-      (R.scrub as HTMLInputElement).value = String(Math.round(t * 100));
-      R.bar!.style.opacity = (seg(p, FILM.a - 0.01, FILM.a + 0.01) * (1 - seg(p, FILM.b, FILM.b + 0.02))).toFixed(3);
-      R.bar!.style.visibility = p > FILM.a - 0.01 && p < FILM.b + 0.02 ? "visible" : "hidden";
-      R.track!.style.width = (t * 10).toFixed(1) + "%";
 
       // --- out: the dust becomes the crown; light mode opens to porcelain from the crown
       const CW = phone ? Math.min(W * 0.78, 330) : Math.min(560 * k, W * 0.42);
@@ -168,45 +95,12 @@ export function NotesCrown() {
       R.come!.style.transform = `scale(${lerp(0.96, 1.04, seg(push, 0.35, 0.95)).toFixed(4)})`;
       R.black!.style.opacity = seg(push, 0.82, 1).toFixed(3);
     });
+    return () => {
+      off();
+      unprep();
+    };
   }, []);
 
-  // Keep the leading note's pill in view on the phone rail (scrolls the rail only, never the page).
-  useEffect(() => {
-    const rail = r.current.rail;
-    const btn = rail?.children[active] as HTMLElement | undefined;
-    if (!rail || !btn || rail.scrollWidth <= rail.clientWidth) return;
-    rail.scrollTo({ left: btn.offsetLeft - rail.clientWidth / 2 + btn.offsetWidth / 2, behavior: "smooth" });
-  }, [active]);
-
-  const go = (i: number) => {
-    const el = root.current;
-    if (!el) return;
-    const tt = bestTime(NOTES[i].track);
-    scrollToY(yAt(el, FILM.a + (tt / 10) * (FILM.b - FILM.a)), { duration: 1.2 });
-  };
-  const play = () => {
-    const el = root.current;
-    if (!el) return;
-    if (playing) {
-      scrollToY(window.scrollY, { immediate: true });
-      setPlaying(false);
-      return;
-    }
-    if (reducedMotion()) return;
-    const end = yAt(el, FILM.b);
-    let from = window.scrollY;
-    if (from >= end - 4 || from < yAt(el, FILM.a)) from = yAt(el, FILM.a);
-    scrollToY(from, { immediate: true });
-    const secs = ((end - from) / (end - yAt(el, FILM.a))) * (10 / 0.55);
-    setPlaying(true);
-    requestAnimationFrame(() => scrollToY(end, { duration: secs, linear: true, onComplete: () => setPlaying(false) }));
-  };
-  const scrub = (v: number) => {
-    const el = root.current;
-    if (el) scrollToY(yAt(el, FILM.a + (v / 1000) * (FILM.b - FILM.a)), { immediate: true });
-  };
-
-  const n = NOTES[active];
   return (
     <section id="notes" ref={root} className="nc" data-tone="dark" aria-label="The notes, and the crown">
       <div className="nc-mark" data-chapter="notes" aria-hidden="true" />
@@ -216,46 +110,13 @@ export function NotesCrown() {
         <div ref={set("bottle")} className="nc-bottle" aria-hidden="true">
           <img ref={set("bimg") as never} alt="" />
         </div>
-        <canvas ref={set("film") as never} className="nc-film" role="img" aria-label="Eight ingredients drift past in the dark: oud, amber, musk, vanilla, rose, saffron, jasmine and sandalwood." />
-        <div ref={set("grad")} className="nc-grad" aria-hidden="true" />
+        <video ref={set("film") as never} className="nc-film" poster="/film/notes-poster.jpg" muted playsInline preload="metadata" role="img" aria-label="Eight ingredients drift past in the dark: oud, amber, musk, vanilla, rose, saffron, jasmine and sandalwood.">
+          <source src="/film/notes.mp4" type="video/mp4" />
+          <source src="/film/notes.webm" type="video/webm" />
+        </video>
         <h2 ref={set("inHead")} className="nc-in">
           Inside every drop, <em>eight notes.</em>
         </h2>
-
-        <ol className="nc-tags" aria-label="The eight notes">
-          {NOTES.map((note, i) => (
-            <li key={note.name} ref={set(`tag${i}`)} className="nc-tag">
-              <i className="nc-line" aria-hidden="true" />
-              <i className="nc-dot" aria-hidden="true" />
-              <div className="nc-label">
-                <p className="nc-what">{String(i + 1).padStart(2, "0")} / 08 · {note.what}</p>
-                <p className="nc-name">{note.name}</p>
-                <p className="nc-count"><span>In {note.count} of our 44 oils</span> {note.oils.join(" · ")}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <div ref={set("phoneTag")} className="nc-ptag" aria-hidden="true">
-          <p className="nc-what">{String(active + 1).padStart(2, "0")} / 08 · {n.what}</p>
-          <p className="nc-name">{n.name}</p>
-          <p className="nc-count"><span>In {n.count} of our 44 oils</span> {n.oils.join(" · ")}</p>
-        </div>
-
-        <div ref={set("bar")} className="nc-bar">
-          <span ref={set("tc")} className="nc-tc" aria-hidden="true">00:00.0 / 00:10.0</span>
-          <div className="nc-railwrap">
-            <div ref={set("rail")} className="nc-rail" role="group" aria-label="Jump to a note">
-              {NOTES.map((note, i) => (
-                <button key={note.name} type="button" aria-current={i === active ? "true" : undefined} onClick={() => go(i)}>
-                  {String(i + 1).padStart(2, "0")} {note.name}
-                </button>
-              ))}
-            </div>
-            <input ref={set("scrub") as never} className="nc-scrub" type="range" min={0} max={1000} step={1} defaultValue={0} onInput={(e) => scrub(+(e.target as HTMLInputElement).value)} aria-label="Scrub the notes film" />
-            <span className="nc-ptrack" aria-hidden="true"><i ref={set("track") as never} /></span>
-          </div>
-          <button type="button" className="nc-play" onClick={play}>{playing ? "Pause" : "Play"}</button>
-        </div>
 
         <div ref={set("porcelain")} className="nc-porcelain" aria-hidden="true" />
         <div ref={set("crown")} className="nc-crown" aria-hidden="true">

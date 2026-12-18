@@ -9,7 +9,6 @@ test.describe("site", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Crafted for Presence.");
     for (const id of ["presence", "house", "notes", "crown", "boutique", "stand"]) await expect(page.locator(`#${id}`)).toBeAttached();
     await expect(page.locator(".hs-row")).toHaveCount(8);
-    await expect(page.locator(".nc-rail button")).toHaveCount(8);
     expect(errors).toEqual([]);
   });
 
@@ -33,8 +32,17 @@ test.describe("site", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
 
-  test("the notes count their oils from the catalogue", async ({ page }) => {
+  test("the hero and notes films are the real videos, scrubbed by scroll", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".nc-tag").first()).toContainText("In 16 of our 44 oils");
+    await expect(page.locator("video.hx-film source").first()).toHaveAttribute("src", "/film/hero.mp4");
+    await expect(page.locator("video.nc-film source").first()).toHaveAttribute("src", "/film/notes.mp4");
+    await expect(page.locator(".nc-tag, .nc-rail, .hx-bloom, .hx-flare")).toHaveCount(0);
+    await page.waitForFunction(() => (document.querySelector("video.hx-film") as HTMLVideoElement).readyState >= 1);
+    await page.evaluate(() => {
+      const e = document.querySelector("#presence")!;
+      const r = e.getBoundingClientRect();
+      window.scrollTo(0, r.top + scrollY + (r.height - innerHeight) * 0.25);
+    });
+    await expect.poll(() => page.evaluate(() => (document.querySelector("video.hx-film") as HTMLVideoElement).currentTime)).toBeGreaterThan(4);
   });
 });

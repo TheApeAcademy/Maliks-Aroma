@@ -3,13 +3,13 @@
 import { useEffect, useRef } from "react";
 import { clamp, eio, eo, lerp, onFrame, pinProgress, reducedMotion, seg, inView } from "./engine";
 import { FILL, TURN, RATIO, preload, houseBottle } from "./bottle";
-import { FrameFilm, drawCover, fitCanvas } from "./frames";
+import { prepFilm, scrubTo } from "./film";
 import { theme } from "./theme";
 
 /**
  * 00 Presence, and the top of 01 House. One pinned stage:
  *  film (scroll scrubs the 10 s gold flow) → the camera dives into the dark above the wood →
- *  gold pours into the bottle, the cap drops, light blooms, a fast double turn, it lands tilted →
+ *  gold pours into the bottle, the cap drops, a fast double turn, it lands tilted →
  *  scrolling straightens it to centre as the page turns porcelain: the house page.
  * Timings follow the design's renderVals (V3BottleMoment).
  */
@@ -43,14 +43,12 @@ export function Hero() {
   };
 
   useEffect(() => {
-    const film = new FrameFilm("/film/hero", 240);
-    film.load([239, 0]);
     preload(FILL);
     preload(TURN.dark);
     preload(TURN.light);
-    const canvas = r.current.film as unknown as HTMLCanvasElement;
+    const canvas = r.current.film as unknown as HTMLVideoElement;
+    const unprep = prepFilm(canvas);
     const reduce = reducedMotion();
-    let lastFi = -1, lastZoom = -1, lastW = 0, lastH = 0;
     let drag: { x: number; f: number } | null = null;
 
     // Drag the bottle once it stands on the house page.
@@ -90,21 +88,12 @@ export function Hero() {
 
       // --- the film, with the dive
       const dive = eio(seg(t, 0, 0.12));
-      const fi = reduce ? 239 : Math.min(239, Math.round((ft / 10) * 239));
       const zoom = 1 + 2.4 * dive;
-      const { ctx, w, h } = fitCanvas(canvas);
-      if (fi !== lastFi || zoom !== lastZoom || w !== lastW || h !== lastH) {
-        const img = film.nearest(fi);
-        if (img) {
-          ctx.fillStyle = "#0a0907";
-          ctx.fillRect(0, 0, w, h);
-          drawCover(ctx, img, w, h, zoom, 0.5, L.phone ? 0.3 : 0.19);
-          if (film.ready[fi]) lastFi = fi;
-          lastZoom = zoom;
-          lastW = w;
-          lastH = h;
-        }
-      }
+      scrubTo(canvas, ft);
+      const fy = L.phone ? "30%" : "19%";
+      canvas.style.objectPosition = `50% ${fy}`;
+      canvas.style.transformOrigin = `50% ${fy}`;
+      canvas.style.transform = zoom > 1 ? `scale(${zoom.toFixed(4)})` : "";
       canvas.style.filter = dive > 0 ? `brightness(${(1 - dive).toFixed(3)}) blur(${(10 * dive).toFixed(1)}px)` : "";
       canvas.style.opacity = ((1 - dive) * (1 - light)).toFixed(3);
       R.dark!.style.opacity = (1 - light).toFixed(3);
@@ -113,8 +102,6 @@ export function Hero() {
 
       // --- the bottle
       const fillU = seg(t, 0.1, 0.46), capU = seg(t, 0.46, 0.555), spinU = reduce ? 0 : seg(t, 0.66, 0.82);
-      const flash = reduce ? 0 : seg(t, 0.55, 0.565) * (1 - seg(t, 0.565, 0.7));
-      const bloom = reduce ? 0 : Math.max(flash, 0.9 * seg(t, 0.555, 0.6) * (1 - 0.6 * seg(t, 0.62, 0.8)));
       const land = seg(t, 0.8, 0.88);
       const tiltI = -7 * eo(land) + 2.2 * Math.sin(Math.PI * land) * (1 - land);
       const BW = lerp(L.land.w, L.end.w, s), BH = BW / RATIO, top = lerp(L.land.top, L.end.top, s);
@@ -126,8 +113,8 @@ export function Hero() {
       b.style.top = top + "px";
       b.style.opacity = eo(seg(t, 0.08, 0.18)).toFixed(3);
       b.style.transform = `translateY(${(-46 * (L.phone ? 0.6 : 1) * Math.sin(Math.PI * spinU)).toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
-      const glow = 0.55 * bloom + (reduce ? 0 : 0.25 * seg(t, 0.6, 0.8) * (1 - seg(t, 0.85, 1)));
-      b.style.filter = `blur(${(Math.sin(Math.PI * spinU) * 2.2).toFixed(2)}px) drop-shadow(0 0 ${(60 * glow).toFixed(0)}px rgba(255,200,120,${glow.toFixed(3)})) brightness(${(1 + 0.35 * bloom).toFixed(3)})`;
+      const mb = Math.sin(Math.PI * spinU) * 2.2;
+      b.style.filter = mb > 0.01 ? `blur(${mb.toFixed(2)}px)` : "";
       const fillImg = R.fill as HTMLImageElement, darkImg = R.bdark as HTMLImageElement, lightImg = R.blight as HTMLImageElement;
       const live = s >= 0.999;
       b.dataset.live = live ? "true" : "false";
@@ -159,12 +146,9 @@ export function Hero() {
       R.reflWrap!.style.cssText = `left:${L.cx - BW / 2}px;top:${shelfY}px;width:${BW}px;height:${BH * 0.26}px;opacity:${(s * 0.9).toFixed(3)}`;
       refl.style.cssText = `top:${-BH * 0.068}px;height:${BH}px`;
 
-      // Shadow, smoke, bloom and flare.
+      // Shadow and smoke.
       const sh = R.shadow!;
       sh.style.cssText = `left:${L.cx - BW * 0.42}px;top:${top + BH * 0.955 - 23}px;width:${BW * 0.84}px;opacity:${Math.max(land, s).toFixed(3)};--sh:${light > 0.5 ? "rgba(60,45,30,.35)" : "rgba(0,0,0,.8)"}`;
-      R.bloom!.style.opacity = (bloom * (1 - light)).toFixed(3);
-      R.bloom!.style.top = top + BH * 0.5 + "px";
-      R.flare!.style.cssText = `top:${top + BH * 0.08}px;opacity:${(flash * 1.2).toFixed(3)};transform:scaleX(${(0.2 + 1.2 * seg(t, 0.55, 0.6)).toFixed(3)})`;
       R.smoke!.style.cssText = `left:${L.cx - 90 - tilt * 3}px;top:${top - 150}px;opacity:${(reduce ? 0 : seg(t, 0.88, 1) * (1 - seg(s, 0, 0.2))).toFixed(3)}`;
 
       // --- the words
@@ -191,6 +175,7 @@ export function Hero() {
     });
     return () => {
       off();
+      unprep();
       bottle.removeEventListener("pointerdown", down);
       bottle.removeEventListener("pointermove", move);
       bottle.removeEventListener("pointerup", up);
@@ -202,10 +187,11 @@ export function Hero() {
     <section id="presence" ref={root} className="hx" data-tone="dark" data-chapter="presence" aria-label="Crafted for Presence">
       <div className="hx-stage">
         <div ref={set("dark")} className="hx-dark" aria-hidden="true" />
-        <canvas ref={set("film") as never} className="hx-film" aria-hidden="true" />
+        <video ref={set("film") as never} className="hx-film" poster="/film/hero-poster.jpg" muted playsInline preload="auto" aria-hidden="true">
+          <source src="/film/hero.mp4" type="video/mp4" />
+          <source src="/film/hero.webm" type="video/webm" />
+        </video>
         <div ref={set("grad")} className="hx-grad" aria-hidden="true" />
-        <div ref={set("bloom")} className="hx-bloom" aria-hidden="true" />
-        <div ref={set("flare")} className="hx-flare" aria-hidden="true" />
 
         <h1 ref={set("h1")} className="hx-h1" aria-label="Crafted for Presence.">
           <span ref={set("crafted")} className="hx-w hx-crafted">Crafted</span>{" "}

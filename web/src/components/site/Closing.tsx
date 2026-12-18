@@ -8,7 +8,7 @@ import { useTheme } from "./theme";
 export function WhyOil() {
   return (
     <section id="why" className="wo" data-chapter="why" data-tone="dark" aria-labelledby="wo-title">
-      <img className="wo-frame" src="/film/hero/038.webp" alt="" aria-hidden="true" loading="lazy" />
+      <img className="wo-frame" src="/film/why-oil.webp" alt="" aria-hidden="true" loading="lazy" />
       <p className="v-mono wo-kick">Why oil</p>
       <h2 id="wo-title" className="wo-h">Less is <em>luxury.</em></h2>
       <p className="wo-lede">Oil sits close to the skin and keeps unfolding. An alcohol-free feel. One or two drops carry the whole day.</p>
