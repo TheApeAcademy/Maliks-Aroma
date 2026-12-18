@@ -408,7 +408,12 @@ html { background: var(--bg); }
 }
 
 /* ---------- 08 Why oil ---------- */
-.wo { position: relative; overflow: hidden; padding: 120px var(--pad) 110px; background: #0b0b0b; color: #f4f1ea; }
+.wo { position: relative; overflow: hidden; padding: 120px var(--pad) 110px; background: #000; color: #f4f1ea; }
+.wo[data-tone="light"] { background: #fff; color: #141414; }
+.wo[data-tone="light"] .wo-kick, .wo[data-tone="light"] .wo-lede, .wo[data-tone="light"] dd { color: rgba(20, 20, 20, 0.66); }
+.wo[data-tone="light"] .wo-ritual li span { color: rgba(20, 20, 20, 0.6); }
+.wo[data-tone="light"] .wo-facts div { border-bottom-color: rgba(20, 20, 20, 0.16); }
+.wo[data-tone="light"] .wo-facts, .wo[data-tone="light"] .wo-facts div, .wo[data-tone="light"] .wo-ritual { border-color: rgba(20, 20, 20, 0.16); }
 .wo-frame { position: absolute; right: -6vw; top: 0; width: 72vw; height: 760px; object-fit: cover; object-position: 30% 40%; opacity: 0.85; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%), linear-gradient(180deg, #000 60%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 45%), linear-gradient(180deg, #000 60%, transparent 100%); mask-composite: intersect; pointer-events: none; }
 .wo > :not(.wo-frame) { position: relative; }
 .wo-kick { margin: 0; color: rgba(244, 241, 234, 0.66); }

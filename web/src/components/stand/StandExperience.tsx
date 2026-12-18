@@ -1,7 +1,7 @@
 "use client";
 
 import { PerformanceMonitor, useProgress } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { detectQuality } from "@/lib/quality";
 import { StoreScene } from "../StoreScene";
@@ -10,6 +10,15 @@ import { WallCrown } from "./WallCrown";
 import { standEvents, standState, type StandOil } from "./state";
 
 const noop = () => {};
+
+/** Compiles every shader in the boutique once it is in the scene, off the main thread where the GPU allows, so the first frames do not stall. */
+function Warm() {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    gl.compileAsync(scene, camera).catch(noop);
+  }, [gl, scene, camera]);
+  return null;
+}
 
 /** Lines that come and go as the camera pulls back (scroll progress 0 to 1). */
 const LINES: { from: number; to: number; kicker: string; text: string; italic?: string; at: "left" | "right" | "center" }[] = [
@@ -158,8 +167,9 @@ export default function StandExperience({ embed }: Props = {}) {
           <color attach="background" args={["#0b0909"]} />
           <PerformanceMonitor onDecline={() => setDpr(quality.dpr[0])} onIncline={() => setDpr(quality.dpr[1])} />
           <Suspense fallback={null}>
-            <StoreScene quality={quality} onWorld={onWorld} onFloorClick={noop} onHover={noop} dof />
+            <StoreScene quality={quality} onWorld={onWorld} onFloorClick={noop} onHover={noop} dof={quality.tier !== "low"} />
             {/* Mounted once the store and stand are in the scene, so the rig can find the stand's bottles. */}
+            {world && <Warm />}
             {world && <WallCrown />}
             {world && <StandRig />}
           </Suspense>

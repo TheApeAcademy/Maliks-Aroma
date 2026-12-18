@@ -4,11 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { TURN } from "./bottle";
 import { useTheme } from "./theme";
 
-/** 08 Why oil: "Less is luxury." over the dropper frame from the hero film. */
+/** 08 Why oil: "Less is luxury." on a flat page that follows the site mode. */
 export function WhyOil() {
   return (
-    <section id="why" className="wo" data-chapter="why" data-tone="dark" aria-labelledby="wo-title">
-      <img className="wo-frame" src="/film/why-oil.webp" alt="" aria-hidden="true" loading="lazy" />
+    <section id="why" className="wo" data-chapter="why" data-tone={useTheme() === "light" ? "light" : "dark"} aria-labelledby="wo-title">
       <p className="v-mono wo-kick">Why oil</p>
       <h2 id="wo-title" className="wo-h">Less is <em>luxury.</em></h2>
       <p className="wo-lede">Oil sits close to the skin and keeps unfolding. An alcohol-free feel. One or two drops carry the whole day.</p>
