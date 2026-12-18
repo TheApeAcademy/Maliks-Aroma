@@ -3,21 +3,19 @@
 import { useEffect, useRef } from "react";
 import { eio, eo, lerp, onFrame, pinProgress, reducedMotion, seg, inView } from "./engine";
 import { TURN, RATIO, houseBottle } from "./bottle";
-import { film } from "./film";
 import { theme } from "./theme";
 
 /**
  * 02 Notes and 03 Crown, one pinned stage:
  *  in: the house bottle glides to the top left, its cap lifts off, it tips and pours a honey-gold stream,
- *      and as it pours the notes film rises in behind it (it replays each time this place comes back);
+ *      and the gold pours out into the dark;
  *  out: on the last near-black frame the dust settles into the crown (light mode: the dark opens to porcelain);
  *  the crown page; then the camera pushes through the crown, into the boutique.
  */
-const IN = { a: 0, b: 0.2 };
-const FILM = { a: 0.2, b: 0.66 };
-const OUT = { a: 0.67, b: 0.75 };
-const PAGE = { a: 0.75, b: 0.79 };
-const PUSH = { a: 0.85, b: 1 };
+const IN = { a: 0, b: 0.36 };
+const OUT = { a: 0.4, b: 0.545 };
+const PAGE = { a: 0.545, b: 0.62 };
+const PUSH = { a: 0.73, b: 1 };
 /** Share of the screen width the crown fills where the page hands over to the boutique (the 3D side uses the same). */
 export const CROWN_FILL = 0.97;
 const CROWN_RATIO = 2096 / 1350; // the wall crown, rendered straight-on (its width is the image width)
@@ -30,14 +28,10 @@ export function NotesCrown() {
   };
 
   useEffect(() => {
-    const canvas = r.current.film as unknown as HTMLVideoElement;
-    const notesFilm = film(canvas);
     const off = onFrame(() => {
       const el = root.current;
       if (!el) return;
-      if (!inView(el, window.innerHeight * 1.5)) return notesFilm(false);
-      if (canvas.preload !== "auto") canvas.preload = "auto";
-      if (!inView(el, 0)) return notesFilm(false);
+      if (!inView(el, 0)) return;
       const R = r.current;
       const W = window.innerWidth, H = window.innerHeight, phone = W < 720;
       const k = Math.min(W / 1440, H / 900);
@@ -49,7 +43,7 @@ export function NotesCrown() {
       const page = eo(seg(p, PAGE.a, PAGE.b));
       const push = seg(p, PUSH.a, PUSH.b);
 
-      // --- in: the bottle glides top left, uncaps, tips and pours; the pour spreads; then the film
+      // --- in: the bottle glides top left, uncaps, tips and pours; then the crown
       const rm = reducedMotion();
       const BW0 = phone ? 118 * Math.min(W / 390, H / 844) : 396 * k;
       const rise = eo(seg(pin, 0, 0.08));
@@ -80,14 +74,6 @@ export function NotesCrown() {
       }
       const dk = seg(pin, 0.1, 0.4);
       R.dark!.style.opacity = (p < OUT.a ? dk : 1).toFixed(3);
-      R.inHead!.style.opacity = (seg(pin, 0.5, 0.62) * (1 - seg(pin, 0.8, 0.9))).toFixed(3);
-      R.inHead!.style.translate = `0 ${((1 - eo(seg(pin, 0.5, 0.7))) * 24).toFixed(1)}px`;
-
-      // --- the film
-      const filmOp = seg(pin, 0.52, 0.78); // the scents rise in while the bottle is still pouring
-      const filmVis = filmOp * (1 - seg(push, 0, 0.1));
-      canvas.style.opacity = filmVis.toFixed(3);
-      notesFilm(filmVis > 0.02 && p < OUT.b);
 
       // --- out: the dust becomes the crown; light mode opens to porcelain from the crown
       const CW = phone ? Math.min(W * 0.78, 330) : Math.min(560 * k, W * 0.42);
@@ -116,7 +102,6 @@ export function NotesCrown() {
     });
     return () => {
       off();
-      notesFilm.dispose();
     };
   }, []);
 
@@ -131,13 +116,6 @@ export function NotesCrown() {
           <img ref={set("bimg") as never} className="nc-body" alt="" />
           <img ref={set("bcap") as never} className="nc-cap" alt="" />
         </div>
-        <video ref={set("film") as never} className="nc-film" poster="/film/notes-poster.jpg" muted playsInline preload="auto" role="img" aria-label="Eight ingredients drift past in the dark: oud, amber, musk, vanilla, rose, saffron, jasmine and sandalwood.">
-          <source src="/film/notes.mp4" type="video/mp4" />
-          <source src="/film/notes.webm" type="video/webm" />
-        </video>
-        <h2 ref={set("inHead")} className="nc-in">
-          Inside every drop, <em>eight notes.</em>
-        </h2>
 
         <div ref={set("porcelain")} className="nc-porcelain" aria-hidden="true" />
         <div ref={set("crown")} className="nc-crown" aria-hidden="true">

@@ -8,7 +8,7 @@ import { setTheme, useTheme } from "./theme";
 export const CHAPTERS = [
   { id: "presence", n: "00", label: "Presence" },
   { id: "house", n: "01", label: "House" },
-  { id: "notes", n: "02", label: "Notes" },
+  { id: "notes", n: "02", label: "The pour" },
   { id: "crown", n: "03", label: "Crown" },
   { id: "boutique", n: "04", label: "Boutique" },
   { id: "stand", n: "05", label: "Stand" },
