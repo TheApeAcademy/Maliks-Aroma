@@ -35,11 +35,10 @@ test.describe("site", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
 
-  test("the hero is scroll-driven with no film, and the notes film is the real video and loops", async ({ page }) => {
+  test("the hero is scroll-driven and the page has no video", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("#presence video")).toHaveCount(0);
     await expect(page.locator(".hx-bottle")).toBeVisible();
-    await expect(page.locator("video.nc-film source").first()).toHaveAttribute("src", "/film/notes.mp4");
-    expect(await page.evaluate(() => (document.querySelector("video.nc-film") as HTMLVideoElement).loop)).toBe(true);
+    await expect(page.locator("video")).toHaveCount(0);
   });
 });
