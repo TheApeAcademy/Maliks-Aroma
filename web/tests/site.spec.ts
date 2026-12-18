@@ -24,21 +24,10 @@ test.describe("site", () => {
     await expect(page.locator(".v-bagbtn")).toHaveText("Bag (1)");
   });
 
-  test("the mode toggle switches light and dark, and it is remembered", async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "light" });
-    await page.goto("/");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await page.locator(".v-menu").click();
-    await page.getByRole("button", { name: "Switch to dark mode" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  });
-
   test("the hero is scroll-driven and the page has no video", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("#presence video")).toHaveCount(0);
-    await expect(page.locator(".hx-bottle")).toBeVisible();
+    await expect(page.locator("canvas.hx-gold")).toBeVisible();
     await expect(page.locator("video")).toHaveCount(0);
   });
 });

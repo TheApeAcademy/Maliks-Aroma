@@ -5,7 +5,6 @@ import { FEATURED } from "@/components/landing/catalogue";
 import { bag } from "./bag";
 import { houseBottle } from "./bottle";
 import { atStand } from "./standLink";
-import { useTheme } from "./theme";
 
 export const SIGNATURES = FEATURED;
 
@@ -13,7 +12,6 @@ export const SIGNATURES = FEATURED;
 export function House() {
   const [f, setF] = useState(houseBottle.f);
   const [sel, setSel] = useState(0);
-  const mode = useTheme();
   useEffect(() => {
     const s = (v: number) => setF(v);
     houseBottle.subs.add(s);
@@ -25,7 +23,7 @@ export function House() {
   const cur = SIGNATURES[Math.max(0, sel)];
 
   return (
-    <section id="house" className="hs" data-tone={mode} data-chapter="house" aria-labelledby="hs-title">
+    <section id="house" className="hs" data-tone="dark" data-ground="black" data-chapter="house" aria-labelledby="hs-title">
       <h2 id="hs-title" className="v-sr">The house of oud</h2>
       <div className="hs-turn v-mono">
         <button type="button" onClick={() => houseBottle.set(f - 1)} aria-label="Turn the bottle left">←</button>

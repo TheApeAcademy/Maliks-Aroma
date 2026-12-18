@@ -1,0 +1,264 @@
+<!-- Reference prototype from the design canvas. In the design tool, /_blob/... URLs were the uploaded copies of repo files:
+  [data-t] img i  -> /design/bottle/dark/<ii>.webp (i = 0..23)
+  [data-f] img i  -> /design/bottle/fill/<ii>.webp (i = 0..11)
+  crown in the nav -> /brand/mark-alpha.png
+  GOLD_SEQ has already been mapped to /design/gold/000-107.webp.
+  This is a reference to port, not a page to ship. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live prototype: gold and the persistent bottle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter+Tight:wght@300;400;500&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+.ma-scroll{scrollbar-width:none}.ma-scroll::-webkit-scrollbar{display:none}
+.ma-shine{background:linear-gradient(100deg,transparent 0%,transparent 42%,rgba(255,244,214,0.95) 50%,transparent 58%,transparent 100%);background-size:250% 100%;animation:ma-shine 3.6s cubic-bezier(0.45,0,0.2,1) infinite}
+@keyframes ma-shine{from{background-position:120% 0}to{background-position:-20% 0}}
+.ma-drift{animation:ma-drift 9s ease-in-out infinite alternate}
+@keyframes ma-drift{from{transform:translateX(0) scale(1.02)}to{transform:translateX(-14px) scale(1.035)}}
+@media (prefers-reduced-motion: reduce){.ma-shine,.ma-drift{animation:none}}
+</style>
+</helmet>
+<div data-root ref="{{rootRef}}" style="position: relative; width: {{W}}; height: {{H}}; overflow: hidden; background: #000000; font-family: 'Inter Tight', system-ui, sans-serif; color: #F4F1EA">
+<div data-scroll class="ma-scroll" style="position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain">
+<section data-tone="dark" style="position: relative; height: {{s0}}; background: #000000; color: #F4F1EA; overflow: hidden"></section><section data-tone="dark" style="position: relative; height: {{s1}}; background: #000000; color: #F4F1EA; overflow: hidden"><p style="position: absolute; left: {{pad}}; top: 22%; margin: 0; font: 400 {{bigType}}/0.86 'Instrument Serif', Georgia, serif; letter-spacing: -0.03em">Your<br><em>headline.</em></p><div style="position: absolute; left: {{pad}}; right: {{pad}}; top: 62%; height: 24%; border: 1px dashed rgba(244, 241, 234, 0.22); display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; font: 400 11px 'Geist Mono', ui-monospace, monospace; letter-spacing: 0.08em; color: rgba(244, 241, 234, 0.68)">Your existing section · layout unchanged</div></section><section data-tone="light" style="position: relative; height: {{s2}}; background: #FFFFFF; color: #121212; overflow: hidden"><div style="position: absolute; left: {{dockClear}}; right: {{pad}}; top: 18%; bottom: 18%; border: 1px dashed rgba(18, 18, 18, 0.18); display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; font: 400 11px 'Geist Mono', ui-monospace, monospace; letter-spacing: 0.08em; color: #5E5B55">Your existing section · layout unchanged</div></section><section data-tone="dark" style="position: relative; height: {{s3}}; background: #000000; color: #F4F1EA; overflow: hidden"><div style="position: absolute; left: {{pad}}; width: {{halfW}}; top: 20%; bottom: 20%; border: 1px dashed rgba(244, 241, 234, 0.22); display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; font: 400 11px 'Geist Mono', ui-monospace, monospace; letter-spacing: 0.08em; color: rgba(244, 241, 234, 0.68)">Your existing section · layout unchanged</div></section><section data-tone="light" style="position: relative; height: {{s4}}; background: #FFFFFF; color: #121212; overflow: hidden"><div style="position: absolute; left: {{dockClear}}; right: {{pad}}; top: 18%; bottom: 18%; border: 1px dashed rgba(18, 18, 18, 0.18); display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; font: 400 11px 'Geist Mono', ui-monospace, monospace; letter-spacing: 0.08em; color: #5E5B55">Your existing section · layout unchanged</div></section><section data-tone="dark" style="position: relative; height: {{s5}}; background: #000000; color: #F4F1EA; overflow: hidden"><div style="position: absolute; left: {{pad}}; right: {{pad}}; bottom: 120px; height: 1px; background: rgba(244, 241, 234, 0.18)"></div><p style="position: absolute; left: {{pad}}; bottom: 40px; margin: 0; font: 400 11px 'Geist Mono', ui-monospace, monospace; letter-spacing: 0.08em; color: rgba(244, 241, 234, 0.68)">Footer · the bottle comes to rest</p></section>
+</div>
+<div style="position: absolute; inset: 0; pointer-events: none">
+<div data-gold style="position: absolute; inset: 0"><canvas data-goldcanvas aria-label="A rivulet of molten gold flowing across black, then falling into the bottle" role="img" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas></div>
+<div data-bottle style="position: absolute; left: 0; top: 0; width: {{bw}}; height: {{bh}}; transform-origin: 50% 50%; will-change: transform; opacity: 0">
+<img data-t="0" src="/_blob/b04a3bdc51e6407db824f3f59b20b63b" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 1">
+<img data-t="1" src="/_blob/cc2c486630a97fa6f068e922d4178348" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="2" src="/_blob/eb570a2dd0ece32dcd854dcdcd837cfc" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="3" src="/_blob/eee4b1098517668798504eb5d26d4051" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="4" src="/_blob/91db71fa752e0923c9e544e141bc65a0" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="5" src="/_blob/3161dc2421283de84307007ae170edf8" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="6" src="/_blob/56dca944f0ddc42fc23f4d7658539358" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="7" src="/_blob/b385d09b410070dcab1acd2fc9c1fe0b" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="8" src="/_blob/cfd0d7a24d692b2b6628270a2c069841" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="9" src="/_blob/5c2937c28359c22bc299f7ec4674d5fd" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="10" src="/_blob/6fc69bcfe3bc9f5d9069e2a45c7a5461" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="11" src="/_blob/f09affe3aae4acd921c1d18d8d6b1717" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="12" src="/_blob/136a0830d34da03dd5eebec196b20d33" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="13" src="/_blob/21c249fbdb0e16e1bd38c270d557cfae" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="14" src="/_blob/95802d24d6639019f7fa826a41c9269f" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="15" src="/_blob/f29cbd42fb8ef0348a20f6444daddf21" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="16" src="/_blob/350d4ed3422983e35a59c03a1a405c50" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="17" src="/_blob/af99f66886ad51c94f33e43a9c07c6ce" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="18" src="/_blob/4969af8b810d8a6d836124c23d584930" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="19" src="/_blob/6006640aec5c7dc33d04c9af65acd63e" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="20" src="/_blob/e475aeaf9ff0dfdb3895ae062f8b1d2d" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="21" src="/_blob/5e7e6b83b88d572d41c280b4e4ec02af" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="22" src="/_blob/79eae0b346fabcf1d3aa3ee5d047e2d2" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-t="23" src="/_blob/530db9e3839441ea6bd9fecfcc1d146e" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0">
+<img data-f="0" src="/_blob/b9b7cfc062017379c6577a28d1d5b7c9" alt="" style="position: absolute; left: 0; top: -50%; width: 100%; height: 150%; opacity: 0">
+<img data-f="1" src="/_blob/dca7e6aef8561edfda18b9c335e9b9b9" alt="" style="position: absolute; left: 0; top: -50%; width: 100%; height: 150%; opacity: 0">
+<img data-f="2" src="/_blob/6c0697bd3dfd0433b741c053defff6d1" alt="" style="position: absolute; left: 0; top: -50%; width: 100%; height: 150%; opacity: 0">
+<img data-f="3" src="/_blob/62d36f10c8bbc263b93972376b0ae2f7" alt="" style="position: absolute; left: 0; top: -50%; width: 100%; height: 150%; opacity: 0">
+<img data-f="4" src="/_blob/d607ffdfd3cd040aafad0848da8f47ca" alt="" style="position: absolute; left: 0; top: -50%; width: 100%; height: 150%; opacity: 0">
+<img data-f="5" src="/_blob/c64ba3e349e943e3ca3cb1e38c864bd2" alt="" style="position: absolute; left: 0; top: -50%; width: 100%; height: 150%; opacity: 0">
+<img data-f="6" src="/_blob/ac3f53f4b10d39465714e9256477c57b" alt="" style="position: absolute; left: 0; top: -50%; width: 100%; height: 150%; opacity: 0">
+<img data-f="7" src="/_blob/65517c5f2d12a689301721a045055741" alt="" style="position: absolute; left: 0; top: -50%; width: 100%; height: 150%; opacity: 0">
+<img data-f="8" src="/_blob/09e21d74e720794f07067751aba7b7ef" alt="" style="position: absolute; left: 0; top: -50%; width: 100%; height: 150%; opacity: 0">
+<img data-f="9" src="/_blob/b3046491a0884d246a5fcb48d0c9fe75" alt="" style="position: absolute; left: 0; top: -50%; width: 100%; height: 150%; opacity: 0">
+<img data-f="10" src="/_blob/c9c293bc54051d71f33669cf11b77c7f" alt="" style="position: absolute; left: 0; top: -50%; width: 100%; height: 150%; opacity: 0">
+<img data-f="11" src="/_blob/5a204d3b7b27b36ff64d6d109865805b" alt="" style="position: absolute; left: 0; top: -50%; width: 100%; height: 150%; opacity: 0">
+</div>
+<h1 data-line style="position: absolute; left: {{pad}}; right: {{pad}}; top: {{lineTop}}; margin: 0; text-align: center; font: 400 {{lineSize}}/0.9 'Instrument Serif', Georgia, serif; letter-spacing: -0.025em; color: #F4F1EA; opacity: 0"><span data-w="0" style="display: inline-block; ">Forty-four</span> <span data-w="1" style="display: inline-block; ">oils,</span> <span data-w="2" style="display: inline-block; font-style: italic;">one</span> <span data-w="3" style="display: inline-block; font-style: italic;">obsession.</span></h1>
+<div data-bar style="position: absolute; left: {{pad}}; bottom: 28px; display: flex; align-items: center; gap: 18px; font: 400 11px 'Geist Mono', ui-monospace, monospace; letter-spacing: 0.06em; color: rgba(244, 241, 234, 0.72)"><span>Scroll</span><span style="width: 1px; height: 28px; background: rgba(244, 241, 234, 0.5)"></span></div>
+<header data-nav style="position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: {{navPad}}; color: #F4F1EA; transition: color 0.4s ease">
+<a href="#" aria-label="Malik's Aroma, back to the top" style="pointer-events: auto; display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; font: 500 {{brandSize}} 'Inter Tight', system-ui, sans-serif; letter-spacing: 0.34em; white-space: nowrap"><span aria-hidden="true" style="display: block; width: {{dockSlot}}; height: 44px"></span><span style="display: {{wordDisplay}}">MALIK'S AROMA</span></a>
+<a href="#" aria-label="Malik's Aroma" style="pointer-events: auto; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px"><img src="/_blob/5f08c9011a3eb55a8fc48b34e033c463" alt="Malik's Aroma crown" style="width: {{crownW}}; height: auto; display: block"></a>
+<div style="display: flex; align-items: center; gap: 24px; font: 400 12.5px 'Inter Tight', system-ui, sans-serif; letter-spacing: 0.04em"><a href="#" style="pointer-events: auto; text-decoration: none; opacity: 0.86; min-height: 44px; display: inline-flex; align-items: center">Bag (0)</a></div>
+</header>
+<button type="button" onClick="{{replay}}" style="pointer-events: auto; position: absolute; right: {{pad}}; bottom: 18px; min-height: 44px; padding: 0 16px; border: 1px solid rgba(244, 241, 234, 0.4); background: #000000; color: #F4F1EA; font: 400 11px 'Geist Mono', ui-monospace, monospace; letter-spacing: 0.08em; cursor: pointer">Replay</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"$preview":{"width":1440,"height":900}}'>
+const GOLD_SEQ = ["/design/gold/000.webp", "/design/gold/001.webp", "/design/gold/002.webp", "/design/gold/003.webp", "/design/gold/004.webp", "/design/gold/005.webp", "/design/gold/006.webp", "/design/gold/007.webp", "/design/gold/008.webp", "/design/gold/009.webp", "/design/gold/010.webp", "/design/gold/011.webp", "/design/gold/012.webp", "/design/gold/013.webp", "/design/gold/014.webp", "/design/gold/015.webp", "/design/gold/016.webp", "/design/gold/017.webp", "/design/gold/018.webp", "/design/gold/019.webp", "/design/gold/020.webp", "/design/gold/021.webp", "/design/gold/022.webp", "/design/gold/023.webp", "/design/gold/024.webp", "/design/gold/025.webp", "/design/gold/026.webp", "/design/gold/027.webp", "/design/gold/028.webp", "/design/gold/029.webp", "/design/gold/030.webp", "/design/gold/031.webp", "/design/gold/032.webp", "/design/gold/033.webp", "/design/gold/034.webp", "/design/gold/035.webp", "/design/gold/036.webp", "/design/gold/037.webp", "/design/gold/038.webp", "/design/gold/039.webp", "/design/gold/040.webp", "/design/gold/041.webp", "/design/gold/042.webp", "/design/gold/043.webp", "/design/gold/044.webp", "/design/gold/045.webp", "/design/gold/046.webp", "/design/gold/047.webp", "/design/gold/048.webp", "/design/gold/049.webp", "/design/gold/050.webp", "/design/gold/051.webp", "/design/gold/052.webp", "/design/gold/053.webp", "/design/gold/054.webp", "/design/gold/055.webp", "/design/gold/056.webp", "/design/gold/057.webp", "/design/gold/058.webp", "/design/gold/059.webp", "/design/gold/060.webp", "/design/gold/061.webp", "/design/gold/062.webp", "/design/gold/063.webp", "/design/gold/064.webp", "/design/gold/065.webp", "/design/gold/066.webp", "/design/gold/067.webp", "/design/gold/068.webp", "/design/gold/069.webp", "/design/gold/070.webp", "/design/gold/071.webp", "/design/gold/072.webp", "/design/gold/073.webp", "/design/gold/074.webp", "/design/gold/075.webp", "/design/gold/076.webp", "/design/gold/077.webp", "/design/gold/078.webp", "/design/gold/079.webp", "/design/gold/080.webp", "/design/gold/081.webp", "/design/gold/082.webp", "/design/gold/083.webp", "/design/gold/084.webp", "/design/gold/085.webp", "/design/gold/086.webp", "/design/gold/087.webp", "/design/gold/088.webp", "/design/gold/089.webp", "/design/gold/090.webp", "/design/gold/091.webp", "/design/gold/092.webp", "/design/gold/093.webp", "/design/gold/094.webp", "/design/gold/095.webp", "/design/gold/096.webp", "/design/gold/097.webp", "/design/gold/098.webp", "/design/gold/099.webp", "/design/gold/100.webp", "/design/gold/101.webp", "/design/gold/102.webp", "/design/gold/103.webp", "/design/gold/104.webp", "/design/gold/105.webp", "/design/gold/106.webp", "/design/gold/107.webp"];
+// 0-47 the drop flows from the left to the centre, 48-71 it gathers and falls, 72-107 it pours into the neck
+class Component extends DCLogic {
+dims() {
+const phone = (this.props.device ?? 'desktop') === 'phone';
+const W = phone ? 390 : 1440, H = phone ? 844 : 900;
+return { phone, W, H, bw: phone ? 170 : 300 };
+}
+renderVals() {
+const d = this.dims(), H = d.H, W = d.W;
+const px = (v) => Math.round(v) + 'px';
+return {
+W: px(W), H: px(H), bw: px(d.bw), bh: px(d.bw * 1100 / 506),
+s0: px(H * 3.2), s1: px(H * 1.4), s2: px(H * 1.2), s3: px(H * 1.3), s4: px(H * 1.2), s5: px(H),
+pad: d.phone ? '20px' : '48px', dockClear: d.phone ? '20px' : '48px', halfW: px(W * 0.44),
+bigType: d.phone ? '64px' : '150px', lineSize: d.phone ? '42px' : '88px', lineTop: px(H * (d.phone ? 0.68 : 0.745)),
+navPad: d.phone ? '10px 20px' : '18px 48px', brandSize: d.phone ? '11px' : '12px', crownW: d.phone ? '38px' : '52px', dockSlot: d.phone ? '20px' : '28px', wordDisplay: d.phone ? 'none' : 'inline',
+
+replay: () => this.replay(),
+rootRef: (el) => { if (el) this.host = el; }
+};
+}
+componentDidMount() {
+this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+this.onMq = () => { this.reduced = this.mq.matches; if (this.reduced) this.finishHero(); };
+this.reduced = this.mq.matches;
+this.mq.addEventListener('change', this.onMq);
+this.setup();
+}
+componentDidUpdate() { if (!this.root || !this.root.isConnected) this.setup(); }
+componentWillUnmount() { cancelAnimationFrame(this.raf); this.mq && this.mq.removeEventListener('change', this.onMq); if (this.sc) this.sc.removeEventListener('scroll', this.onScroll); }
+setup() {
+const host = this.host;
+if (!host) { this.raf = requestAnimationFrame(() => this.setup()); return; }
+this.root = host;
+const q = (s) => host.querySelector(s);
+this.sc = q('[data-scroll]'); this.gold = q('[data-gold]'); this.bottle = q('[data-bottle]'); this.line = q('[data-line]'); this.bar = q('[data-bar]'); this.nav = q('[data-nav]');
+this.tImgs = Array.from(host.querySelectorAll('[data-t]')); this.fImgs = Array.from(host.querySelectorAll('[data-f]')); this.words = Array.from(host.querySelectorAll('[data-w]'));
+this.lit = this.tImgs.filter((el) => el.style.opacity !== '0');
+this.secs = Array.from(this.sc.querySelectorAll('section'));
+this.cv = q('[data-goldcanvas]'); const dpr = Math.min(2, window.devicePixelRatio || 1);
+{ const d = this.dims(); this.cv.width = Math.round(d.W * dpr); this.cv.height = Math.round(d.H * dpr); }
+this.ctx = this.cv.getContext('2d');
+const load = (u) => { const im = new Image(); im.decoding = 'async'; im.src = u; return im; };
+this.seq = GOLD_SEQ.map(load); this.drawn = null; this.hp = 0;
+this.onScroll = () => {};
+this.sc.addEventListener('scroll', this.onScroll, { passive: true });
+this.sp = { x: 0, y: 0, s: 1, r: 0, vx: 0, vy: 0, vs: 0, vr: 0 };
+this.lastTop = 0; this.vel = 0; this.angle = 0; this.shownT = 0; this.shownF = -1;
+this.resetHero();
+const tick = (now) => { if (!this.host || !this.host.isConnected) return; this.frame(now); this.raf = requestAnimationFrame(tick); };
+cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(tick);
+}
+resetHero() {
+this.sc.scrollTop = 0; this.hp = this.reduced ? 1 : 0; this.drawn = null;
+const k = this.keys()[0]; Object.assign(this.sp, { x: k.x, y: k.y, s: k.s, r: 0, vx: 0, vy: 0, vs: 0, vr: 0 });
+}
+finishHero() { this.hp = 1; }
+replay() { this.resetHero(); }
+heroEnd() { return this.dims().H * 2.2; }
+drawGold(im) {
+if (!im || !im.complete || !im.naturalWidth || im === this.drawn) return;
+const c = this.cv, d = this.dims(), r = c.width / d.W;
+this.ctx.fillStyle = '#000'; this.ctx.fillRect(0, 0, c.width, c.height);
+if (d.phone) this.ctx.drawImage(im, 4 * r, 150 * r, 1440 * 0.4 * r, 900 * 0.4 * r);
+else { const k = Math.max(c.width / 1440, c.height / 900); this.ctx.drawImage(im, (c.width - 1440 * k) / 2, 0, 1440 * k, 900 * k); }
+this.drawn = im;
+}
+showT(i) { this.blendT(i < 0 ? -1 : i); }
+blendT(f) {
+const n = this.tImgs.length;
+(this.lit || []).forEach((el) => { el.style.opacity = '0'; el.style.zIndex = '0'; });
+this.lit = [];
+if (f < 0) { this.shownT = -1; return; }
+const a = Math.floor(f), b = (a + 1) % n, w = f - a;
+const A = this.tImgs[((a % n) + n) % n], B = this.tImgs[b];
+A.style.opacity = '1'; A.style.zIndex = '1';
+B.style.opacity = w.toFixed(3); B.style.zIndex = '2';
+this.lit = [A, B]; this.shownT = a;
+}
+showF(i) { this.blendF(i); }
+blendF(f) {
+(this.litF || []).forEach((el) => { el.style.opacity = '0'; el.style.zIndex = '0'; });
+this.litF = [];
+if (f < 0) { this.shownF = -1; return; }
+const n = this.fImgs.length, a = Math.min(n - 1, Math.floor(f)), b = Math.min(n - 1, a + 1), w = f - a;
+const A = this.fImgs[a], B = this.fImgs[b];
+A.style.opacity = '1'; A.style.zIndex = '3';
+if (B !== A) { B.style.opacity = w.toFixed(3); B.style.zIndex = '4'; this.litF = [A, B]; } else { this.litF = [A]; }
+this.shownF = a;
+}
+keys() {
+const d = this.dims(), W = d.W, H = d.H, bh = d.bw * 1100 / 506;
+const tops = []; let acc = 0; (this.secs || []).forEach((s) => { tops.push(acc); acc += s.offsetHeight; });
+const t = (i) => tops[i] ?? 0;
+const sz = (h) => h / bh;
+const dock = d.phone ? { x: 30, y: 32, s: sz(50), r: 0, mode: 'dock' } : { x: 62, y: 40, s: sz(66), r: 0, mode: 'dock' };
+return [
+{ at: this.heroEnd(), x: d.phone ? 290 : W / 2, y: d.phone ? H * 0.4366 : H * 0.47, s: sz(H * (d.phone ? 0.36 : 0.40)), r: 0, mode: 'focus' },
+{ at: t(1) - H * 0.15, x: W * (d.phone ? 0.64 : 0.56), y: H * 0.46, s: sz(H * (d.phone ? 0.58 : 0.8)), r: -8, mode: 'overlay' },
+Object.assign({ at: t(2) }, dock),
+{ at: t(3), x: W * (d.phone ? 0.72 : 0.72), y: H * 0.5, s: sz(H * (d.phone ? 0.42 : 0.56)), r: 0, mode: 'focus' },
+Object.assign({ at: t(4) }, dock),
+{ at: t(5), x: W / 2, y: H - 120 - H * 0.15, s: sz(H * 0.3), r: 0, mode: 'rest' }
+];
+}
+frame(now) {
+if (!this.sc) return;
+const d = this.dims(), dt = Math.min(0.05, ((now - (this.last || now)) / 1000) || 0.016); this.last = now;
+const top = this.sc.scrollTop;
+this.vel = this.vel * 0.85 + ((top - this.lastTop) / Math.max(dt, 0.001)) * 0.15; this.lastTop = top;
+const ks = this.keys();
+// hero, scrubbed by scroll: honey moves only as the visitor scrolls (and runs back if they scroll up)
+const target = this.reduced ? 1 : Math.min(1, top / this.heroEnd());
+this.hp += (target - this.hp) * (1 - Math.exp(-dt * 6));
+if (Math.abs(target - this.hp) < 0.0005) this.hp = target;
+const hp = this.hp, ease = (x) => x * x * (3 - 2 * x), cl = (x) => Math.max(0, Math.min(1, x));
+let rise = 0;
+this.phase = hp >= 1 ? 'live' : 'hero';
+if (hp < 1) {
+this.gold.style.opacity = '1';
+let idx;
+if (hp < 0.45) idx = Math.round(hp / 0.45 * 47);
+else if (hp < 0.62) idx = 48 + Math.round((hp - 0.45) / 0.17 * 23);
+else idx = 72 + Math.min(35, Math.round((hp - 0.62) / 0.30 * 35));
+this.drawGold(this.seq[idx]);
+this.bar.style.opacity = String(cl(1 - hp / 0.03));
+if (hp < 0.45) { this.bottle.style.opacity = '0'; this.blendF(0); this.showT(-1); this.bottle.style.clipPath = 'inset(23.8% 0 0 0)'; }
+else if (hp < 0.62) {
+const q = (hp - 0.45) / 0.17; rise = Math.pow(1 - q, 3) * d.H * 0.55;
+this.bottle.style.opacity = String(cl((q - 0.25) / 0.4)); this.bottle.style.clipPath = 'inset(23.8% 0 0 0)'; this.showT(-1); this.blendF(0);
+} else if (hp < 0.92) {
+const q = (hp - 0.62) / 0.30; this.bottle.style.opacity = '1'; this.bottle.style.clipPath = 'inset(23.8% 0 0 0)'; this.showT(-1); this.blendF(Math.min(8, q / 0.85 * 8));
+} else {
+const q = (hp - 0.92) / 0.08; this.bottle.style.opacity = '1'; this.bottle.style.clipPath = 'none'; this.showT(-1); this.blendF(8 + ease(cl(q)) * 3);
+this.gold.style.opacity = String(1 - cl(q));
+}
+} else { this.gold.style.opacity = '0'; this.bar.style.opacity = '0'; this.bottle.style.opacity = '1'; this.bottle.style.clipPath = 'none'; }
+// the line rises word by word as the cap seats
+{ const r = (hp - 0.94) / 0.08; this.line.style.opacity = hp > 0.94 ? '1' : '0';
+this.words.forEach((w, i) => { const pw = cl((r - i * 0.12) / 0.6); const qq = 1 - Math.pow(1 - pw, 4); w.style.opacity = String(qq); w.style.transform = 'translateY(' + ((1 - qq) * 0.6) + 'em)'; }); }
+// target from scroll
+let i = 0; while (i < ks.length - 1 && top >= ks[i + 1].at) i++;
+const a = ks[i], b = ks[Math.min(i + 1, ks.length - 1)];
+const span = Math.max(1, Math.min(b.at - a.at, d.H * 0.6));
+const raw = b === a ? 0 : Math.max(0, Math.min(1, (top - a.at) / span));
+const p = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+const arc = Math.sin(Math.PI * p) * d.H * 0.08;
+const tx = a.x + (b.x - a.x) * p, ty = a.y + (b.y - a.y) * p - arc, ts = a.s + (b.s - a.s) * p;
+let tr = a.r + (b.r - a.r) * p + Math.max(-9, Math.min(9, this.vel * 0.004));
+const mode = p > 0.5 ? b.mode : a.mode;
+const t = now / 1000;
+if (mode === 'dock' && raw > 0.98 || mode === 'dock' && raw < 0.02) tr += Math.sin(t * 1.3) * 1.2;
+const sp = this.sp;
+if (this.reduced || this.phase !== 'live') {
+Object.assign(sp, { x: tx, y: ty, s: ts, r: tr, vx: 0, vy: 0, vs: 0, vr: 0 });
+} else {
+const spring = (k, v, target, stiff, damp) => { const acc = stiff * (target - sp[k]) - damp * sp[v]; sp[v] += acc * dt; sp[k] += sp[v] * dt; };
+spring('x', 'vx', tx, 170, 19); spring('y', 'vy', ty, 170, 19); spring('s', 'vs', ts, 210, 17); spring('r', 'vr', tr, 120, 9);
+}
+// turntable: a half turn per journey, slow spin in focus, velocity adds a little
+if (this.phase === 'live') {
+const travel = (i + p) * 360;
+const idle = this.reduced ? 0 : (mode === 'focus' || mode === 'overlay' ? t * 18 : mode === 'rest' ? t * 10 : 0);
+const deg = travel + idle;
+const fr = ((deg / 15) % 24 + 24) % 24;
+this.showF(-1); this.blendT(fr);
+}
+const bh = d.bw * 1100 / 506;
+this.bottle.style.transform = 'translate(' + (sp.x - d.bw / 2).toFixed(1) + 'px,' + (sp.y - bh / 2 + rise).toFixed(1) + 'px) scale(' + sp.s.toFixed(4) + ') rotate(' + sp.r.toFixed(2) + 'deg)';
+// headline leaves with the hero
+if (this.phase === 'live') { const he = this.heroEnd(), f = Math.max(0, 1 - (top - he) / (d.H * 0.35)); this.line.style.opacity = String(f); this.line.style.transform = 'translateY(' + (-Math.max(0, top - he) * 0.25) + 'px)'; }
+// nav tone follows the ground under it
+let acc = 0, tone = 'dark'; for (const s of this.secs) { if (top + 40 < acc + s.offsetHeight) { tone = s.dataset.tone; break; } acc += s.offsetHeight; }
+this.nav.style.color = tone === 'light' ? '#121212' : '#F4F1EA';
+}
+}
+</script>
+</body>
+</html>
