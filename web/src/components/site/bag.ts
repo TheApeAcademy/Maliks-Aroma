@@ -10,13 +10,14 @@ let lines: Lines = {};
 let loaded = false;
 let open = false;
 let toast = "";
+let gift = { on: false, note: "" };
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 const subs = new Set<() => void>();
-let snap = { lines, open, toast, count: 0 };
+let snap = { lines, open, toast, gift, count: 0 };
 
 function emit() {
   const count = Object.values(lines).reduce((a, b) => a + b, 0);
-  snap = { lines, open, toast, count };
+  snap = { lines, open, toast, gift, count };
   try {
     localStorage.setItem("ma-bag", JSON.stringify(lines));
   } catch {}
@@ -56,6 +57,10 @@ export const bag = {
     lines = {};
     emit();
   },
+  setGift(g: Partial<typeof gift>) {
+    gift = { ...gift, ...g };
+    emit();
+  },
   setOpen(v: boolean) {
     open = v;
     emit();
@@ -63,6 +68,7 @@ export const bag = {
   say(msg: string) {
     toast = msg;
     clearTimeout(toastTimer);
+    emit();
     toastTimer = setTimeout(() => {
       toast = "";
       emit();

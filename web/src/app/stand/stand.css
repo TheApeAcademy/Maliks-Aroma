@@ -9,8 +9,9 @@
   --mono: var(--st-mono), "Geist Mono", ui-monospace, monospace;
   font-family: var(--sans);
   color: var(--ink);
+  background: #0b0909;
 }
-html, body { margin: 0; background: #0b0909; }
+html:has(main.st) { background: #0b0909; }
 .st * { box-sizing: border-box; }
 .st button { font: inherit; color: inherit; cursor: pointer; }
 .st :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }

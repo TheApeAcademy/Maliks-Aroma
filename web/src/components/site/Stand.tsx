@@ -1,0 +1,72 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import "@/app/stand/stand.css";
+import { bag, useBag } from "./bag";
+import { onFrame, seg } from "./engine";
+import { standLink } from "./standLink";
+
+// WebGL only runs in the browser, so the boutique is never server-rendered.
+const StandExperience = dynamic(() => import("@/components/stand/StandExperience"), {
+  ssr: false,
+  loading: () => (
+    <div className="st-loading" role="status">
+      <span>Opening the boutique</span>
+    </div>
+  ),
+});
+
+/**
+ * 04 Boutique and 05 Stand: the live 3D move from the Malik's sign back through the store to the stand.
+ * Its canvas pins while the section scrolls; the section's own progress drives the camera.
+ * It mounts when the visitor nears it, so the 3D store never weighs on the first load.
+ */
+export function Stand() {
+  const section = useRef<HTMLElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const veil = useRef<HTMLDivElement>(null);
+  const { count } = useBag();
+
+  useEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && setMounted(true), { rootMargin: "250% 0px" });
+    io.observe(el);
+    // The crown push ends on black: the boutique fades up out of it.
+    const off = onFrame(() => {
+      const r = el.getBoundingClientRect();
+      const run = r.height - window.innerHeight;
+      if (veil.current) veil.current.style.opacity = (1 - seg(run > 0 ? -r.top / run : 0, 0, 0.035)).toFixed(3);
+    });
+    return () => {
+      io.disconnect();
+      off();
+    };
+  }, []);
+
+  return (
+    <section ref={section} id="boutique" className="st st-embed" data-tone="dark" aria-label="The boutique and the stand">
+      <div className="st-mark-b" data-chapter="boutique" aria-hidden="true" />
+      <div id="stand" className="st-mark-s" data-chapter="stand" aria-hidden="true" />
+      <div className="st-pin">
+        {mounted ? (
+          <StandExperience
+            embed={{
+              section,
+              count,
+              onAdd: (oil) => bag.add(oil.id),
+              pending: () => standLink.pending,
+              clearPending: () => {
+                standLink.pending = null;
+              },
+            }}
+          />
+        ) : (
+          <div className="st-loading" role="status"><span>Opening the boutique</span></div>
+        )}
+        <div ref={veil} className="st-veil" aria-hidden="true" />
+      </div>
+    </section>
+  );
+}
