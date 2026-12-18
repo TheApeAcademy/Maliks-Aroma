@@ -5,8 +5,9 @@ import { onFrame, reducedMotion, scrollToY } from "./engine";
 import { FILL, TURN, houseBottle } from "./bottle";
 import { HERO_PIN, heroProgress } from "./presence";
 
-type Mode = "focus" | "overlay" | "dock" | "rest";
-type Key = { at: number; x: number; y: number; s: number; r: number; mode: Mode };
+type Mode = "focus" | "overlay" | "dock" | "rest" | "hold";
+/** face: the turntable angle it settles at; wander: zigzag over the whole run to this key; turn: journeys so far. */
+type Key = { at: number; x: number; y: number; s: number; r: number; mode: Mode; face?: number; wander?: boolean; turn?: number };
 
 const cl = (x: number) => Math.max(0, Math.min(1, x));
 const smooth = (x: number) => x * x * (3 - 2 * x);
@@ -63,17 +64,28 @@ export function BottleLayer() {
       const footY = Math.min(maxY, foot ? foot.getBoundingClientRect().top + window.scrollY : maxY);
       const dock: Omit<Key, "at"> = phone ? { x: 30, y: 32, s: sz(50), r: 0, mode: "dock" } : { x: 62, y: 40, s: sz(66), r: 0, mode: "dock" };
       const why = top("why");
-      // Rest on the footer's boutique picture, clear of the footer copy.
-      const inv = document.querySelector<HTMLElement>(".ft-invite");
-      const restY = inv ? Math.max(H * 0.25, Math.min(H * 0.75, inv.getBoundingClientRect().top + window.scrollY + inv.offsetHeight / 2 - footY)) : H * 0.5;
+      // The £30 page: it lands exactly where the offer's own bottle is drawn (that image stays hidden).
+      const offTop = top("offer");
+      const ob = document.querySelector<HTMLElement>(".of-bottle")?.getBoundingClientRect();
+      const offer = ob && ob.height
+        ? { x: ob.left + ob.width / 2, y: ob.top + window.scrollY + ob.height / 2 - offTop, s: sz(ob.height) }
+        : { x: W * 0.63, y: H * 0.5, s: sz(H * 0.7) };
+      const big: Omit<Key, "at"> = { x: W * (phone ? 0.7 : 0.74), y: H * (phone ? 0.42 : 0.53), s: sz(H * (phone ? 0.5 : 0.82)), r: 0, mode: "hold", face: 15 };
       keys = [
         { at: HERO_PIN * H, x: phone ? 290 * (W / 390) : W / 2, y: phone ? H * 0.4366 : H * 0.47, s: sz(H * (phone ? 0.36 : 0.4)), r: 0, mode: "focus" },
         { at: top("house") - H * 0.15, x: W * (phone ? 0.64 : 0.56), y: H * 0.46, s: sz(H * (phone ? 0.58 : 0.8)), r: -8, mode: "overlay" },
         { ...dock, at: why - H * 0.75 },
-        { at: why + H * 0.1, x: W * (phone ? 0.74 : 0.72), y: H * (phone ? 0.34 : 0.5), s: sz(H * (phone ? 0.34 : 0.56)), r: 0, mode: "focus" },
-        { ...dock, at: footY - H * 0.6 },
-        { at: footY, x: W * (phone ? 0.74 : 0.74), y: restY, s: sz(H * (phone ? 0.26 : 0.3)), r: 0, mode: "rest" },
+        { ...big, at: why + H * 0.05 },
+        { ...big, at: why + H * 0.7 },
+        // It lands on the £30 and stays: from here it belongs to that page and scrolls away with it.
+        { ...offer, at: offTop, r: 0, mode: "hold", face: 15, wander: true },
       ];
+      let turn = 0;
+      keys.forEach((k, j) => {
+        const pv = keys[j - 1];
+        if (pv && (pv.x !== k.x || pv.y !== k.y || pv.s !== k.s || pv.mode !== k.mode)) turn++;
+        k.turn = turn;
+      });
       return { phone, bw, bh };
     };
 
@@ -106,11 +118,13 @@ export function BottleLayer() {
       if (!live) {
         el.style.clipPath = "inset(23.8% 0 0 0)";
         blendT(-1);
-        if (hp < 0.45) { el.style.opacity = "0"; blendF(0); }
+        // Nothing until the rope begins to drop; then the bottle comes up from below the screen to meet it,
+        // so the eye follows the gold down into the neck.
+        if (hp < 0.5) { el.style.opacity = "0"; blendF(0); }
         else if (hp < 0.62) {
-          const q = (hp - 0.45) / 0.17;
-          rise = Math.pow(1 - q, 3) * H * 0.55;
-          el.style.opacity = String(cl((q - 0.25) / 0.4));
+          const q = (hp - 0.5) / 0.12;
+          rise = Math.pow(1 - q, 3) * H * 1.05;
+          el.style.opacity = "1";
           blendF(0);
         } else if (hp < 0.92) {
           const q = (hp - 0.62) / 0.3;
@@ -120,7 +134,8 @@ export function BottleLayer() {
           const q = (hp - 0.92) / 0.08;
           el.style.opacity = "1";
           el.style.clipPath = "none";
-          blendF(8 + smooth(cl(q)) * 3);
+          // The cap frames are shown one at a time: blending two cap heights draws a ghost cap.
+          blendF(8 + Math.round(smooth(cl(q)) * 3));
         }
       } else {
         el.style.opacity = "1";
@@ -131,19 +146,23 @@ export function BottleLayer() {
       let i = 0;
       while (i < keys.length - 1 && top >= keys[i + 1].at) i++;
       const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)];
-      const span = Math.max(1, Math.min(b.at - a.at, H * 0.6));
+      const span = Math.max(1, b.wander ? b.at - a.at : Math.min(b.at - a.at, H * 0.6));
       const raw = b === a ? 0 : cl((top - a.at) / span);
       const p = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
       const arc = Math.sin(Math.PI * p) * H * 0.08;
-      const tx = a.x + (b.x - a.x) * p, ts = a.s + (b.s - a.s) * p;
+      // A wander zigzags across the page on its way (and dips smaller mid-flight); a plain journey arcs.
+      const zig = b.wander && !reduce ? Math.sin(Math.PI * 3 * p) * W * (geo.phone ? 0.26 : 0.22) * Math.sin(Math.PI * p) : 0;
+      const tx = a.x + (b.x - a.x) * p + zig, ts = (a.s + (b.s - a.s) * p) * (b.wander ? 1 - 0.35 * Math.sin(Math.PI * p) : 1);
       let ty = a.y + (b.y - a.y) * p - arc;
-      let tr = a.r + (b.r - a.r) * p + (reduce ? 0 : Math.max(-9, Math.min(9, vel * 0.004)));
+      let tr = a.r + (b.r - a.r) * p + (reduce ? 0 : Math.max(-9, Math.min(9, vel * 0.004))) + (b.wander && !reduce ? Math.cos(Math.PI * 3 * p) * 10 * Math.sin(Math.PI * p) : 0);
+      const landed = i === keys.length - 1 && top >= a.at;
+      if (landed) { ty -= top - a.at; tr = a.r; }
       const m: Mode = p > 0.5 ? b.mode : a.mode;
       const t = now / 1000;
       // Docked, it lives in the nav: when the bar slides away on the way down, the bottle goes with it.
       if (live && m === "dock" && document.querySelector<HTMLElement>(".v-nav")?.dataset.hidden === "true") ty -= 120;
       if (m === "dock" && (raw > 0.98 || raw < 0.02) && !reduce) tr += Math.sin(t * 1.3) * 1.2;
-      if (reduce || !live) Object.assign(sp, { x: tx, y: ty, s: ts, r: tr, vx: 0, vy: 0, vs: 0, vr: 0 });
+      if (reduce || !live || landed) Object.assign(sp, { x: tx, y: ty, s: ts, r: tr, vx: 0, vy: 0, vs: 0, vr: 0 });
       else {
         const spring = (k: "x" | "y" | "s" | "r", v: "vx" | "vy" | "vs" | "vr", target: number, stiff: number, damp: number) => {
           const acc = stiff * (target - sp[k]) - damp * sp[v];
@@ -158,9 +177,13 @@ export function BottleLayer() {
 
       // --- the turntable: a full turn per journey, a slow spin in focus, so it always lands facing front
       if (live) {
-        const travel = reduce ? 0 : (i + p) * 360;
-        const idle = reduce ? 0 : m === "focus" || m === "overlay" ? t * 18 : m === "rest" ? t * 10 : 0;
-        const deg = travel + idle + houseBottle.f * 15;
+        const moving = a.turn !== b.turn;
+        const travel = reduce ? 0 : ((a.turn ?? 0) + (moving ? p : 0)) * 360;
+        // Spin slowly in focus; a held bottle settles still at its own angle (the £30 bottle's).
+        const face = (a.face ?? 0) + ((b.face ?? 0) - (a.face ?? 0)) * p;
+        const spinning = (mm: Mode) => mm === "focus" || mm === "overlay";
+        const idle = reduce || !spinning(m) || (moving && (a.mode === "hold" || b.mode === "hold")) ? 0 : t * 18;
+        const deg = travel + idle + face + houseBottle.f * 15;
         blendF(-1);
         blendT((((deg / 15) % 24) + 24) % 24);
       }

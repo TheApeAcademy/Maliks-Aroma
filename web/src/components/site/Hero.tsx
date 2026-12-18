@@ -85,7 +85,7 @@ export function Hero() {
         while (k > 0 && !ready(seq[k])) k--;
         const im = seq[k];
         if (ready(im) && im !== drawn) draw(im!, W, H, phone);
-        canvas.style.opacity = hp < 0.92 ? "1" : String(1 - cl((hp - 0.92) / 0.08));
+        canvas.style.opacity = hp < 0.92 ? "1" : String(1 - cl((hp - 0.92) / 0.03));
       } else canvas.style.opacity = "0";
       bar.current!.style.opacity = String(cl(1 - hp / 0.03));
 
