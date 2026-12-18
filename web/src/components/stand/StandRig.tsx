@@ -5,9 +5,8 @@ import { useEffect, useMemo, useRef } from "react";
 import { Box3, type Group, type Material, type Mesh, type Object3D, type PerspectiveCamera, Vector2, Vector3 } from "three";
 import { PRODUCTS } from "@/components/landing/catalogue";
 import { postState } from "@/components/story/state";
-import { moveAt, STAND_CENTER, standDepth, walkAt } from "./path";
-import { BOTTLE_URL, disposeBottle, malikBottle } from "./showcase";
-import { useGLTF } from "@react-three/drei";
+import { CROWN, crownView, moveAt, STAND_CENTER, standDepth, walkAt } from "./path";
+import { disposeBottle, slotBottle } from "./showcase";
 import { standEvents, standState, type StandOil } from "./state";
 
 const smoothstep = (a: number, b: number, x: number) => {
@@ -21,6 +20,8 @@ const REACH = 0.07;
 const TAP = 6;
 /** How far from the stand the visitor can turn it and pick bottles (the move must have arrived). */
 export const INTERACTIVE_FROM = 0.97;
+/** Bottles can be tapped as soon as the camera faces the stand, not only once it has arrived. */
+export const PICK_FROM = 0.74;
 
 function isShown(o: Object3D) {
   for (let q: Object3D | null = o; q; q = q.parent) if (!q.visible) return false;
@@ -28,6 +29,13 @@ function isShown(o: Object3D) {
   if (!m.isMesh) return false;
   const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as Material & { transmission?: number };
   return !(mat.transparent || (mat.transmission ?? 0) > 0);
+}
+/** Show or hide a stand bottle where it is drawn (the batched copy), not just its pick mesh. */
+function showOnStand(slot: Object3D, on: boolean) {
+  slot.traverse((o) => {
+    const b = o.userData.zbBatch as { bm: { setVisibleAt: (i: number, v: boolean) => void }; id: number } | undefined;
+    if (b) b.bm.setVisibleAt(b.id, on);
+  });
 }
 function slotOf(o: Object3D | null): Object3D | null {
   for (let q = o; q; q = q.parent) if (q.userData.zb_type === "product-slot") return q;
@@ -43,8 +51,6 @@ export function StandRig() {
   const raycaster = useThree((s) => s.raycaster);
   const scene = useThree((s) => s.scene);
   const gl = useThree((s) => s.gl);
-  // The real Malik's bottle, shown up close when a bottle is tapped.
-  const bottleModel = useGLTF(BOTTLE_URL);
 
   // The stand's root (it turns as one piece) and its bottles, each given a real oil.
   const stand = useMemo(() => {
@@ -102,7 +108,7 @@ export function StandRig() {
     const centre = new Vector3();
     const box = new Box3();
     const pick = (x: number, y: number): StandOil | null => {
-      if (standState.s < INTERACTIVE_FROM) return null;
+      if (standState.s < PICK_FROM) return null;
       tmp.ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
       raycaster.setFromCamera(tmp.ndc, camera);
       const ray = raycaster.ray;
@@ -111,7 +117,9 @@ export function StandRig() {
         box.setFromObject(slot, true).getCenter(centre);
         const along = centre.clone().sub(ray.origin).dot(ray.direction);
         if (along <= 0 || along > 7) continue;
-        if (ray.distanceSqToPoint(centre) > REACH * REACH) continue;
+        // Further away the bottles are smaller on screen: the reach grows with distance so a tap still lands.
+        const reach = REACH * Math.max(1, along / 1.4);
+        if (ray.distanceSqToPoint(centre) > reach * reach) continue;
         if (!best || along < best.d) best = { slot, d: along };
       }
       if (!best) return null;
@@ -130,7 +138,7 @@ export function StandRig() {
     let down: { x: number; y: number; turn: number; t: number; lastX: number; lastT: number } | null = null;
     let dragging = false;
     const onDown = (e: PointerEvent) => {
-      if (standState.s < INTERACTIVE_FROM) return;
+      if (standState.s < PICK_FROM) return;
       if (standState.focus) el.setPointerCapture?.(e.pointerId);
       down = { x: e.clientX, y: e.clientY, turn: standState.turn, t: performance.now(), lastX: e.clientX, lastT: performance.now() };
       dragging = false;
@@ -148,7 +156,7 @@ export function StandRig() {
       }
       if (down && !standState.focus) {
         const dx = e.clientX - down.x;
-        if (!dragging && Math.abs(dx) > TAP && Math.abs(dx) > Math.abs(e.clientY - down.y)) {
+        if (!dragging && standState.s >= INTERACTIVE_FROM && Math.abs(dx) > TAP && Math.abs(dx) > Math.abs(e.clientY - down.y)) {
           dragging = true;
           el.setPointerCapture?.(e.pointerId);
         }
@@ -209,6 +217,9 @@ export function StandRig() {
 
     // One camera, one straight line: the scroll sets where on it we are. Tapping a bottle opens its
     // panel without moving the camera.
+    // Opening frame: the crown on the wall fills the same share of the width as the page's crown did (0.97).
+    const fovNow = camera.aspect < 1 ? Math.min(80, (2 * Math.atan(Math.tan((22 * Math.PI) / 180) / camera.aspect) * 180) / Math.PI) : 55;
+    crownView.d = CROWN.width / (0.97 * 2 * Math.tan((fovNow * Math.PI) / 360) * camera.aspect);
     moveAt(st.s, tmp.p, tmp.t, camera.aspect < 1);
     // Across the room everything is sharp; walking up to the stand, the store behind it falls out of focus.
     let focus = standDepth(tmp.p, tmp.t);
@@ -219,7 +230,8 @@ export function StandRig() {
     const want = st.focus ? stand.slots.find((o) => o.uuid === st.focus!.slot) ?? null : null;
     if (want && want !== sh.slot) {
       if (sh.pivot) disposeBottle(sh.pivot);
-      sh.pivot = malikBottle(bottleModel.scene, want);
+      if (sh.slot) showOnStand(sh.slot, true);
+      sh.pivot = slotBottle(want, st.turn);
       sh.slot = want;
       sh.t = 0;
       sh.drag = 0;
@@ -230,12 +242,16 @@ export function StandRig() {
     const goal = want ? 1 : 0;
     sh.t = reduce.current ? goal : sh.t + (goal - sh.t) * (1 - Math.exp(-step * 4.2));
     if (!want && sh.t < 0.01 && sh.pivot) {
+      // Back on its branch: the real one shows again where the copy landed.
+      if (sh.slot) showOnStand(sh.slot, true);
       disposeBottle(sh.pivot);
       sh.pivot = null;
       sh.slot = null;
     }
     if (sh.pivot) {
       const e = sh.t;
+      // The bottle itself leaves the branch: its place stays empty until it is put back.
+      if (sh.slot) showOnStand(sh.slot, false);
       // Where it goes: in front of the lens, left of centre (desktop) or above the sheet (phone).
       const D = 0.9;
       const visH = 2 * D * Math.tan(((camera.fov / 2) * Math.PI) / 180);
@@ -248,7 +264,7 @@ export function StandRig() {
         .addScaledVector(tmp.right, narrow ? 0 : -0.19 * visW)
         .addScaledVector(tmp.up, narrow ? 0.24 * visH : -0.01 * visH);
       // Grow: from its size on the stand to most of the screen's height.
-      const targetH = (narrow ? 0.28 : 0.62) * visH;
+      const targetH = (narrow ? 0.24 : 0.5) * visH;
       const k = 1 - Math.pow(1 - e, 3);
       sh.pivot.position.lerpVectors(sh.from, tmp.goal, k);
       // A lift arc on the way out, so it rises off the branch rather than sliding.
@@ -292,4 +308,4 @@ export function StandRig() {
   return null;
 }
 
-useGLTF.preload(BOTTLE_URL);
+

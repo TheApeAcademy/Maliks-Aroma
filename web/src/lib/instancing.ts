@@ -3,7 +3,7 @@ import { BatchedMesh, type BufferGeometry, type Material, Matrix4, type Mesh, ty
 /** Layer the original product meshes move to: not drawn by the camera, still hit by the raycaster. */
 export const PICK_LAYER = 1;
 
-type Batch = { material: Material; geometries: Map<BufferGeometry, number>; placed: { geometry: BufferGeometry; matrix: Matrix4 }[] };
+type Batch = { material: Material; geometries: Map<BufferGeometry, number>; placed: { mesh: Mesh; geometry: BufferGeometry; matrix: Matrix4 }[] };
 
 /** Batches can only mix geometries whose attributes are laid out the same way. */
 function layout(g: BufferGeometry): string {
@@ -40,7 +40,7 @@ export function instanceProducts(root: Object3D): () => void {
       let b = batches.get(key);
       if (!b) batches.set(key, (b = { material: m.material, geometries: new Map(), placed: [] }));
       b.geometries.set(m.geometry, -1);
-      b.placed.push({ geometry: m.geometry, matrix: new Matrix4().multiplyMatrices(toRoot, m.matrixWorld) });
+      b.placed.push({ mesh: m, geometry: m.geometry, matrix: new Matrix4().multiplyMatrices(toRoot, m.matrixWorld) });
       m.layers.set(PICK_LAYER);
       moved.push(m);
     });
@@ -56,7 +56,11 @@ export function instanceProducts(root: Object3D): () => void {
     }
     const bm = new BatchedMesh(b.placed.length, verts, indices || undefined, b.material);
     for (const g of b.geometries.keys()) b.geometries.set(g, bm.addGeometry(g));
-    for (const p of b.placed) bm.setMatrixAt(bm.addInstance(b.geometries.get(p.geometry)!), p.matrix);
+    for (const p of b.placed) {
+      const id = bm.addInstance(b.geometries.get(p.geometry)!);
+      bm.setMatrixAt(id, p.matrix);
+      p.mesh.userData.zbBatch = { bm, id }; // so one bottle can be lifted off the stand
+    }
     bm.name = `Bottles_${b.material.name}`;
     bm.raycast = () => {}; // picking goes through the original meshes
     root.add(bm);
@@ -68,6 +72,9 @@ export function instanceProducts(root: Object3D): () => void {
       root.remove(bm);
       bm.dispose();
     }
-    for (const m of moved) m.layers.set(0);
+    for (const m of moved) {
+      m.layers.set(0);
+      delete m.userData.zbBatch;
+    }
   };
 }

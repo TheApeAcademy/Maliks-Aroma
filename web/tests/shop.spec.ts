@@ -14,7 +14,8 @@ test.describe("bag and checkout", () => {
 
   test("the bag keeps focus inside, and the gift note reaches checkout", async ({ page }) => {
     await page.goto("/");
-    await page.locator(".v-nav button", { hasText: "Bag" }).first().click();
+    await page.locator(".v-menu").click();
+    await page.locator(".v-bagbtn").click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText("£90");

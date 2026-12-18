@@ -51,9 +51,12 @@ export function scrollToEl(el: Element | null, offset = 0) {
   if (lenis) lenis.scrollTo(y, { duration: 1.4 });
   else window.scrollTo({ top: y });
 }
-export function scrollToY(y: number, opts: { immediate?: boolean; duration?: number; linear?: boolean; onComplete?: () => void } = {}) {
-  if (lenis) lenis.scrollTo(y, { duration: opts.duration ?? 1.2, immediate: opts.immediate, force: true, easing: opts.linear ? (x: number) => x : undefined, onComplete: opts.onComplete });
-  else window.scrollTo({ top: y });
+export function scrollToY(y: number, opts: { immediate?: boolean; duration?: number; linear?: boolean; lock?: boolean; onComplete?: () => void } = {}) {
+  if (lenis) lenis.scrollTo(y, { duration: opts.duration ?? 1.2, immediate: opts.immediate, force: true, lock: opts.lock, easing: opts.linear ? (x: number) => x : undefined, onComplete: opts.onComplete });
+  else {
+    window.scrollTo({ top: y });
+    opts.onComplete?.();
+  }
 }
 /** Where a pinned section's progress p sits on the page. */
 export function yAt(el: HTMLElement, p: number) {

@@ -101,3 +101,8 @@ html:has(main.st) { background: #0b0909; }
   .st-panel-in > * { animation: none; }
 }
 .st-panel h2:focus { outline: none; }
+.st-x { position: absolute; z-index: 3; top: 28px; right: 28px; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 50%; background: rgba(11, 9, 9, 0.5); color: inherit; display: grid; place-items: center; cursor: pointer; transition: transform 0.3s ease, background 0.3s ease; }
+.st-x:hover { transform: rotate(90deg); background: rgba(255, 255, 255, 0.08); }
+.st-x i { grid-area: 1 / 1; display: block; width: 18px; height: 1px; background: currentColor; transform: rotate(45deg); }
+.st-x i + i { transform: rotate(-45deg); }
+@media (max-width: 819px) { .st-x { top: 10px; right: 14px; width: 44px; height: 44px; } }

@@ -20,7 +20,8 @@ const StandExperience = dynamic(() => import("@/components/stand/StandExperience
 /**
  * 04 Boutique and 05 Stand: the live 3D move from the Malik's sign back through the store to the stand.
  * Its canvas pins while the section scrolls; the section's own progress drives the camera.
- * It mounts when the visitor nears it, so the 3D store never weighs on the first load.
+ * It starts loading once the page has loaded, so it is ready before the visitor scrolls there;
+ * the 3D only draws while it is on screen.
  */
 export function Stand() {
   const section = useRef<HTMLElement>(null);
@@ -31,16 +32,32 @@ export function Stand() {
   useEffect(() => {
     const el = section.current;
     if (!el) return;
-    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && setMounted(true), { rootMargin: "250% 0px" });
-    io.observe(el);
-    // The crown push ends on black: the boutique fades up out of it.
+    // Start loading the store as soon as the page itself has loaded, so it is ready long before the visitor scrolls there.
+    const start = () => setMounted(true);
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    // The crown push hands over to the same crown on the counter wall.
     const off = onFrame(() => {
+      // From the end of the crown push until the boutique has opened: black and the crown, at the exact size the
+      // 3D crown on the counter wall is framed at. Only the background changes, then the camera pulls back.
+      const H = window.innerHeight;
       const r = el.getBoundingClientRect();
-      const run = r.height - window.innerHeight;
-      if (veil.current) veil.current.style.opacity = (1 - seg(run > 0 ? -r.top / run : 0, 0, 0.035)).toFixed(3);
+      const run = r.height - H;
+      const n = document.getElementById("notes");
+      let v = 0;
+      if (r.top > 0) {
+        if (n && r.top < H * 1.5) {
+          const nr = n.getBoundingClientRect();
+          v = seg(-nr.top / (nr.height - H), 0.985, 0.995);
+        }
+      } else v = 1 - seg(run > 0 ? -r.top / run : 1, 0.008, 0.03);
+      if (veil.current) {
+        veil.current.style.opacity = v.toFixed(3);
+        veil.current.style.visibility = v > 0.001 ? "visible" : "hidden";
+      }
     });
     return () => {
-      io.disconnect();
+      window.removeEventListener("load", start);
       off();
     };
   }, []);
@@ -65,7 +82,7 @@ export function Stand() {
         ) : (
           <div className="st-loading" role="status"><span>Opening the boutique</span></div>
         )}
-        <div ref={veil} className="st-veil" aria-hidden="true" />
+        <div ref={veil} className="st-veil" aria-hidden="true"><img src="/design/crown-wall.webp" alt="" /></div>
       </div>
     </section>
   );
