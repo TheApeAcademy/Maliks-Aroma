@@ -1,9 +1,5 @@
-import { StoreClient } from "@/components/StoreClient";
+import { Landing } from "@/components/landing/Landing";
 
 export default function Page() {
-  return (
-    <main>
-      <StoreClient />
-    </main>
-  );
+  return <Landing />;
 }

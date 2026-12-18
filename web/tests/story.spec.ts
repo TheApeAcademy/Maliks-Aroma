@@ -36,7 +36,7 @@ test.beforeEach(async ({ page }) => {
 
 test("the film plays from the threshold to the footer", async ({ page }) => {
   test.setTimeout(240_000);
-  await page.goto("/");
+  await page.goto("/story");
   await expect(page.locator(".stage")).toHaveAttribute("data-mode", "story");
   await expect(page.getByRole("button", { name: "Enter in silence" })).toBeVisible({ timeout: 120_000 });
   await page.screenshot({ path: `test-results/story-threshold-${test.info().project.name}.png` });
@@ -65,7 +65,7 @@ test("the film plays from the threshold to the footer", async ({ page }) => {
 });
 
 test("explore opens the free walk, and back returns to the film", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/story");
   await expect(page.getByRole("button", { name: "Enter in silence" })).toBeVisible({ timeout: 120_000 });
   await page.getByRole("button", { name: "Enter in silence" }).click();
   await page.locator(".masthead").getByRole("button", { name: "Explore" }).click();
@@ -82,7 +82,7 @@ test("explore opens the free walk, and back returns to the film", async ({ page 
 });
 
 async function enter(page: Page) {
-  await page.goto("/");
+  await page.goto("/story");
   await expect(page.getByRole("button", { name: "Enter in silence" })).toBeVisible({ timeout: 120_000 });
   await page.getByRole("button", { name: "Enter in silence" }).click();
   await expect(page.locator(".threshold")).toHaveClass(/threshold--gone/);

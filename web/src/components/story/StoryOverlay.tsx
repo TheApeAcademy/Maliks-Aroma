@@ -177,36 +177,19 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
     };
   }, []);
 
-  // Custom cursor: a thin gold ring that trails the pointer and grows over anything clickable.
+  // The normal pointer, turned into a hand over a bottle the visitor can open.
   useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    const ring = root.current?.querySelector<HTMLElement>(".cursor");
-    if (!ring) return;
-    const x = gsap.quickTo(ring, "x", { duration: 0.35, ease: "power3" });
-    const y = gsap.quickTo(ring, "y", { duration: 0.35, ease: "power3" });
-    let onControl = false;
-    let shown = "";
-    const move = (e: PointerEvent) => {
-      x(e.clientX);
-      y(e.clientY);
-      onControl = !!(e.target as HTMLElement | null)?.closest("a, button");
-      ring.style.opacity = "1";
-    };
-    // The bottle under the pointer is found by the 3D rig, so follow it every frame
-    // (it also clears the moment a bottle is chosen, without waiting for the pointer to move).
+    let shown = false;
     const sync = () => {
-      const label = storyNav.hover ? "Discover" : "";
-      const key = `${label}|${onControl}`;
-      if (key === shown) return;
-      shown = key;
-      ring.classList.toggle("cursor--hot", onControl || !!label);
-      ring.dataset.label = label;
+      const hot = !!storyNav.hover;
+      if (hot === shown) return;
+      shown = hot;
+      document.documentElement.style.cursor = hot ? "pointer" : "";
     };
-    window.addEventListener("pointermove", move);
     gsap.ticker.add(sync);
     return () => {
-      window.removeEventListener("pointermove", move);
       gsap.ticker.remove(sync);
+      document.documentElement.style.cursor = "";
     };
   }, []);
 
@@ -293,7 +276,6 @@ export function StoryOverlay({ ready, onExplore }: { ready: boolean; onExplore: 
         </footer>
       </div>
 
-      <div className="cursor" aria-hidden />
 
       <div className={`threshold ${entered ? "threshold--gone" : ""}`} role="dialog" aria-modal="true" aria-label={`${brand.name}: enter`}>
         <div className="threshold__mark" style={{ ["--p" as string]: `${pct}%` }}>
