@@ -4,7 +4,7 @@ type W = Window & { __zbStand: { s: number }; __zbStandPick: (x: number, y: numb
 
 test.describe("boutique to stand", () => {
   test("scrolls from the sign to the stand, then a tapped bottle opens its panel", async ({ page, isMobile }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(480_000); // software WebGL in CI renders a frame or two a second
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => { if (m.type() === "error" && !m.location().url.includes("favicon")) errors.push(m.text()); });
@@ -27,7 +27,8 @@ test.describe("boutique to stand", () => {
     await expect(page.locator('.st-panel[data-open="true"] h2')).toHaveText(at![2] as string);
     await expect(page.locator(".st-panel")).toContainText("£30");
     await page.locator(".st-panel").getByRole("button", { name: "Add to bag — £30" }).click();
-    await expect(page.locator(".st-bag")).toContainText("1");
+    await expect(page.locator(".st-bag")).toHaveText("Bag (1)");
+    await expect(page.locator(".st-bar")).toContainText("Bag (1)");
     await page.keyboard.press("Escape");
     await expect(page.locator('.st-panel[data-open="true"]')).toHaveCount(0);
     expect(errors).toEqual([]);

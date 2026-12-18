@@ -147,7 +147,7 @@ export default function StandExperience() {
       <div className="st-bar" aria-hidden="true">
         <span>{live ? "05 — The stand" : "04 — The boutique"}</span>
         <span className="st-track"><i style={{ width: `${Math.round(p * 100)}%` }} /></span>
-        <span>{live ? `${oils.length} bottles · 44 oils` : "Scroll"}</span>
+        <span>{live ? `${oils.length} bottles · 44 oils · Bag (${bag})` : "Scroll"}</span>
       </div>
 
       {live && !open && (
