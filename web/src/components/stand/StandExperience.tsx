@@ -6,15 +6,16 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefOb
 import { detectQuality } from "@/lib/quality";
 import { StoreScene } from "../StoreScene";
 import { INTERACTIVE_FROM, StandRig } from "./StandRig";
+import { WallCrown } from "./WallCrown";
 import { standEvents, standState, type StandOil } from "./state";
 
 const noop = () => {};
 
 /** Lines that come and go as the camera pulls back (scroll progress 0 to 1). */
 const LINES: { from: number; to: number; kicker: string; text: string; italic?: string; at: "left" | "right" | "center" }[] = [
-  { from: 0.0, to: 0.2, kicker: "04 — The boutique", text: "Malik's Aroma,", italic: "London.", at: "left" },
-  { from: 0.28, to: 0.58, kicker: "Shelf after shelf", text: "A library", italic: "of moments.", at: "right" },
-  { from: 0.66, to: 0.92, kicker: "05 — The stand", text: "Come", italic: "closer.", at: "left" },
+  { from: 0.1, to: 0.28, kicker: "04 · The boutique", text: "Malik's Aroma,", italic: "London.", at: "left" },
+  { from: 0.34, to: 0.6, kicker: "Shelf after shelf", text: "A library", italic: "of moments.", at: "right" },
+  { from: 0.66, to: 0.92, kicker: "05 · The stand", text: "Come", italic: "closer.", at: "left" },
 ];
 
 function Loading() {
@@ -159,6 +160,7 @@ export default function StandExperience({ embed }: Props = {}) {
           <Suspense fallback={null}>
             <StoreScene quality={quality} onWorld={onWorld} onFloorClick={noop} onHover={noop} dof />
             {/* Mounted once the store and stand are in the scene, so the rig can find the stand's bottles. */}
+            {world && <WallCrown />}
             {world && <StandRig />}
           </Suspense>
         </Canvas>
@@ -191,7 +193,7 @@ export default function StandExperience({ embed }: Props = {}) {
       </div>
 
       <div className="st-bar" aria-hidden="true">
-        <span>{live ? "05 — The stand" : "04 — The boutique"}</span>
+        <span>{live ? "05 · The stand" : "04 · The boutique"}</span>
         <span className="st-track"><i style={{ width: `${Math.round(p * 100)}%` }} /></span>
         <span>{live ? `${oils.length} bottles · 44 oils · Bag (${bag})` : "Scroll"}</span>
       </div>
@@ -225,6 +227,7 @@ export default function StandExperience({ embed }: Props = {}) {
       <aside className="st-panel" aria-hidden={!open} aria-label={open ? `${open.name}, ${open.family}` : undefined} data-open={open ? "true" : "false"}>
         {open && (
           <div className="st-panel-in" key={open.slot}>
+            <button type="button" className="st-x" aria-label="Close" onClick={() => focus(null)}><i /><i /></button>
             <p className="st-index">
               <span>No. {String(oils.findIndex((o) => o.slot === open.slot) + 1).padStart(2, "0")}</span>
               <span className="st-dot" aria-hidden="true" />

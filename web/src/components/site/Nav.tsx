@@ -31,9 +31,15 @@ export function Nav() {
   const [menu, setMenu] = useState(false);
   const [chapter, setChapter] = useState("");
 
+  // Something went in the bag: bring the bar back so its count shows.
+  const seen = useRef(count);
+  useEffect(() => {
+    if (count > seen.current && ref.current) ref.current.dataset.hidden = "false";
+    seen.current = count;
+  }, [count]);
+
   useEffect(() => {
     let lastY = window.scrollY;
-    let hidden = false;
     let tone = "";
     let ch = "";
     return onFrame(() => {
@@ -43,8 +49,7 @@ export function Nav() {
       const dy = y - lastY;
       if (Math.abs(dy) > 4) {
         const h = dy > 0 && y > 80;
-        if (h !== hidden) {
-          hidden = h;
+        if (h !== (el.dataset.hidden === "true")) {
           el.dataset.hidden = h ? "true" : "false";
         }
         lastY = y;
@@ -85,37 +90,28 @@ export function Nav() {
         <img src="/brand/mark-alpha.png" alt="" width={30} height={27} />
         <span>MALIK&apos;S AROMA</span>
       </a>
-      <nav aria-label="Chapters" className="v-chapters">
-        {CHAPTERS.map((c) => (
-          <a key={c.id} href={`#${c.id}`} aria-current={chapter === c.id ? "true" : undefined}>
-            {c.n} {c.label}
-          </a>
-        ))}
-      </nav>
-      <nav aria-label="Main" className="v-links">
-        <a href="#house" className="v-hide-s">Oils</a>
-        <a href="#stand" className="v-hide-s">The stand</a>
-        <a href="/story?explore" className="v-hide-s">3D boutique</a>
-        <button type="button" className="v-bagbtn" onClick={() => bag.setOpen(true)} aria-haspopup="dialog">
-          Bag ({count})
-        </button>
-        <button type="button" className="v-toggle" onClick={() => setTheme(next)} aria-label={`Switch to ${next} mode`}>
-          <ToggleIcon />
-        </button>
-        <button type="button" className="v-menu" aria-expanded={menu} aria-controls="v-menu" aria-label={menu ? "Close menu" : "Open menu"} onClick={() => setMenu((m) => !m)}>
-          <i /><i />
-        </button>
-      </nav>
+      <button type="button" className="v-menu" aria-expanded={menu} aria-controls="v-menu" aria-label={menu ? "Close menu" : "Open menu"} onClick={() => setMenu((m) => !m)}>
+        {count > 0 && <b className="v-dot" aria-hidden="true">{count}</b>}
+        <i /><i />
+      </button>
       <div id="v-menu" className="v-sheet" data-open={menu ? "true" : "false"} hidden={!menu}>
-        {CHAPTERS.map((c) => (
-          <a key={c.id} href={`#${c.id}`} onClick={() => setMenu(false)}>
-            <span>{c.n}</span>
-            {c.label}
-          </a>
-        ))}
-        <a href="#families" onClick={() => setMenu(false)}><span>06</span>Families</a>
-        <a href="#find" onClick={() => setMenu(false)}><span>07</span>Find your scent</a>
-        <a href="/story?explore"><span>3D</span>The 3D boutique</a>
+        <nav aria-label="Main" className="v-sheet-links">
+          {[...CHAPTERS, { id: "families", n: "06", label: "Families" }, { id: "find", n: "07", label: "Find your scent" }, { id: "offer", n: "08", label: "The offer" }].map((c) => (
+            <a key={c.id} href={`#${c.id}`} aria-current={chapter === c.id ? "true" : undefined} onClick={() => setMenu(false)}>
+              <span>{c.n}</span>
+              {c.label}
+            </a>
+          ))}
+          <a href="/story?explore"><span>3D</span>Walk the 3D boutique</a>
+        </nav>
+        <div className="v-sheet-foot">
+          <button type="button" className="v-bagbtn" onClick={() => { setMenu(false); bag.setOpen(true); }} aria-haspopup="dialog">
+            Bag ({count})
+          </button>
+          <button type="button" className="v-toggle" onClick={() => setTheme(next)} aria-label={`Switch to ${next} mode`}>
+            <ToggleIcon /> <span>{next === "dark" ? "Dark" : "Light"} mode</span>
+          </button>
+        </div>
       </div>
     </header>
   );

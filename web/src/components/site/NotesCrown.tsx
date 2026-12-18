@@ -3,13 +3,13 @@
 import { useEffect, useRef } from "react";
 import { eio, eo, lerp, onFrame, pinProgress, reducedMotion, seg, inView } from "./engine";
 import { TURN, RATIO, houseBottle } from "./bottle";
-import { playOnce } from "./film";
+import { film } from "./film";
 import { theme } from "./theme";
 
 /**
  * 02 Notes and 03 Crown, one pinned stage:
- *  in: the house bottle glides to the top left, its cap lifts off, it tips and pours a honey-gold stream
- *      that spreads across the screen; when the pour lands, the notes film plays (once per page load);
+ *  in: the house bottle glides to the top left, its cap lifts off, it tips and pours a honey-gold stream,
+ *      and as it pours the notes film rises in behind it (it replays each time this place comes back);
  *  out: on the last near-black frame the dust settles into the crown (light mode: the dark opens to porcelain);
  *  the crown page; then the camera pushes through the crown, into the boutique.
  */
@@ -29,12 +29,13 @@ export function NotesCrown() {
 
   useEffect(() => {
     const canvas = r.current.film as unknown as HTMLVideoElement;
+    const notesFilm = film(canvas);
     const off = onFrame(() => {
       const el = root.current;
       if (!el) return;
-      if (!inView(el, window.innerHeight * 1.5)) return;
+      if (!inView(el, window.innerHeight * 1.5)) return notesFilm(false);
       if (canvas.preload !== "auto") canvas.preload = "auto";
-      if (!inView(el, 0)) return;
+      if (!inView(el, 0)) return notesFilm(false);
       const R = r.current;
       const W = window.innerWidth, H = window.innerHeight, phone = W < 720;
       const k = Math.min(W / 1440, H / 900);
@@ -69,9 +70,6 @@ export function NotesCrown() {
       const sw = BW * 0.075 * seg(pin, 0.46, 0.5) * (1 - thin);
       const st = R.stream!;
       st.style.cssText = `left:${(mx - sw / 2).toFixed(1)}px;top:${(my + thin * (H - my)).toFixed(1)}px;width:${sw.toFixed(1)}px;height:${(head * (H - my + 40) * (1 - thin)).toFixed(1)}px;opacity:${sw > 0.3 ? 1 : 0}`;
-      const pool = eo(seg(pin, 0.55, 0.9));
-      const pr = pool * Math.hypot(W, H) * 1.15;
-      R.pool!.style.cssText = `left:${(mx - pr).toFixed(1)}px;top:${(H + 30 - pr).toFixed(1)}px;width:${(2 * pr).toFixed(1)}px;height:${(2 * pr).toFixed(1)}px;opacity:${(p < FILM.b ? Math.min(1, pool * 3) : 0).toFixed(3)}`;
       const src = (lightMode ? TURN.light : TURN.dark)[houseBottle.f];
       const bi = R.bimg as HTMLImageElement;
       if (bi.getAttribute("src") !== src) {
@@ -84,9 +82,10 @@ export function NotesCrown() {
       R.inHead!.style.translate = `0 ${((1 - eo(seg(pin, 0.5, 0.7))) * 24).toFixed(1)}px`;
 
       // --- the film
-      const filmOp = seg(pin, 0.84, 1);
-      if (filmOp > 0) playOnce(canvas, "notes");
-      canvas.style.opacity = (filmOp * (1 - seg(push, 0, 0.1))).toFixed(3);
+      const filmOp = seg(pin, 0.52, 0.78); // the scents rise in while the bottle is still pouring
+      const filmVis = filmOp * (1 - seg(push, 0, 0.1));
+      canvas.style.opacity = filmVis.toFixed(3);
+      notesFilm(filmVis > 0.02 && p < OUT.b);
 
       // --- out: the dust becomes the crown; light mode opens to porcelain from the crown
       const CW = phone ? Math.min(W * 0.78, 330) : Math.min(560 * k, W * 0.42);
@@ -115,6 +114,7 @@ export function NotesCrown() {
     });
     return () => {
       off();
+      notesFilm.dispose();
     };
   }, []);
 
@@ -124,7 +124,6 @@ export function NotesCrown() {
       <div id="crown" className="nc-mark nc-mark-crown" data-chapter="crown" aria-hidden="true" />
       <div className="nc-stage">
         <div ref={set("dark")} className="nc-dark" aria-hidden="true" />
-        <div ref={set("pool")} className="nc-pool" aria-hidden="true" />
         <div ref={set("stream")} className="nc-stream" aria-hidden="true" />
         <div ref={set("bottle")} className="nc-bottle" aria-hidden="true">
           <img ref={set("bimg") as never} className="nc-body" alt="" />

@@ -36,7 +36,7 @@ export function Stand() {
     const start = () => setMounted(true);
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
-    // The crown push ends on black: the boutique fades up out of it.
+    // The crown push ends in gold: the boutique opens out of it, on the same crown on the counter wall.
     const off = onFrame(() => {
       const r = el.getBoundingClientRect();
       const run = r.height - window.innerHeight;

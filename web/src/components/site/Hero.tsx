@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { clamp, eio, eo, lerp, onFrame, pinProgress, reducedMotion, seg, inView } from "./engine";
 import { FILL, TURN, RATIO, preload, houseBottle } from "./bottle";
-import { filmTime, playOnce } from "./film";
+import { film, filmTime } from "./film";
 import { theme } from "./theme";
 
 /**
@@ -47,7 +47,7 @@ export function Hero() {
     preload(TURN.dark);
     preload(TURN.light);
     const canvas = r.current.film as unknown as HTMLVideoElement;
-    playOnce(canvas, "hero");
+    const heroFilm = film(canvas);
     const reduce = reducedMotion();
     let drag: { x: number; f: number } | null = null;
 
@@ -74,7 +74,11 @@ export function Hero() {
 
     const off = onFrame(() => {
       const el = root.current;
-      if (!el || !inView(el, 200)) return;
+      if (!el) return;
+      if (!inView(el, 0)) {
+        heroFilm(false);
+        if (!inView(el, 200)) return;
+      }
       const R = r.current;
       const p = pinProgress(el);
       const L = layout(window.innerWidth, window.innerHeight);
@@ -95,6 +99,7 @@ export function Hero() {
       canvas.style.transform = zoom > 1 ? `scale(${zoom.toFixed(4)})` : "";
       canvas.style.filter = dive > 0 ? `brightness(${(1 - dive).toFixed(3)}) blur(${(10 * dive).toFixed(1)}px)` : "";
       canvas.style.opacity = ((1 - dive) * (1 - light)).toFixed(3);
+      heroFilm(inView(el, 0) && dive < 0.98 && light < 0.98);
       R.dark!.style.opacity = (1 - light).toFixed(3);
       R.grad!.style.opacity = (1 - light).toFixed(3);
       el.dataset.tone = light > 0.6 ? "light" : "dark";
@@ -174,6 +179,7 @@ export function Hero() {
     });
     return () => {
       off();
+      heroFilm.dispose();
       bottle.removeEventListener("pointerdown", down);
       bottle.removeEventListener("pointermove", move);
       bottle.removeEventListener("pointerup", up);

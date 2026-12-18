@@ -19,6 +19,8 @@ test.describe("site", () => {
     await expect(row.locator(".hs-btn")).toHaveAttribute("aria-expanded", "true");
     await expect(row.locator(".hs-desc")).toContainText("cherry");
     await row.getByRole("button", { name: /Add to bag/ }).click();
+    await expect(page.locator(".v-dot")).toHaveText("1");
+    await page.locator(".v-menu").click();
     await expect(page.locator(".v-bagbtn")).toHaveText("Bag (1)");
   });
 
@@ -26,6 +28,7 @@ test.describe("site", () => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.locator(".v-menu").click();
     await page.getByRole("button", { name: "Switch to dark mode" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.reload();

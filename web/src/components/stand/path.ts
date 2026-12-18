@@ -22,6 +22,12 @@ const DIR = new Vector3(0, Math.sin(PITCH), -Math.cos(PITCH));
 const BACK_END = 0.66;
 const WALK_START = 0.72;
 
+/** The gold crown on the counter wall, above the MALIK'S lettering (centre, width in metres). */
+export const CROWN = { at: new Vector3(0.196, 3.065, -3.705), width: 0.8 };
+/** The move opens tight on the crown, the page's crown carried into the room, and pulls back to the sign. */
+const CROWN_EYE = new Vector3(CROWN.at.x, CROWN.at.y - 0.02, CROWN.at.z + 0.36);
+const CROWN_END = 0.09;
+
 export const STAND_CENTER = new Vector3(0, 0, -0.3);
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -34,9 +40,18 @@ const START_NARROW = START.clone().add(new Vector3(0, 0, 0.8));
 
 export function moveAt(s: number, p: Vector3, t: Vector3, narrow = false) {
   const a = narrow ? START_NARROW : START;
+  if (s < CROWN_END) {
+    // Off the crown: straight back and down until the whole sign is in view.
+    const c = smooth(s / CROWN_END);
+    p.lerpVectors(CROWN_EYE, a, c);
+    look.copy(CROWN.at).sub(p).normalize();
+    dir.copy(look).lerp(DIR, c).normalize();
+    t.copy(p).add(dir);
+    return;
+  }
   if (s <= WALK_START) {
     // Pull back and slope down: one curve (no corner where the level part meets the slope).
-    const v = smooth(clamp01((s - 0.03) / (BACK_END - 0.03)));
+    const v = smooth(clamp01((s - CROWN_END) / (BACK_END - CROWN_END)));
     const k0 = (1 - v) * (1 - v);
     const k1 = 2 * (1 - v) * v;
     const k2 = v * v;

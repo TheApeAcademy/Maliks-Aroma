@@ -67,7 +67,7 @@ export function Offer() {
     <section id="offer" className="of" data-tone="light" aria-labelledby="of-title">
       <div className="of-top v-mono"><span>The offer</span><span>44 oils · one price</span></div>
       <p className="of-price" aria-hidden="true">£30</p>
-      <img className="of-bottle" src={TURN.light[2]} alt="" aria-hidden="true" loading="lazy" />
+      <img className="of-bottle" src={TURN.dark[1]} alt="" aria-hidden="true" loading="lazy" />
       <i className="of-shadow" aria-hidden="true" />
       <h2 id="of-title" className="of-h">
         <span className="v-sr">£30. </span>Every oil. 12ml.<br /><em>Free UK delivery.</em>
@@ -144,7 +144,7 @@ export function Footer() {
   return (
     <footer className="ft" data-tone="dark">
       <a className="ft-invite" href="/story?explore">
-        <img src="/design/store-blur.jpg" alt="" loading="lazy" />
+        <img src="/design/boutique-real.jpg" alt="" loading="lazy" />
         <span className="v-mono ft-open">The 3D boutique · open day and night</span>
         <span className="ft-step">Step inside <em>the boutique.</em></span>
         <span className="ft-walk">Walk the store <span aria-hidden="true">→</span></span>
