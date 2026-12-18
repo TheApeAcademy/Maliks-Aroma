@@ -36,11 +36,25 @@ export function Stand() {
     const start = () => setMounted(true);
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
-    // The crown push ends in gold: the boutique opens out of it, on the same crown on the counter wall.
+    // The crown push hands over to the same crown on the counter wall.
     const off = onFrame(() => {
+      // From the end of the crown push until the boutique has opened: black and the crown, at the exact size the
+      // 3D crown on the counter wall is framed at. Only the background changes, then the camera pulls back.
+      const H = window.innerHeight;
       const r = el.getBoundingClientRect();
-      const run = r.height - window.innerHeight;
-      if (veil.current) veil.current.style.opacity = (1 - seg(run > 0 ? -r.top / run : 0, 0, 0.035)).toFixed(3);
+      const run = r.height - H;
+      const n = document.getElementById("notes");
+      let v = 0;
+      if (r.top > 0) {
+        if (n && r.top < H * 1.5) {
+          const nr = n.getBoundingClientRect();
+          v = seg(-nr.top / (nr.height - H), 0.985, 0.995);
+        }
+      } else v = 1 - seg(run > 0 ? -r.top / run : 1, 0.008, 0.03);
+      if (veil.current) {
+        veil.current.style.opacity = v.toFixed(3);
+        veil.current.style.visibility = v > 0.001 ? "visible" : "hidden";
+      }
     });
     return () => {
       window.removeEventListener("load", start);
@@ -68,7 +82,7 @@ export function Stand() {
         ) : (
           <div className="st-loading" role="status"><span>Opening the boutique</span></div>
         )}
-        <div ref={veil} className="st-veil" aria-hidden="true" />
+        <div ref={veil} className="st-veil" aria-hidden="true"><img src="/design/crown-flat.webp" alt="" /></div>
       </div>
     </section>
   );

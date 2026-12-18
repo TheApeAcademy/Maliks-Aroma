@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { clamp, eio, eo, lerp, onFrame, pinProgress, reducedMotion, seg, inView } from "./engine";
+import { clamp, eio, eo, holdScroll, lerp, onFrame, pinProgress, reducedMotion, seg, inView } from "./engine";
 import { FILL, TURN, RATIO, preload, houseBottle } from "./bottle";
 import { film, filmTime } from "./film";
 import { theme } from "./theme";
@@ -13,8 +13,8 @@ import { theme } from "./theme";
  *  scrolling straightens it to centre as the page turns porcelain: the house page.
  * Timings follow the design's renderVals (V3BottleMoment).
  */
-const FILM = { a: 0, b: 0.5 }; // film share of the scroll
-const INTRO = { a: 0.5, b: 0.84 }; // the bottle moment (t 0 → 1)
+const FILM = { a: 0, b: 0.04 }; // the film holds the page until it has played once, then scrolling starts the drip
+const INTRO = { a: 0.04, b: 0.84 }; // the bottle moment (t 0 → 1)
 const OUTRO = { a: 0.88, b: 1 }; // straighten into the house (s 0 → 1)
 
 type Layout = {
@@ -51,6 +51,25 @@ export function Hero() {
     const reduce = reducedMotion();
     let drag: { x: number; f: number } | null = null;
 
+    // The page holds on the film until the gold has flowed once (the first play), then the visitor can scroll.
+    const html = document.documentElement;
+    let played = reduce || window.scrollY > 10;
+    const hold = (on: boolean) => {
+      holdScroll(on);
+      html.style.overflow = on ? "hidden" : "";
+    };
+    if (!played) hold(true);
+    const started = performance.now();
+    let lastT = 0;
+    const release = () => {
+      if (played) return;
+      played = true;
+      hold(false);
+    };
+    // A chapter link or the bag still works while the film holds.
+    const onLink = (e: Event) => { if ((e.target as Element).closest?.("a, button")) release(); };
+    document.addEventListener("click", onLink, true);
+
     // Drag the bottle once it stands on the house page.
     const bottle = r.current.bottle!;
     const down = (e: PointerEvent) => {
@@ -85,27 +104,60 @@ export function Hero() {
       const lightMode = theme() === "light";
 
       // Film time (0–10 s), the bottle moment t, the straighten s.
-      const ft = reduce ? 10 : filmTime(canvas);
+      const now = filmTime(canvas);
+      if (!played) {
+        // Smooth scrolling may start after this section mounts: keep it held, and the page at the top.
+        holdScroll(true);
+        if (window.scrollY > 0) window.scrollTo(0, 0);
+        const d = canvas.duration || 14;
+        const wait = performance.now() - started;
+        // Done when it reaches the end or wraps; never stuck if the film cannot play.
+        if (now >= d - 0.25 || (lastT > d * 0.6 && now < lastT) || wait > 22000 || (wait > 5000 && now === 0)) release();
+        lastT = now;
+      }
+      const ft = reduce || played ? 10 : now;
       const t = reduce ? (p > FILM.b ? 1 : 0) : seg(p, INTRO.a, INTRO.b);
       const s = reduce ? (p >= OUTRO.a ? 1 : 0) : eio(seg(p, OUTRO.a, OUTRO.b));
       const light = lightMode ? seg(s, 0.3, 0.7) : 0;
 
       // --- the film, with the dive
-      const dive = eio(seg(t, 0, 0.12));
-      const zoom = 1 + 2.4 * dive;
+      // The film and the words go up with the page; the gold drips out of the wood into the bottle.
+      const away = eio(seg(t, 0, 0.26));
+      const dive = seg(t, 0.18, 0.34);
+      const zoom = 1;
       const fy = L.phone ? "30%" : "19%";
       canvas.style.objectPosition = `50% ${fy}`;
       canvas.style.transformOrigin = `50% ${fy}`;
-      canvas.style.transform = zoom > 1 ? `scale(${zoom.toFixed(4)})` : "";
-      canvas.style.filter = dive > 0 ? `brightness(${(1 - dive).toFixed(3)}) blur(${(10 * dive).toFixed(1)}px)` : "";
+      const shift = away * L.H * 0.85;
+      canvas.style.transform = zoom > 1 ? `scale(${zoom.toFixed(4)})` : shift > 0 ? `translateY(${(-shift).toFixed(1)}px)` : "";
+      canvas.style.filter = "";
       canvas.style.opacity = ((1 - dive) * (1 - light)).toFixed(3);
-      heroFilm(inView(el, 0) && dive < 0.98 && light < 0.98);
+      // At the top the film loops; once the visitor scrolls on, it rests on its last frame, the gold on the wood,
+      // which is where the drip comes from.
+      const atTop = t <= 0.001 || reduce;
+      heroFilm(inView(el, 0) && atTop && light < 0.98);
+      if (!atTop && canvas.readyState >= 2) {
+        const end = (canvas.duration || 10) - 0.15;
+        if (Math.abs(canvas.currentTime - end) > 0.05 && !canvas.seeking) canvas.currentTime = end;
+      }
       R.dark!.style.opacity = (1 - light).toFixed(3);
       R.grad!.style.opacity = (1 - light).toFixed(3);
       el.dataset.tone = light > 0.6 ? "light" : "dark";
 
+      // --- the drip: a bead gathers on the gold where it meets the wood's edge, falls, and pours into the bottle
+      const seamY = L.H * (L.phone ? 0.64 : 0.71) - shift;
+      const mouthY = L.land.top + (L.land.w / RATIO) * 0.2;
+      const gather = eo(seg(t, 0.05, 0.13)), fall = seg(t, 0.13, 0.19);
+      const dr = (L.phone ? 7 : 10) * (0.5 + 0.5 * gather);
+      const dropY = lerp(seamY + dr, mouthY, fall * fall);
+      R.drop!.style.cssText = `left:${(L.cx - dr).toFixed(1)}px;top:${(dropY - dr).toFixed(1)}px;width:${(2 * dr).toFixed(1)}px;height:${(2.5 * dr).toFixed(1)}px;opacity:${t > 0.05 && fall < 1 && !reduce ? 1 : 0}`;
+      const thin = seg(t, 0.4, 0.47);
+      const sw = (L.phone ? 5 : 7) * seg(t, 0.17, 0.2) * (1 - thin);
+      const sTop = Math.max(-20, lerp(Math.min(seamY + dr, mouthY), mouthY, thin));
+      R.pour!.style.cssText = `left:${(L.cx - sw / 2).toFixed(1)}px;top:${sTop.toFixed(1)}px;width:${sw.toFixed(1)}px;height:${Math.max(0, mouthY - sTop).toFixed(1)}px;opacity:${sw > 0.3 && !reduce ? 1 : 0}`;
+
       // --- the bottle
-      const fillU = seg(t, 0.1, 0.46), capU = seg(t, 0.46, 0.555), spinU = reduce ? 0 : seg(t, 0.66, 0.82);
+      const fillU = seg(t, 0.2, 0.46), capU = seg(t, 0.46, 0.555), spinU = reduce ? 0 : seg(t, 0.66, 0.82);
       const land = seg(t, 0.8, 0.88);
       const tiltI = -7 * eo(land) + 2.2 * Math.sin(Math.PI * land) * (1 - land);
       const BW = lerp(L.land.w, L.end.w, s), BH = BW / RATIO, top = lerp(L.land.top, L.end.top, s);
@@ -115,7 +167,7 @@ export function Hero() {
       b.style.height = BH + "px";
       b.style.left = L.cx - BW / 2 + "px";
       b.style.top = top + "px";
-      b.style.opacity = eo(seg(t, 0.08, 0.18)).toFixed(3);
+      b.style.opacity = eo(seg(t, 0.1, 0.17)).toFixed(3);
       b.style.transform = `translateY(${(-46 * (L.phone ? 0.6 : 1) * Math.sin(Math.PI * spinU)).toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
       const mb = Math.sin(Math.PI * spinU) * 2.2;
       b.style.filter = mb > 0.01 ? `blur(${mb.toFixed(2)}px)` : "";
@@ -158,6 +210,10 @@ export function Hero() {
       // --- the words
       const crafted = seg(ft, 0.8, 1.9), forW = seg(ft, 2.4, 3.4);
       R.crafted!.style.setProperty("--wipe", (crafted * 130 - 30).toFixed(1) + "%");
+      // "Crafted for" goes up with the film; "Presence." arrives later in its place.
+      const up = `0 ${(-shift).toFixed(1)}px`;
+      R.crafted!.style.translate = up;
+      R.for!.style.translate = up;
       R.for!.style.setProperty("--wipe", (forW * 130 - 30).toFixed(1) + "%");
       const pres = eo(seg(t, 0.86, 0.97));
       R.pres!.style.opacity = pres.toFixed(3);
@@ -175,10 +231,12 @@ export function Hero() {
       const sec = ft < 10 ? ft : 10 + 4 * t;
       R.time!.textContent = `00:${String(Math.floor(sec)).padStart(2, "0")} / 00:14`;
       R.track!.style.width = ((sec / 14) * 100).toFixed(1) + "%";
-      R.bar!.style.opacity = (1 - seg(t, 0.86, 0.95)).toFixed(3);
+      R.bar!.style.opacity = (1 - seg(t, 0, 0.12)).toFixed(3);
     });
     return () => {
       off();
+      document.removeEventListener("click", onLink, true);
+      if (!played) hold(false);
       heroFilm.dispose();
       bottle.removeEventListener("pointerdown", down);
       bottle.removeEventListener("pointermove", move);
@@ -207,6 +265,8 @@ export function Hero() {
           <span className="hx-l2">one</span><span className="hx-gap" /><em className="hx-r2">obsession.</em>
         </h2>
 
+        <i ref={set("pour")} className="hx-pour" aria-hidden="true" />
+        <i ref={set("drop")} className="hx-drop" aria-hidden="true" />
         <div ref={set("shelf")} className="hx-shelf" aria-hidden="true" />
         <div ref={set("reflWrap")} className="hx-refl" aria-hidden="true">
           <img ref={set("refl") as never} alt="" />

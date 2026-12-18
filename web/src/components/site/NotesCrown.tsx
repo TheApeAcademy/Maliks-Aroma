@@ -18,6 +18,8 @@ const FILM = { a: 0.2, b: 0.66 };
 const OUT = { a: 0.67, b: 0.75 };
 const PAGE = { a: 0.75, b: 0.79 };
 const PUSH = { a: 0.85, b: 1 };
+/** Share of the screen width the crown fills where the page hands over to the boutique (the 3D side uses the same). */
+export const CROWN_FILL = 0.97;
 const CROWN_RATIO = 944 / 693;
 
 export function NotesCrown() {
@@ -93,10 +95,15 @@ export function NotesCrown() {
       const ccx = W / 2, ccy = phone ? H * 0.26 : H * 0.27;
       const cIn = eo(seg(out, 0, 0.6));
       const pz = eio(seg(push, 0.05, 0.85));
-      const cScale = lerp(0.82, 1, cIn) * lerp(1, rm ? 1.3 : phone ? 22 : 16, pz);
+      // The push ends with the crown at exactly the size the boutique opens on (CROWN_FILL of the width).
+      const cScale = lerp(0.82, 1, cIn) * lerp(1, (CROWN_FILL * W) / CW, pz);
       const cy = lerp(ccy, H * 0.5, eio(seg(push, 0, 0.35)));
       const crown = R.crown!;
-      crown.style.cssText = `width:${CW}px;height:${CH}px;left:${ccx - CW / 2}px;top:${cy - CH / 2}px;opacity:${(cIn * (1 - seg(push, 0.8, 0.95))).toFixed(3)};filter:blur(${((1 - cIn) * 8 + pz * 3).toFixed(1)}px);transform:scale(${cScale.toFixed(4)});transform-origin:50% 58%`;
+      crown.style.cssText = `width:${CW}px;height:${CH}px;left:${ccx - CW / 2}px;top:${cy - CH / 2}px;opacity:${cIn.toFixed(3)};filter:${cIn < 1 ? `blur(${((1 - cIn) * 8).toFixed(1)}px)` : "none"};transform:scale(${cScale.toFixed(4)});transform-origin:50% 50%`;
+      // On the way in, the angled crown turns into the flat one on the counter wall.
+      const flat = seg(push, 0.25, 0.6);
+      R.crown3d!.style.opacity = (1 - flat).toFixed(3);
+      R.crownFlat!.style.opacity = flat.toFixed(3);
       const open = lightMode ? eio(seg(out, 0.45, 1)) : 0;
       const rad = Math.hypot(W, H) * open;
       R.porcelain!.style.clipPath = `circle(${rad.toFixed(0)}px at ${ccx}px ${ccy}px)`;
@@ -110,7 +117,7 @@ export function NotesCrown() {
       R.page!.style.translate = `0 ${((1 - page) * 30 - seg(push, 0, 0.2) * 40).toFixed(1)}px`;
       R.come!.style.opacity = (seg(push, 0.35, 0.55) * (1 - seg(push, 0.8, 0.95))).toFixed(3);
       R.come!.style.transform = `scale(${lerp(0.96, 1.04, seg(push, 0.35, 0.95)).toFixed(4)})`;
-      R.black!.style.opacity = seg(push, 0.82, 1).toFixed(3);
+      R.black!.style.opacity = "0";
     });
     return () => {
       off();
@@ -139,7 +146,8 @@ export function NotesCrown() {
 
         <div ref={set("porcelain")} className="nc-porcelain" aria-hidden="true" />
         <div ref={set("crown")} className="nc-crown" aria-hidden="true">
-          <img src="/design/crown-3d.png" alt="" />
+          <img ref={set("crown3d") as never} src="/design/crown-3d.png" alt="" />
+          <img ref={set("crownFlat") as never} className="nc-crown-flat" src="/design/crown-flat.webp" alt="" />
         </div>
         <div ref={set("page")} className="nc-page">
           <h2>

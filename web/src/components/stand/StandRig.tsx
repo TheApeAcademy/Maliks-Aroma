@@ -5,9 +5,8 @@ import { useEffect, useMemo, useRef } from "react";
 import { Box3, type Group, type Material, type Mesh, type Object3D, type PerspectiveCamera, Vector2, Vector3 } from "three";
 import { PRODUCTS } from "@/components/landing/catalogue";
 import { postState } from "@/components/story/state";
-import { moveAt, STAND_CENTER, standDepth, walkAt } from "./path";
-import { BOTTLE_URL, disposeBottle, malikBottle } from "./showcase";
-import { useGLTF } from "@react-three/drei";
+import { CROWN, crownView, moveAt, STAND_CENTER, standDepth, walkAt } from "./path";
+import { disposeBottle, slotBottle } from "./showcase";
 import { standEvents, standState, type StandOil } from "./state";
 
 const smoothstep = (a: number, b: number, x: number) => {
@@ -31,6 +30,13 @@ function isShown(o: Object3D) {
   const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as Material & { transmission?: number };
   return !(mat.transparent || (mat.transmission ?? 0) > 0);
 }
+/** Show or hide a stand bottle where it is drawn (the batched copy), not just its pick mesh. */
+function showOnStand(slot: Object3D, on: boolean) {
+  slot.traverse((o) => {
+    const b = o.userData.zbBatch as { bm: { setVisibleAt: (i: number, v: boolean) => void }; id: number } | undefined;
+    if (b) b.bm.setVisibleAt(b.id, on);
+  });
+}
 function slotOf(o: Object3D | null): Object3D | null {
   for (let q = o; q; q = q.parent) if (q.userData.zb_type === "product-slot") return q;
   return null;
@@ -45,8 +51,6 @@ export function StandRig() {
   const raycaster = useThree((s) => s.raycaster);
   const scene = useThree((s) => s.scene);
   const gl = useThree((s) => s.gl);
-  // The real Malik's bottle, shown up close when a bottle is tapped.
-  const bottleModel = useGLTF(BOTTLE_URL);
 
   // The stand's root (it turns as one piece) and its bottles, each given a real oil.
   const stand = useMemo(() => {
@@ -213,6 +217,9 @@ export function StandRig() {
 
     // One camera, one straight line: the scroll sets where on it we are. Tapping a bottle opens its
     // panel without moving the camera.
+    // Opening frame: the crown on the wall fills the same share of the width as the page's crown did (0.97).
+    const fovNow = camera.aspect < 1 ? Math.min(80, (2 * Math.atan(Math.tan((22 * Math.PI) / 180) / camera.aspect) * 180) / Math.PI) : 55;
+    crownView.d = CROWN.width / (0.97 * 2 * Math.tan((fovNow * Math.PI) / 360) * camera.aspect);
     moveAt(st.s, tmp.p, tmp.t, camera.aspect < 1);
     // Across the room everything is sharp; walking up to the stand, the store behind it falls out of focus.
     let focus = standDepth(tmp.p, tmp.t);
@@ -223,8 +230,8 @@ export function StandRig() {
     const want = st.focus ? stand.slots.find((o) => o.uuid === st.focus!.slot) ?? null : null;
     if (want && want !== sh.slot) {
       if (sh.pivot) disposeBottle(sh.pivot);
-      if (sh.slot) sh.slot.visible = true;
-      sh.pivot = malikBottle(bottleModel.scene, want);
+      if (sh.slot) showOnStand(sh.slot, true);
+      sh.pivot = slotBottle(want, st.turn);
       sh.slot = want;
       sh.t = 0;
       sh.drag = 0;
@@ -236,7 +243,7 @@ export function StandRig() {
     sh.t = reduce.current ? goal : sh.t + (goal - sh.t) * (1 - Math.exp(-step * 4.2));
     if (!want && sh.t < 0.01 && sh.pivot) {
       // Back on its branch: the real one shows again where the copy landed.
-      if (sh.slot) sh.slot.visible = true;
+      if (sh.slot) showOnStand(sh.slot, true);
       disposeBottle(sh.pivot);
       sh.pivot = null;
       sh.slot = null;
@@ -244,7 +251,7 @@ export function StandRig() {
     if (sh.pivot) {
       const e = sh.t;
       // The bottle itself leaves the branch: its place stays empty until it is put back.
-      if (sh.slot) sh.slot.visible = false;
+      if (sh.slot) showOnStand(sh.slot, false);
       // Where it goes: in front of the lens, left of centre (desktop) or above the sheet (phone).
       const D = 0.9;
       const visH = 2 * D * Math.tan(((camera.fov / 2) * Math.PI) / 180);
@@ -257,7 +264,7 @@ export function StandRig() {
         .addScaledVector(tmp.right, narrow ? 0 : -0.19 * visW)
         .addScaledVector(tmp.up, narrow ? 0.24 * visH : -0.01 * visH);
       // Grow: from its size on the stand to most of the screen's height.
-      const targetH = (narrow ? 0.28 : 0.62) * visH;
+      const targetH = (narrow ? 0.24 : 0.5) * visH;
       const k = 1 - Math.pow(1 - e, 3);
       sh.pivot.position.lerpVectors(sh.from, tmp.goal, k);
       // A lift arc on the way out, so it rises off the branch rather than sliding.
@@ -301,4 +308,4 @@ export function StandRig() {
   return null;
 }
 
-useGLTF.preload(BOTTLE_URL);
+

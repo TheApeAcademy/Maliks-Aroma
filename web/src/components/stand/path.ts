@@ -25,7 +25,10 @@ const WALK_START = 0.72;
 /** The gold crown on the counter wall, above the MALIK'S lettering (centre, width in metres). */
 export const CROWN = { at: new Vector3(0.196, 3.065, -3.705), width: 0.8 };
 /** The move opens tight on the crown, the page's crown carried into the room, and pulls back to the sign. */
-const CROWN_EYE = new Vector3(CROWN.at.x, CROWN.at.y - 0.02, CROWN.at.z + 0.36);
+const CROWN_FACE = CROWN.at.z + 0.02;
+const CROWN_EYE = new Vector3();
+/** How far the camera stands off the crown face so it fills CROWN_FILL of the width (set per frame by the rig). */
+export const crownView = { d: 0.6 };
 const CROWN_END = 0.09;
 
 export const STAND_CENTER = new Vector3(0, 0, -0.3);
@@ -42,7 +45,9 @@ export function moveAt(s: number, p: Vector3, t: Vector3, narrow = false) {
   const a = narrow ? START_NARROW : START;
   if (s < CROWN_END) {
     // Off the crown: straight back and down until the whole sign is in view.
-    const c = smooth(s / CROWN_END);
+    // Held square-on while the page's crown hands over, then off the crown.
+    const c = smooth(clamp01((s - 0.035) / (CROWN_END - 0.035)));
+    CROWN_EYE.set(CROWN.at.x, CROWN.at.y, CROWN_FACE + crownView.d);
     p.lerpVectors(CROWN_EYE, a, c);
     look.copy(CROWN.at).sub(p).normalize();
     dir.copy(look).lerp(DIR, c).normalize();
