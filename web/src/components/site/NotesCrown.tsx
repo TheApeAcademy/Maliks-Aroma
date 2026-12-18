@@ -20,7 +20,7 @@ const PAGE = { a: 0.75, b: 0.79 };
 const PUSH = { a: 0.85, b: 1 };
 /** Share of the screen width the crown fills where the page hands over to the boutique (the 3D side uses the same). */
 export const CROWN_FILL = 0.97;
-const CROWN_RATIO = 944 / 693;
+const CROWN_RATIO = 2096 / 1350; // the wall crown, rendered straight-on (its width is the image width)
 
 export function NotesCrown() {
   const root = useRef<HTMLElement>(null);
@@ -100,10 +100,7 @@ export function NotesCrown() {
       const cy = lerp(ccy, H * 0.5, eio(seg(push, 0, 0.35)));
       const crown = R.crown!;
       crown.style.cssText = `width:${CW}px;height:${CH}px;left:${ccx - CW / 2}px;top:${cy - CH / 2}px;opacity:${cIn.toFixed(3)};filter:${cIn < 1 ? `blur(${((1 - cIn) * 8).toFixed(1)}px)` : "none"};transform:scale(${cScale.toFixed(4)});transform-origin:50% 50%`;
-      // On the way in, the angled crown turns into the flat one on the counter wall.
-      const flat = seg(push, 0.25, 0.6);
-      R.crown3d!.style.opacity = (1 - flat).toFixed(3);
-      R.crownFlat!.style.opacity = flat.toFixed(3);
+
       const open = lightMode ? eio(seg(out, 0.45, 1)) : 0;
       const rad = Math.hypot(W, H) * open;
       R.porcelain!.style.clipPath = `circle(${rad.toFixed(0)}px at ${ccx}px ${ccy}px)`;
@@ -115,8 +112,6 @@ export function NotesCrown() {
       R.page!.style.opacity = pg.toFixed(3);
       R.page!.style.visibility = pg > 0.01 ? "visible" : "hidden";
       R.page!.style.translate = `0 ${((1 - page) * 30 - seg(push, 0, 0.2) * 40).toFixed(1)}px`;
-      R.come!.style.opacity = (seg(push, 0.35, 0.55) * (1 - seg(push, 0.8, 0.95))).toFixed(3);
-      R.come!.style.transform = `scale(${lerp(0.96, 1.04, seg(push, 0.35, 0.95)).toFixed(4)})`;
       R.black!.style.opacity = "0";
     });
     return () => {
@@ -146,8 +141,7 @@ export function NotesCrown() {
 
         <div ref={set("porcelain")} className="nc-porcelain" aria-hidden="true" />
         <div ref={set("crown")} className="nc-crown" aria-hidden="true">
-          <img ref={set("crown3d") as never} src="/design/crown-3d.png" alt="" />
-          <img ref={set("crownFlat") as never} className="nc-crown-flat" src="/design/crown-flat.webp" alt="" />
+          <img src="/design/crown-wall.webp" alt="" />
         </div>
         <div ref={set("page")} className="nc-page">
           <h2>
@@ -163,7 +157,6 @@ export function NotesCrown() {
           </dl>
           <p className="nc-hint" aria-hidden="true">Keep scrolling · the camera goes through the crown</p>
         </div>
-        <p ref={set("come") as never} className="nc-come" aria-hidden="true">Come inside.</p>
         <div ref={set("black")} className="nc-black" aria-hidden="true" />
         <svg className="v-grain" aria-hidden="true"><filter id="nc-g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch" /></filter><rect width="100%" height="100%" filter="url(#nc-g)" /></svg>
       </div>

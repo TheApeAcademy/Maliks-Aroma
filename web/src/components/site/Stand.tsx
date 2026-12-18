@@ -82,7 +82,7 @@ export function Stand() {
         ) : (
           <div className="st-loading" role="status"><span>Opening the boutique</span></div>
         )}
-        <div ref={veil} className="st-veil" aria-hidden="true"><img src="/design/crown-flat.webp" alt="" /></div>
+        <div ref={veil} className="st-veil" aria-hidden="true"><img src="/design/crown-wall.webp" alt="" /></div>
       </div>
     </section>
   );

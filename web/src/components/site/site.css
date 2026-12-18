@@ -85,10 +85,10 @@ html { background: var(--bg); }
 .hx { position: relative; height: 900vh; color: #f4f1ea; }
 .hx-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); }
 .hx-dark { position: absolute; inset: 0; background: #0a0907; }
-.hx-film { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; background: #0a0907; }
-.hx-grad { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0) 18%, rgba(10, 10, 10, 0) 70%, rgba(10, 10, 10, 0.85) 100%); pointer-events: none; }
+.hx-film { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; background: #0a0907; }
+.hx-grad { position: absolute; z-index: 5; inset: 0; background: linear-gradient(180deg, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0) 18%, rgba(10, 10, 10, 0) 70%, rgba(10, 10, 10, 0.85) 100%); pointer-events: none; }
 
-.hx-h1 { position: absolute; z-index: 3; inset: 0; margin: 0; font: 400 min(8.33vw, 13.3vh)/0.86 var(--serif); letter-spacing: -0.025em; color: #f4f1ea; pointer-events: none; }
+.hx-h1 { position: absolute; z-index: 6; inset: 0; margin: 0; font: 400 min(8.33vw, 13.3vh)/0.86 var(--serif); letter-spacing: -0.025em; color: #f4f1ea; pointer-events: none; }
 .hx-w { position: absolute; top: calc(50% - min(13.9vw, 22.2vh)); white-space: nowrap; }
 .hx-crafted { left: 3.9vw; }
 .hx-for { left: calc(3.9vw + 2.8em); }
@@ -679,6 +679,5 @@ html[data-bag="open"] { overflow: hidden; }
 .hx-drop { border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; box-shadow: 0 0 14px rgba(214, 150, 60, 0.45); }
 .hx-pour { border-radius: 999px; box-shadow: 0 0 16px rgba(214, 150, 60, 0.35); }
 .nc-crown { overflow: visible; }
-.nc-crown img.nc-crown-flat { position: absolute; left: 0; top: 50%; width: 100%; height: auto; transform: translateY(-50%); opacity: 0; }
 .st-veil { position: fixed; inset: 0; z-index: 40; background: #0b0909; pointer-events: none; opacity: 0; visibility: hidden; }
 .st-veil img { position: absolute; left: 50%; top: 50%; width: 97vw; height: auto; transform: translate(-50%, -50%); }

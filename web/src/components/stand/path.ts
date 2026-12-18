@@ -25,7 +25,8 @@ const WALK_START = 0.72;
 /** The gold crown on the counter wall, above the MALIK'S lettering (centre, width in metres). */
 export const CROWN = { at: new Vector3(0.196, 3.065, -3.705), width: 0.8 };
 /** The move opens tight on the crown, the page's crown carried into the room, and pulls back to the sign. */
-const CROWN_FACE = CROWN.at.z + 0.02;
+/** The crown face: its back sits on the wall, its front (depth plus bevel) stands out from it. */
+const CROWN_FACE = CROWN.at.z - 0.025 + (0.1 + 0.03) * (CROWN.width / 1.5528);
 const CROWN_EYE = new Vector3();
 /** How far the camera stands off the crown face so it fills CROWN_FILL of the width (set per frame by the rig). */
 export const crownView = { d: 0.6 };

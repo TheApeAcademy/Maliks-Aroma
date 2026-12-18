@@ -5,6 +5,7 @@ async function skipHold(page: Page) {
   await page.waitForFunction(() => (document.querySelector("video.hx-film") as HTMLVideoElement | null)?.readyState! >= 1);
   await page.evaluate(() => { const v = document.querySelector("video.hx-film") as HTMLVideoElement; v.currentTime = (v.duration || 10) - 0.05; });
   await page.waitForFunction(() => getComputedStyle(document.documentElement).overflow !== "hidden");
+  await page.waitForTimeout(6800); // the page carries itself through the pour
 }
 
 const seed = { "malik-gold": 2, "aurora-mist": 1 };

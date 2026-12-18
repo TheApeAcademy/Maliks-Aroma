@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { clamp, eio, eo, holdScroll, lerp, onFrame, pinProgress, reducedMotion, seg, inView } from "./engine";
+import { clamp, eio, eo, holdScroll, lerp, onFrame, scrollToY, yAt, pinProgress, reducedMotion, seg, inView } from "./engine";
 import { FILL, TURN, RATIO, preload, houseBottle } from "./bottle";
 import { film, filmTime } from "./film";
 import { theme } from "./theme";
@@ -64,10 +64,26 @@ export function Hero() {
     if (!played) hold(true);
     const started = performance.now();
     let lastT = 0;
-    const release = () => {
+    const release = (auto = false) => {
       if (played) return;
       played = true;
-      hold(false);
+      const el = root.current;
+      if (!auto || !el || reduce) {
+        hold(false);
+        return;
+      }
+      // The film has played through: the page carries itself on, the film rising away and its gold pouring into
+      // the bottle as the film's last shot. Scrolling stays off until the bottle is filled and capped.
+      scrollToY(yAt(el, INTRO.a + (INTRO.b - INTRO.a) * 0.56), {
+        duration: 6.2,
+        lock: true,
+        onComplete: () => {
+          hold(false);
+          // The page moved by itself: bring the bar back so the menu and bag are in reach.
+          const nav = document.querySelector<HTMLElement>(".v-nav");
+          if (nav) nav.dataset.hidden = "false";
+        },
+      });
     };
     // A chapter link or the bag still works while the film holds.
     const onLink = (e: Event) => { if ((e.target as Element).closest?.("a, button")) release(); };
@@ -115,7 +131,8 @@ export function Hero() {
         const d = canvas.duration || 14;
         const wait = performance.now() - started;
         // Done when it reaches the end or wraps; never stuck if the film cannot play.
-        if (now >= d - 0.2 || (lastT > d * 0.6 && now < lastT) || wait > 22000 || (wait > 5000 && now === 0)) release();
+        if (now >= d - 0.06 || canvas.ended || (lastT > d * 0.6 && now < lastT)) release(true);
+        else if (wait > 22000 || (wait > 5000 && now === 0)) release();
         lastT = now;
       }
       const ft = reduce || played ? 10 : now;
