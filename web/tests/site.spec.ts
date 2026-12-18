@@ -6,7 +6,7 @@ test.describe("site", () => {
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Crafted for Presence.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Forty-four oils, one obsession.");
     for (const id of ["presence", "house", "notes", "crown", "boutique", "stand"]) await expect(page.locator(`#${id}`)).toBeAttached();
     await expect(page.locator(".hs-row")).toHaveCount(8);
     expect(errors).toEqual([]);

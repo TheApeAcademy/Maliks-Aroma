@@ -84,8 +84,8 @@ html { background: var(--bg); }
 /* ---------- 00 Hero (and the top of the house) ---------- */
 .hx { position: relative; height: 900vh; color: #f4f1ea; }
 .hx-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); }
-.hx-dark { position: absolute; inset: 0; background: #0a0907; }
-.hx-grad { position: absolute; z-index: 5; inset: 0; background: linear-gradient(180deg, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0) 18%, rgba(10, 10, 10, 0) 70%, rgba(10, 10, 10, 0.85) 100%); pointer-events: none; }
+.hx-dark { position: absolute; inset: 0; background: #000; }
+.hx-grad { position: absolute; z-index: 5; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.85) 100%); pointer-events: none; }
 
 .hx-h1 { position: absolute; z-index: 6; inset: 0; margin: 0; font: 400 min(8.33vw, 13.3vh)/0.86 var(--serif); letter-spacing: -0.025em; color: #f4f1ea; pointer-events: none; }
 .hx-w { position: absolute; top: calc(50% - min(13.9vw, 22.2vh)); white-space: nowrap; }
@@ -97,6 +97,7 @@ html { background: var(--bg); }
   position: absolute; z-index: 3; left: 0; right: 0; top: calc(50% - min(10.4vw, 16.7vh)); margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) min(22.9vw, 36.7vh) minmax(0, 1fr);
   column-gap: min(4.9vw, 7.8vh); row-gap: 4px; font: 400 min(9.72vw, 15.6vh)/0.9 var(--serif); letter-spacing: -0.03em; color: var(--ink); opacity: 0; pointer-events: none;
 }
+.hx[data-tone="dark"] .hx-h2 { color: #f4f1ea; }
 .hx-l1, .hx-l2 { justify-self: end; }
 .hx-gap { display: block; }
 
