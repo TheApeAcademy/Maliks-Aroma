@@ -25,12 +25,12 @@ export function Checkout() {
         <div className="co-form">
           <h1 className="co-h">Checkout</h1>
           <p className="v-mono co-steps"><b>01 Contact</b> · 02 Delivery · 03 Payment</p>
-          <p className="co-note" role="note">Payments are not connected yet, so nothing on this page is sent or charged. To order today, complete it on <a href={SHOP}>maliksaroma.com</a>.</p>
+          <p className="co-note" role="note">Payments are not connected yet, so nothing on this page is sent or charged. To order today, use <a href={SHOP}>maliksaroma.com</a>. Your bag here does not carry over, so add the same oils there.</p>
           <div className="co-express">
             <button type="button" className="co-apple" disabled>Apple Pay</button>
             <button type="button" className="co-wa" disabled title="The WhatsApp link is still to come">Order on WhatsApp</button>
           </div>
-          <p className="v-mono co-or"><span>or pay by card</span></p>
+          <p className="v-mono co-or"><span>card payments, not active yet</span></p>
           <fieldset disabled>
             <legend>Contact</legend>
             <div className="co-row">
@@ -84,29 +84,10 @@ export function Checkout() {
             <div><dt>UK delivery</dt><dd>Free</dd></div>
             <div className="co-total"><dt>Total</dt><dd>£{total}</dd></div>
           </dl>
-          <a className="co-pay" href={SHOP}>Complete your order on maliksaroma.com <span aria-hidden="true">→</span></a>
-          <p className="co-small">Card payments open here once the shop&apos;s payment provider is connected.</p>
+          <a className="co-pay" href={SHOP}>Order these on maliksaroma.com <span aria-hidden="true">→</span></a>
+          <p className="co-small">Your bag does not carry over: add the same oils on the shop. Card payments open here once a payment provider is connected.</p>
         </aside>
       </main>
-    </div>
-  );
-}
-
-/** The order-confirmed screen, as designed. Shown here as a design preview: no order exists behind it. */
-export function Confirmed() {
-  return (
-    <div className="v cf" data-tone="dark">
-      <p className="v-mono cf-preview" role="note">Design preview · no order has been placed</p>
-      <div className="cf-text">
-        <p className="v-mono">Order confirmed</p>
-        <h1>Thank <em>you.</em></h1>
-        <p className="cf-p">Your oils are being prepared in our London atelier. We&apos;ll email your receipt, and message you when it ships.</p>
-        <div className="cf-act">
-          <a href="/" className="cf-home">Back to the house</a>
-          <a href="/#find" className="v-link">Find your next scent <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-      <img className="cf-bottle" src={TURN.dark[2]} alt="" />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { PRICE, bag, byId, useBag } from "./bag";
 import { TURN } from "./bottle";
+import { holdScroll } from "./engine";
 
 /** The bag: a drawer from the right on desktop, a sheet from the bottom on phones. Plus the site's toast. */
 export function BagDrawer() {
@@ -16,17 +17,23 @@ export function BagDrawer() {
       opener.current = document.activeElement;
       closeBtn.current?.focus();
       document.documentElement.dataset.bag = "open";
+      holdScroll(true);
     } else {
       delete document.documentElement.dataset.bag;
+      holdScroll(false);
       (opener.current as HTMLElement | null)?.focus?.();
     }
   }, [open]);
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => {
-      if (e.key === "Escape") bag.setOpen(false);
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        bag.setOpen(false);
+        return;
+      }
       if (e.key !== "Tab" || !panel.current) return;
-      const f = panel.current.querySelectorAll<HTMLElement>("button, a[href], input, textarea");
+      const f = panel.current.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled])");
       const first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
@@ -36,8 +43,8 @@ export function BagDrawer() {
         first.focus();
       }
     };
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
+    document.addEventListener("keydown", k, true);
+    return () => document.removeEventListener("keydown", k, true);
   }, [open]);
 
   const items = Object.entries(lines).map(([id, n]) => ({ p: byId(id)!, n })).filter((x) => x.p);
@@ -46,7 +53,7 @@ export function BagDrawer() {
   return (
     <>
       <div className="bg-scrim" data-open={open ? "true" : "false"} onClick={() => bag.setOpen(false)} aria-hidden="true" />
-      <div ref={panel} className="bg-panel" role="dialog" aria-modal="true" aria-labelledby="bg-title" data-open={open ? "true" : "false"} hidden={!open}>
+      <div ref={panel} className="bg-panel" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="bg-title" data-open={open ? "true" : "false"} hidden={!open}>
         <i className="bg-grip" aria-hidden="true" />
         <div className="bg-head">
           <h2 id="bg-title">Your bag <span className="v-mono">{count} {count === 1 ? "oil" : "oils"}</span></h2>

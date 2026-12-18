@@ -34,6 +34,11 @@ export function stopEngine() {
   lenis?.destroy();
   lenis = null;
 }
+/** Pause or resume smooth scrolling, e.g. while a modal is open. */
+export function holdScroll(on: boolean) {
+  if (on) lenis?.stop();
+  else lenis?.start();
+}
 export function onFrame(f: Frame) {
   frames.add(f);
   return () => {

@@ -650,3 +650,8 @@ html { background: var(--bg); }
 .cf-bottle { justify-self: center; height: min(80vh, 760px); width: auto; aspect-ratio: 506 / 1100; }
 @media (max-width: 719px) { .cf { grid-template-columns: 1fr; padding-top: 80px; } .cf-bottle { height: 46vh; order: -1; } }
 .co input, .co select, .co textarea { min-width: 0; width: 100%; box-sizing: border-box; }
+html[data-bag="open"] { overflow: hidden; }
+.bg-panel, .bg-lines { overscroll-behavior: contain; }
+@media (prefers-reduced-motion: reduce) {
+  .v *, .v *::before, .v *::after, .bg-scrim, .bg-panel, .bg-panel *, .v-toast-wrap * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

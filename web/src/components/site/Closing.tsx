@@ -134,7 +134,7 @@ export function Letters() {
   );
 }
 
-/** Footer: the 3D boutique invitation, then the crown, newsletter, links. The form sends nothing yet. */
+/** Footer: the 3D boutique invitation, then the crown, newsletter, links. The form sends nothing yet, and says so. */
 export function Footer() {
   const [done, setDone] = useState(false);
   const thanks = useRef<HTMLParagraphElement>(null);
@@ -157,7 +157,7 @@ export function Footer() {
         <form className="ft-news" onSubmit={(e) => { e.preventDefault(); setDone(true); }}>
           <label htmlFor="ft-email" className="ft-news-h">First to know when a new oil lands.</label>
           {done ? (
-            <p ref={thanks} tabIndex={-1} role="status" className="ft-thanks">You&apos;re on the list.</p>
+            <p ref={thanks} tabIndex={-1} role="status" className="ft-thanks">Sign-ups open soon. Your email was not saved, so please check back.</p>
           ) : (
             <div className="ft-field">
               <input id="ft-email" type="email" required placeholder="Your email" autoComplete="email" />

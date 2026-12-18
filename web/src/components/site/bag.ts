@@ -20,6 +20,7 @@ function emit() {
   snap = { lines, open, toast, gift, count };
   try {
     localStorage.setItem("ma-bag", JSON.stringify(lines));
+    localStorage.setItem("ma-gift", JSON.stringify(gift));
   } catch {}
   subs.forEach((f) => f());
 }
@@ -29,6 +30,8 @@ function boot() {
   try {
     const v = JSON.parse(localStorage.getItem("ma-bag") || "{}");
     if (v && typeof v === "object") for (const [k, n] of Object.entries(v)) if (PRODUCTS.some((p) => p.id === k) && typeof n === "number" && n > 0) lines[k] = Math.min(9, Math.floor(n));
+    const g = JSON.parse(localStorage.getItem("ma-gift") || "{}");
+    if (g && typeof g === "object") gift = { on: g.on === true, note: typeof g.note === "string" ? g.note.slice(0, 300) : "" };
   } catch {}
   emit();
 }

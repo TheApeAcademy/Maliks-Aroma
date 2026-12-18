@@ -28,6 +28,21 @@ export function NotesCrown() {
     r.current[k] = el;
   };
   const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    // Any hand on the page stops the autoplay, so the button never sticks on Pause.
+    const stop = () => {
+      scrollToY(window.scrollY, { immediate: true });
+      setPlaying(false);
+    };
+    const opts = { passive: true } as const;
+    window.addEventListener("wheel", stop, opts);
+    window.addEventListener("touchstart", stop, opts);
+    return () => {
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+    };
+  }, [playing]);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -56,7 +71,8 @@ export function NotesCrown() {
       // --- in: the bottle grows; its oil becomes the film
       const grow = eio(seg(pin, 0.05, 0.85));
       const BW0 = phone ? 118 * Math.min(W / 390, H / 844) : 396 * k;
-      const BW = BW0 * lerp(1, phone ? 9 : 6.5, grow);
+      const rm = reducedMotion();
+      const BW = BW0 * lerp(1, rm ? 1.4 : phone ? 9 : 6.5, grow);
       const BH = BW / RATIO;
       const b = R.bottle!;
       const by = lerp(H * 0.5, H * 0.18, grow); // the point of the bottle kept on screen moves up into the oil
@@ -133,7 +149,7 @@ export function NotesCrown() {
       const ccx = W / 2, ccy = phone ? H * 0.26 : H * 0.27;
       const cIn = eo(seg(out, 0, 0.6));
       const pz = eio(seg(push, 0.05, 0.85));
-      const cScale = lerp(0.82, 1, cIn) * lerp(1, phone ? 22 : 16, pz);
+      const cScale = lerp(0.82, 1, cIn) * lerp(1, rm ? 1.3 : phone ? 22 : 16, pz);
       const cy = lerp(ccy, H * 0.5, eio(seg(push, 0, 0.35)));
       const crown = R.crown!;
       crown.style.cssText = `width:${CW}px;height:${CH}px;left:${ccx - CW / 2}px;top:${cy - CH / 2}px;opacity:${(cIn * (1 - seg(push, 0.8, 0.95))).toFixed(3)};filter:blur(${((1 - cIn) * 8 + pz * 3).toFixed(1)}px);transform:scale(${cScale.toFixed(4)});transform-origin:50% 58%`;
