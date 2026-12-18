@@ -43,7 +43,6 @@ export function Hero() {
     preload(TURN.dark);
     preload(TURN.light);
     const reduce = reducedMotion();
-    const started = performance.now();
     let drag: { x: number; f: number } | null = null;
 
     // Drag the bottle once it stands on the house page.
@@ -76,8 +75,7 @@ export function Hero() {
       const L = layout(window.innerWidth, window.innerHeight);
       const lightMode = theme() === "light";
 
-      // The words write themselves in on arrival; scroll drives the bottle moment t and the straighten s.
-      const ft = reduce ? 10 : (performance.now() - started) / 1000;
+      // Scroll drives the bottle moment t and the straighten s.
       const t = reduce ? (p > 0.02 ? 1 : 0) : seg(p, INTRO.a, INTRO.b);
       const s = reduce ? (p >= OUTRO.a ? 1 : 0) : eio(seg(p, OUTRO.a, OUTRO.b));
       const light = lightMode ? seg(s, 0.3, 0.7) : 0;
@@ -143,24 +141,10 @@ export function Hero() {
       sh.style.cssText = `left:${L.cx - BW * 0.42}px;top:${top + BH * 0.955 - 23}px;width:${BW * 0.84}px;opacity:${Math.max(land, s).toFixed(3)};--sh:${light > 0.5 ? "rgba(60,45,30,.35)" : "rgba(0,0,0,.8)"}`;
       R.smoke!.style.cssText = `left:${L.cx - 90 - tilt * 3}px;top:${top - 150}px;opacity:${(reduce ? 0 : seg(t, 0.88, 1) * (1 - seg(s, 0, 0.2))).toFixed(3)}`;
 
-      // --- the words
-      const crafted = seg(ft, 0.8, 1.9), forW = seg(ft, 2.4, 3.4);
-      R.crafted!.style.setProperty("--wipe", (crafted * 130 - 30).toFixed(1) + "%");
-      R.for!.style.setProperty("--wipe", (forW * 130 - 30).toFixed(1) + "%");
-      const pres = eo(seg(t, 0.86, 0.97));
-      R.pres!.style.opacity = pres.toFixed(3);
-      R.pres!.style.translate = `0 ${(24 * (1 - pres)).toFixed(1)}px`;
-      R.h1!.style.opacity = (1 - seg(s, 0, 0.3)).toFixed(3);
-      const sub = eo(seg(t, 0.88, 1)) * (1 - seg(s, 0, 0.25));
-      R.sub!.style.opacity = sub.toFixed(3);
-      R.cta!.style.opacity = sub.toFixed(3);
-      R.cta!.style.visibility = sub > 0.05 ? "visible" : "hidden";
-      const house = eo(seg(s, 0.55, 0.95));
-      R.h2!.style.opacity = house.toFixed(3);
-      R.h2!.style.translate = `0 ${(30 * (1 - house)).toFixed(1)}px`;
-
-      // --- the scroll hint
-      R.bar!.style.opacity = (1 - seg(t, 0, 0.08)).toFixed(3);
+      // --- the only words: they arrive once the bottle has filled, capped and landed, and stay into the house.
+      const words = reduce ? (t > 0 ? 1 : 0) : eo(seg(t, 0.86, 0.98));
+      R.h2!.style.opacity = words.toFixed(3);
+      R.h2!.style.translate = `0 ${(30 * (1 - words)).toFixed(1)}px`;
     });
     return () => {
       off();
@@ -172,20 +156,15 @@ export function Hero() {
   }, []);
 
   return (
-    <section id="presence" ref={root} className="hx" data-tone="dark" data-chapter="presence" aria-label="Crafted for Presence">
+    <section id="presence" ref={root} className="hx" data-tone="dark" data-chapter="presence" aria-label="Forty-four oils, one obsession">
       <div className="hx-stage">
         <div ref={set("dark")} className="hx-dark" aria-hidden="true" />
         <div ref={set("grad")} className="hx-grad" aria-hidden="true" />
 
-        <h1 ref={set("h1")} className="hx-h1" aria-label="Crafted for Presence.">
-          <span ref={set("crafted")} className="hx-w hx-crafted">Crafted</span>{" "}
-          <span ref={set("for")} className="hx-w hx-for"><em>for</em></span>{" "}
-          <span ref={set("pres")} className="hx-w hx-pres">Presence.</span>
-        </h1>
-        <h2 ref={set("h2")} className="hx-h2" aria-label="Forty-four oils, one obsession.">
+        <h1 ref={set("h2")} className="hx-h2" aria-label="Forty-four oils, one obsession.">
           <span className="hx-l1">Forty-four</span><span className="hx-gap" /><span className="hx-r1">oils,</span>
           <span className="hx-l2">one</span><span className="hx-gap" /><em className="hx-r2">obsession.</em>
-        </h2>
+        </h1>
 
         <div ref={set("shelf")} className="hx-shelf" aria-hidden="true" />
         <div ref={set("reflWrap")} className="hx-refl" aria-hidden="true">
@@ -201,18 +180,6 @@ export function Hero() {
           <span /><span />
         </div>
 
-        <p ref={set("sub") as never} className="hx-sub">
-          Concentrated 12ml oud oils from our London atelier.<span className="v-hide-s"> Long lasting, gift-ready, unmistakably yours.</span>
-        </p>
-        <div ref={set("cta")} className="hx-cta">
-          <a href="#house" className="v-link">Shop the oils <span aria-hidden="true">→</span></a>
-          <a href="/story?explore" className="v-link v-link-soft">Enter the 3D boutique <span aria-hidden="true">→</span></a>
-        </div>
-
-        <div ref={set("bar")} className="hx-bar" aria-hidden="true">
-          <span>Scroll</span>
-        </div>
-        <p className="hx-tag" aria-hidden="true">London · Oud oils</p>
         <svg className="v-grain" aria-hidden="true"><filter id="hx-g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch" /></filter><rect width="100%" height="100%" filter="url(#hx-g)" /></svg>
       </div>
     </section>
