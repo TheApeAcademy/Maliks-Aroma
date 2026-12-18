@@ -128,6 +128,7 @@ export function Landing() {
           <a className="ma-lab" href="#families">Families</a>
           <a className="ma-lab" href="#finder">Find your scent</a>
           <a className="ma-lab" href="#house">The house</a>
+          <a className="ma-btn ma-btn-ghost ma-bag" href="/story">3D boutique</a>
           <a className="ma-btn ma-btn-gold ma-bag" href="#stand" aria-label={`Bag, ${bag} items`}>Bag · {bag}</a>
         </nav>
       </header>
@@ -219,6 +220,7 @@ export function Landing() {
             <div>
               <p className="ma-lab" style={{ color: "rgba(217,181,111,.85)" }}>Live 3D · the stand</p>
               <p className="ma-film-note">Drag to spin, tap a bottle to open it. The row below stands in for now.</p>
+              <a className="ma-btn ma-btn-ghost" href="/story" style={{ marginTop: 24 }}>Walk the 3D boutique</a>
             </div>
           </div>
           <div className="ma-shelf" role="group" aria-label="Choose an oil">
@@ -403,6 +405,7 @@ export function Landing() {
             <a className="ma-lab" href="#scents">Scents</a>
             <a className="ma-lab" href="#families">Families</a>
             <a className="ma-lab" href="#finder">Find your scent</a>
+            <a className="ma-lab" href="/story">3D boutique</a>
             <a className="ma-lab" href="https://www.instagram.com/maliksaroma" target="_blank" rel="noreferrer">Instagram</a>
           </nav>
         </div>

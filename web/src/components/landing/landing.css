@@ -39,7 +39,7 @@
 .ma-links a.ma-lab:hover { color: var(--gold-hi); }
 .ma-bag { min-height: 44px; padding: 0 22px; }
 .ma-brand span, .ma-bag { white-space: nowrap; }
-@media (max-width: 860px) { .ma-links a.ma-lab { display: none; } .ma-brand span { font-size: 16px; } .ma-brand img { width: 36px; height: 33px; } .ma-bag { padding: 0 16px; } }
+@media (max-width: 860px) { .ma-links a.ma-lab, .ma-links .ma-btn-ghost { display: none; } .ma-brand span { font-size: 16px; } .ma-brand img { width: 36px; height: 33px; } .ma-bag { padding: 0 16px; } }
 @media (max-width: 640px) { .ma-film-tag .ma-film-note { display: none; } .ma-hero .ma-film-tag { top: 92px; } }
 
 /* film slots: footage is scrubbed by scroll here later */
