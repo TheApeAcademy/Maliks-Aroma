@@ -5,7 +5,6 @@ import { PRODUCTS, type Family } from "@/components/landing/catalogue";
 import { bag } from "./bag";
 import { TURN } from "./bottle";
 import { atStand } from "./standLink";
-import { useTheme } from "./theme";
 
 /** The six families. Switching family changes the whole world: colour, the ingredient behind, the bottle's render. */
 export const FAMILIES: { name: Family; line: string; bg: string; ink: string; muted: string; world: string | null; light: boolean }[] = [
@@ -21,12 +20,8 @@ export const oilsOf = (f: Family) => PRODUCTS.filter((p) => p.family === f);
 export function Families() {
   const [f, setF] = useState(0);
   const [o, setO] = useState(0);
-  const mode = useTheme();
-  // Signature Oud sits on a flat page that follows the site mode: pure black, or white.
-  const base = FAMILIES[f];
-  const fam = base.name !== "Signature Oud" ? base : mode === "light"
-    ? { ...base, bg: "#ffffff", ink: "#141414", muted: "rgba(20,20,20,.64)", light: true }
-    : { ...base, bg: "#000000", ink: "#f4f1ea", muted: "rgba(244,241,234,.66)", light: false };
+  // Every family sits on the same fixed black ground; only the copy and the bottle change.
+  const fam = { ...FAMILIES[f], bg: "#000000", ink: "#f4f1ea", muted: "rgba(244,241,234,.66)", light: false };
   const oils = oilsOf(fam.name);
   const sel = oils[Math.min(o, oils.length - 1)];
   const target = (f * 5 + o * 3) % 24;
@@ -61,7 +56,7 @@ export function Families() {
   }, [f]);
 
   return (
-    <section id="families" className="fm" data-chapter="families" data-tone={fam.light ? "light" : "dark"} style={{ background: fam.bg, color: fam.ink, ["--fm-muted" as string]: fam.muted, ["--fm-hair" as string]: fam.light ? "rgba(20,20,18,.16)" : "rgba(244,241,234,.18)" }} aria-labelledby="fm-title">
+    <section id="families" className="fm" data-chapter="families" data-tone="dark" data-ground="black" style={{ background: fam.bg, color: fam.ink, ["--fm-muted" as string]: fam.muted, ["--fm-hair" as string]: fam.light ? "rgba(20,20,18,.16)" : "rgba(244,241,234,.18)" }} aria-labelledby="fm-title">
       {FAMILIES.filter((x) => x.world).map((x) => (
         <img key={x.name} src={x.world!} alt="" aria-hidden="true" className="fm-world" style={{ opacity: x === fam ? 0.92 : 0 }} loading="lazy" />
       ))}

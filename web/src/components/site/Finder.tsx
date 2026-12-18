@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { bag } from "./bag";
 import { TURN } from "./bottle";
 import { FAMILIES, oilsOf } from "./Families";
-import { useTheme } from "./theme";
 
 const MOODS = [["Pure oud", "Classic, resinous, regal"], ["Sweet and warm", "Vanilla, caramel, amber"], ["Dark and smoky", "Leather, tobacco, night"], ["Floral", "Rose, jasmine, lily"], ["Fresh and bright", "Citrus, fruit, daylight"], ["Soft and clean", "Musk, iris, powder"]];
 const WHEN = [["By day", "Work, errands, lunch"], ["After dark", "Dinner, events, date night"], ["Every day", "A signature you never skip"]];
@@ -18,7 +17,6 @@ export function Finder() {
   const [added, setAdded] = useState(false);
   const head = useRef<HTMLHeadingElement>(null);
   const prev = useRef(0);
-  const mode = useTheme();
 
   useEffect(() => {
     if (prev.current === step) return;
@@ -38,7 +36,7 @@ export function Finder() {
   };
 
   return (
-    <section id="find" className="fd" data-chapter="find" data-tone={mode} aria-labelledby="fd-q">
+    <section id="find" className="fd" data-chapter="find" data-tone="dark" data-ground="black" aria-labelledby="fd-q">
       <div className="fd-left">
         <p className="v-mono fd-kick">Find your scent</p>
         <p className="fd-title">Three questions.<br /><em>Three oils.</em></p>
@@ -77,7 +75,7 @@ export function Finder() {
             <ul className="fd-res">
               {res.map((p, i) => (
                 <li key={p.id + i}>
-                  <img src={(mode === "dark" ? TURN.dark : TURN.light)[(i * 8 + 2) % 24]} alt="" loading="lazy" />
+                  <img src={TURN.dark[(i * 8 + 2) % 24]} alt="" loading="lazy" />
                   <p className="fd-rname">{p.name}</p>
                   <p className="fd-rprof">{p.profile}</p>
                   <p className="v-mono fd-rprice">£30 · 12ml</p>

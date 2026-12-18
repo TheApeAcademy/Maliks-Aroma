@@ -74,7 +74,7 @@ export function Stand() {
   }, []);
 
   return (
-    <section ref={section} id="boutique" className="st st-embed" data-tone="dark" aria-label="The boutique and the stand">
+    <section ref={section} id="boutique" className="st st-embed" data-tone="dark" data-ground="black" aria-label="The boutique and the stand">
       <div className="st-mark-b" data-chapter="boutique" aria-hidden="true" />
       <div id="stand" className="st-mark-s" data-chapter="stand" aria-hidden="true" />
       <div className="st-pin">

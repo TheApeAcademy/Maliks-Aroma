@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TURN } from "./bottle";
-import { useTheme } from "./theme";
 
-/** 08 Why oil: "Less is luxury." on a flat page that follows the site mode. */
+/** 08 Why oil: "Less is luxury." on a flat white ground. */
 export function WhyOil() {
   return (
-    <section id="why" className="wo" data-chapter="why" data-tone={useTheme() === "light" ? "light" : "dark"} aria-labelledby="wo-title">
+    <section id="why" className="wo" data-chapter="why" data-tone="light" data-ground="white" aria-labelledby="wo-title">
       <p className="v-mono wo-kick">Why oil</p>
       <h2 id="wo-title" className="wo-h">Less is <em>luxury.</em></h2>
       <p className="wo-lede">Oil sits close to the skin and keeps unfolding. An alcohol-free feel. One or two drops carry the whole day.</p>
@@ -33,9 +32,8 @@ export function WhyOil() {
 
 /** 09 The house: the founder story. No portrait yet, so the frame stays in place. */
 export function Story() {
-  const mode = useTheme();
   return (
-    <section id="story" className="sy" data-chapter="story" data-tone={mode} aria-labelledby="sy-title">
+    <section id="story" className="sy" data-chapter="story" data-tone="dark" data-ground="black" aria-labelledby="sy-title">
       <figure className="sy-portrait">
         <div className="sy-frame" role="img" aria-label="Portrait of Malik, to come">
           <span className="v-mono">Portrait of Malik</span>
@@ -63,7 +61,7 @@ export function Story() {
 /** The offer: £30 set huge, the light bottle standing in front of it. */
 export function Offer() {
   return (
-    <section id="offer" className="of" data-tone="light" aria-labelledby="of-title">
+    <section id="offer" className="of" data-tone="light" data-ground="white" aria-labelledby="of-title">
       <div className="of-top v-mono"><span>The offer</span><span>44 oils · one price</span></div>
       <p className="of-price" aria-hidden="true">£30</p>
       <img className="of-bottle" src={TURN.dark[1]} alt="" aria-hidden="true" loading="lazy" />
@@ -94,7 +92,7 @@ export function Letters() {
   const r = LETTERS[i];
   const go = (d: number) => setI((v) => (v + d + LETTERS.length) % LETTERS.length);
   return (
-    <section id="letters" className="lt" data-chapter="letters" data-tone="dark" aria-labelledby="lt-title" aria-roledescription="carousel">
+    <section id="letters" className="lt" data-chapter="letters" data-tone="light" data-ground="white" aria-labelledby="lt-title" aria-roledescription="carousel">
       <div className="lt-top v-mono"><span>10 · Letters</span><span>From maliksaroma.com</span></div>
       <h2 id="lt-title" className="lt-h">Words from those<br /><em>who wear it.</em></h2>
       <figure
@@ -141,7 +139,7 @@ export function Footer() {
     if (done) thanks.current?.focus();
   }, [done]);
   return (
-    <footer className="ft" data-tone="dark">
+    <footer className="ft" data-tone="dark" data-ground="black">
       <a className="ft-invite" href="/story?explore">
         <img src="/design/boutique-real.jpg" alt="" loading="lazy" />
         <span className="v-mono ft-open">The 3D boutique · open day and night</span>

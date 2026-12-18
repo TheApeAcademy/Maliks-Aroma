@@ -1,24 +1,20 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { eio, eo, lerp, onFrame, pinProgress, reducedMotion, seg, inView } from "./engine";
-import { TURN, RATIO, houseBottle } from "./bottle";
-import { theme } from "./theme";
+import { eio, eo, lerp, onFrame, pinProgress, seg, inView } from "./engine";
 
 /**
- * 02 Notes and 03 Crown, one pinned stage:
- *  in: the house bottle glides to the top left, its cap lifts off, it tips and pours a honey-gold stream,
- *      and the gold pours out into the dark;
- *  out: on the last near-black frame the dust settles into the crown (light mode: the dark opens to porcelain);
- *  the crown page; then the camera pushes through the crown, into the boutique.
+ * 02 The crown comes down, one pinned stage. The nav's crown mark leaves the nav (the wordmark stays), travels down
+ * on a curve and grows to the centre; the crown page; then the camera pushes through the crown, into the boutique.
+ * Scrolling back sends it home. The bottle waits in the dock throughout.
  */
-const IN = { a: 0, b: 0.36 };
-const OUT = { a: 0.4, b: 0.545 };
-const PAGE = { a: 0.545, b: 0.62 };
-const PUSH = { a: 0.73, b: 1 };
+const DESC = { a: 0.04, b: 0.34 };
+const PAGE = { a: 0.34, b: 0.46 };
+const PUSH = { a: 0.62, b: 1 };
 /** Share of the screen width the crown fills where the page hands over to the boutique (the 3D side uses the same). */
 export const CROWN_FILL = 0.97;
 const CROWN_RATIO = 2096 / 1350; // the wall crown, rendered straight-on (its width is the image width)
+const MARK_RATIO = 188 / 171; // the nav's crown mark
 
 export function NotesCrown() {
   const root = useRef<HTMLElement>(null);
@@ -28,98 +24,72 @@ export function NotesCrown() {
   };
 
   useEffect(() => {
+    let away = false;
+    const navMark = () => document.querySelector<HTMLElement>(".v-crown img");
     const off = onFrame(() => {
       const el = root.current;
       if (!el) return;
-      if (!inView(el, 0)) return;
+      if (!inView(el, 0)) {
+        if (away) {
+          const m = navMark();
+          if (m) m.style.opacity = "";
+          away = false;
+        }
+        return;
+      }
       const R = r.current;
       const W = window.innerWidth, H = window.innerHeight, phone = W < 720;
-      const k = Math.min(W / 1440, H / 900);
       const p = pinProgress(el);
-      const lightMode = theme() === "light";
-
-      const pin = seg(p, IN.a, IN.b);
-      const out = seg(p, OUT.a, OUT.b);
+      const f = eio(seg(p, DESC.a, DESC.b));
       const page = eo(seg(p, PAGE.a, PAGE.b));
       const push = seg(p, PUSH.a, PUSH.b);
 
-      // --- in: the bottle glides top left, uncaps, tips and pours; then the crown
-      const rm = reducedMotion();
-      const BW0 = phone ? 118 * Math.min(W / 390, H / 844) : 396 * k;
-      const rise = eo(seg(pin, 0, 0.08));
-      const mv = eio(seg(pin, 0.06, 0.34));
-      const BW = BW0 * lerp(1, phone ? 1.6 : 1.05, mv);
-      const BH = BW / RATIO;
-      const cx = lerp(W / 2, phone ? W * 0.36 : W * 0.3, mv);
-      const by = lerp(H * 0.5, phone ? H * 0.22 : H * 0.3, mv);
-      const capU = eo(seg(pin, 0.28, 0.4));
-      const tiltU = eio(seg(pin, 0.34, 0.5));
-      const ang = 118 * tiltU + (rm ? 0 : 4 * Math.sin(Math.PI * seg(pin, 0.5, 0.86)));
-      const b = R.bottle!;
-      b.style.cssText = `width:${BW}px;height:${BH}px;left:${cx - BW / 2}px;top:${by - BH / 2}px;opacity:${(1 - seg(pin, 0.86, 0.97)).toFixed(3)};transform:translateY(${((1 - rise) * 30).toFixed(1)}vh) rotate(${ang.toFixed(2)}deg)`;
-      R.bcap!.style.transform = `translateY(${(-capU * BH * 0.3).toFixed(1)}px) rotate(${(-28 * capU).toFixed(1)}deg)`;
-      R.bcap!.style.opacity = (1 - seg(capU, 0.35, 1)).toFixed(3);
-      // The open neck (a quarter of the bottle above its centre), turned with the bottle.
-      const th = (ang * Math.PI) / 180, d = BH * 0.25;
-      const mx = cx + d * Math.sin(th), my = by - d * Math.cos(th);
-      const head = eo(seg(pin, 0.47, 0.58)), thin = seg(pin, 0.78, 0.88);
-      const sw = BW * 0.075 * seg(pin, 0.46, 0.5) * (1 - thin);
-      const st = R.stream!;
-      st.style.cssText = `left:${(mx - sw / 2).toFixed(1)}px;top:${(my + thin * (H - my)).toFixed(1)}px;width:${sw.toFixed(1)}px;height:${(head * (H - my + 40) * (1 - thin)).toFixed(1)}px;opacity:${sw > 0.3 ? 1 : 0}`;
-      const src = (lightMode ? TURN.light : TURN.dark)[houseBottle.f];
-      const bi = R.bimg as HTMLImageElement;
-      if (bi.getAttribute("src") !== src) {
-        bi.src = src;
-        (R.bcap as HTMLImageElement).src = src;
-      }
-      const dk = seg(pin, 0.1, 0.4);
-      R.dark!.style.opacity = (p < OUT.a ? dk : 1).toFixed(3);
-
-      // --- out: the dust becomes the crown; light mode opens to porcelain from the crown
-      const CW = phone ? Math.min(W * 0.78, 330) : Math.min(560 * k, W * 0.42);
-      const CH = CW / CROWN_RATIO;
-      const ccx = W / 2, ccy = phone ? H * 0.26 : H * 0.27;
-      const cIn = eo(seg(out, 0, 0.6));
+      // --- the crown leaves the nav and comes down on a curve
+      const m = navMark();
+      const mr = m?.getBoundingClientRect();
+      const x0 = mr && mr.width ? mr.left + mr.width / 2 : W / 2;
+      const y0 = mr && mr.width ? mr.top + mr.height / 2 : 40;
+      const w0 = mr && mr.width ? mr.width : phone ? 38 : 52;
+      const CW = phone ? W * 0.6 : W * 0.35;
+      const ccx = W / 2, ccy = phone ? H * 0.3 : H * 0.3;
+      if (m) m.style.opacity = f > 0.001 ? "0" : "";
+      away = f > 0.001;
+      const ratio = lerp(MARK_RATIO, CROWN_RATIO, seg(f, 0.4, 1));
+      const w = lerp(w0, CW, f);
+      const x = lerp(x0, ccx, f) + Math.sin(Math.PI * f) * W * (phone ? 0.12 : 0.08);
+      const y = lerp(y0, ccy, eo(f));
+      // the push ends with the crown at exactly the size the boutique opens on (CROWN_FILL of the width)
       const pz = eio(seg(push, 0.05, 0.85));
-      // The push ends with the crown at exactly the size the boutique opens on (CROWN_FILL of the width).
-      const cScale = lerp(0.82, 1, cIn) * lerp(1, (CROWN_FILL * W) / CW, pz);
-      const cy = lerp(ccy, H * 0.5, eio(seg(push, 0, 0.35)));
+      const scale = lerp(1, (CROWN_FILL * W) / CW, pz);
+      const cy = lerp(y, H * 0.5, eio(seg(push, 0, 0.35)));
       const crown = R.crown!;
-      crown.style.cssText = `width:${CW}px;height:${CH}px;left:${ccx - CW / 2}px;top:${cy - CH / 2}px;opacity:${cIn.toFixed(3)};filter:${cIn < 1 ? `blur(${((1 - cIn) * 8).toFixed(1)}px)` : "none"};transform:scale(${cScale.toFixed(4)});transform-origin:50% 50%`;
-
-      const open = lightMode ? eio(seg(out, 0.45, 1)) : 0;
-      const rad = Math.hypot(W, H) * open;
-      R.porcelain!.style.clipPath = `circle(${rad.toFixed(0)}px at ${ccx}px ${ccy}px)`;
-      R.porcelain!.style.opacity = (1 - seg(push, 0, 0.3)).toFixed(3);
-      el.dataset.tone = open > 0.5 && push < 0.15 ? "light" : "dark";
+      const h = w / ratio;
+      crown.style.cssText = `width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;left:${(x - w / 2).toFixed(1)}px;top:${(cy - h / 2).toFixed(1)}px;opacity:${f > 0.001 ? 1 : 0};transform:scale(${scale.toFixed(4)});transform-origin:50% 50%`;
+      const wall = seg(f, 0.45, 0.95);
+      R.mark!.style.opacity = String(1 - wall);
+      R.wall!.style.opacity = String(wall);
 
       // --- the crown page, then the push
       const pg = page * (1 - seg(push, 0, 0.2));
       R.page!.style.opacity = pg.toFixed(3);
       R.page!.style.visibility = pg > 0.01 ? "visible" : "hidden";
       R.page!.style.translate = `0 ${((1 - page) * 30 - seg(push, 0, 0.2) * 40).toFixed(1)}px`;
-      R.black!.style.opacity = "0";
     });
     return () => {
       off();
+      const m = navMark();
+      if (m) m.style.opacity = "";
     };
   }, []);
 
   return (
-    <section id="notes" ref={root} className="nc" data-tone="dark" aria-label="The notes, and the crown">
+    <section id="notes" ref={root} className="nc" data-tone="dark" data-ground="black" aria-label="The crown">
       <div className="nc-mark" data-chapter="notes" aria-hidden="true" />
-      <div id="crown" className="nc-mark nc-mark-crown" data-chapter="crown" aria-hidden="true" />
+      <div id="crown" className="nc-mark nc-mark-crown" aria-hidden="true" />
       <div className="nc-stage">
-        <div ref={set("dark")} className="nc-dark" aria-hidden="true" />
-        <div ref={set("stream")} className="nc-stream" aria-hidden="true" />
-        <div ref={set("bottle")} className="nc-bottle" aria-hidden="true">
-          <img ref={set("bimg") as never} className="nc-body" alt="" />
-          <img ref={set("bcap") as never} className="nc-cap" alt="" />
-        </div>
-
-        <div ref={set("porcelain")} className="nc-porcelain" aria-hidden="true" />
         <div ref={set("crown")} className="nc-crown" aria-hidden="true">
-          <img src="/design/crown-wall.webp" alt="" />
+          <img ref={set("mark") as never} src="/brand/mark-alpha.png" alt="" />
+          <img ref={set("wall") as never} src="/design/crown-wall.webp" alt="" />
         </div>
         <div ref={set("page")} className="nc-page">
           <h2>
@@ -135,7 +105,6 @@ export function NotesCrown() {
           </dl>
           <p className="nc-hint" aria-hidden="true">Keep scrolling · the camera goes through the crown</p>
         </div>
-        <div ref={set("black")} className="nc-black" aria-hidden="true" />
         <svg className="v-grain" aria-hidden="true"><filter id="nc-g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch" /></filter><rect width="100%" height="100%" filter="url(#nc-g)" /></svg>
       </div>
     </section>
