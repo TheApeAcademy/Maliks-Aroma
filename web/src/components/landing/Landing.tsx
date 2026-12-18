@@ -128,7 +128,7 @@ export function Landing() {
           <a className="ma-lab" href="#families">Families</a>
           <a className="ma-lab" href="#finder">Find your scent</a>
           <a className="ma-lab" href="#house">The house</a>
-          <a className="ma-btn ma-btn-ghost ma-bag" href="/story">3D boutique</a>
+          <a className="ma-btn ma-btn-ghost ma-nav3d" href="/story">3D boutique</a>
           <a className="ma-btn ma-btn-gold ma-bag" href="#stand" aria-label={`Bag, ${bag} items`}>Bag · {bag}</a>
         </nav>
       </header>
