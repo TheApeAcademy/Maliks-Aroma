@@ -51,10 +51,10 @@ export function NotesCrown() {
       const BW0 = phone ? 118 * Math.min(W / 390, H / 844) : 396 * k;
       const rise = eo(seg(pin, 0, 0.08));
       const mv = eio(seg(pin, 0.06, 0.34));
-      const BW = BW0 * lerp(1, phone ? 0.9 : 0.62, mv);
+      const BW = BW0 * lerp(1, phone ? 1.6 : 1.05, mv);
       const BH = BW / RATIO;
-      const cx = lerp(W / 2, phone ? W * 0.3 : W * 0.24, mv);
-      const by = lerp(H * 0.5, phone ? H * 0.2 : H * 0.3, mv);
+      const cx = lerp(W / 2, phone ? W * 0.36 : W * 0.3, mv);
+      const by = lerp(H * 0.5, phone ? H * 0.22 : H * 0.3, mv);
       const capU = eo(seg(pin, 0.28, 0.4));
       const tiltU = eio(seg(pin, 0.34, 0.5));
       const ang = 118 * tiltU + (rm ? 0 : 4 * Math.sin(Math.PI * seg(pin, 0.5, 0.86)));
