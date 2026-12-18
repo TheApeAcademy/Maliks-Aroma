@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import { startEngine, stopEngine } from "./engine";
 import { Hero } from "./Hero";
+import { House } from "./House";
+import { NotesCrown } from "./NotesCrown";
 import { Nav } from "./Nav";
 import "./site.css";
 
@@ -17,6 +19,8 @@ export function Site() {
       <Nav />
       <main>
         <Hero />
+        <House />
+        <NotesCrown />
       </main>
     </div>
   );

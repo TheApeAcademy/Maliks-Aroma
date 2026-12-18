@@ -46,9 +46,14 @@ export function scrollToEl(el: Element | null, offset = 0) {
   if (lenis) lenis.scrollTo(y, { duration: 1.4 });
   else window.scrollTo({ top: y });
 }
-export function scrollToY(y: number, immediate = false) {
-  if (lenis) lenis.scrollTo(y, { duration: 1.2, immediate });
+export function scrollToY(y: number, opts: { immediate?: boolean; duration?: number; linear?: boolean; onComplete?: () => void } = {}) {
+  if (lenis) lenis.scrollTo(y, { duration: opts.duration ?? 1.2, immediate: opts.immediate, force: true, easing: opts.linear ? (x: number) => x : undefined, onComplete: opts.onComplete });
   else window.scrollTo({ top: y });
+}
+/** Where a pinned section's progress p sits on the page. */
+export function yAt(el: HTMLElement, p: number) {
+  const r = el.getBoundingClientRect();
+  return r.top + window.scrollY + p * Math.max(0, r.height - window.innerHeight);
 }
 
 /** Progress of a pinned section: 0 when its top meets the viewport top, 1 when its bottom meets the viewport bottom. */
