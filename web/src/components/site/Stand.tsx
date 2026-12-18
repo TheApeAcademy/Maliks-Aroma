@@ -32,12 +32,23 @@ export function Stand() {
   useEffect(() => {
     const el = section.current;
     if (!el) return;
-    // Start loading the store as soon as the page itself has loaded, so it is ready long before the visitor scrolls there.
-    const start = () => setMounted(true);
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start, { once: true });
+    // Fetch the boutique's files quietly once the page has loaded, but only build the 3D once the visitor is past the
+    // hero, so the pour never stutters. The notes and the crown give it time to be ready before it is on screen.
+    const FILES = ["/models/store.glb", "/models/stand.glb", "/models/store_env.exr", "/models/lightmap_store.webp", "/models/lightmap_stand.webp"];
+    const prefetch = () => FILES.forEach((u) => fetch(u, { priority: "low" } as RequestInit).catch(() => {}));
+    if (document.readyState === "complete") prefetch();
+    else window.addEventListener("load", prefetch, { once: true });
+    let started = false;
+    const start = () => {
+      if (started) return;
+      const hero = document.getElementById("presence");
+      if (hero && hero.getBoundingClientRect().bottom > window.innerHeight * 1.2) return;
+      started = true;
+      setMounted(true);
+    };
     // The crown push hands over to the same crown on the counter wall.
     const off = onFrame(() => {
+      start();
       // From the end of the crown push until the boutique has opened: black and the crown, at the exact size the
       // 3D crown on the counter wall is framed at. Only the background changes, then the camera pulls back.
       const H = window.innerHeight;
@@ -57,7 +68,7 @@ export function Stand() {
       }
     });
     return () => {
-      window.removeEventListener("load", start);
+      window.removeEventListener("load", prefetch);
       off();
     };
   }, []);

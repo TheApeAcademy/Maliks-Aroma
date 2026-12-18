@@ -5,10 +5,11 @@ import { PRODUCTS, type Family } from "@/components/landing/catalogue";
 import { bag } from "./bag";
 import { TURN } from "./bottle";
 import { atStand } from "./standLink";
+import { useTheme } from "./theme";
 
 /** The six families. Switching family changes the whole world: colour, the ingredient behind, the bottle's render. */
 export const FAMILIES: { name: Family; line: string; bg: string; ink: string; muted: string; world: string | null; light: boolean }[] = [
-  { name: "Signature Oud", line: "The heart of the house. Deep, resinous oud with saffron, rose and amber.", bg: "#0c0907", ink: "#f4f1ea", muted: "rgba(244,241,234,.66)", world: "/design/notes/01.webp", light: false },
+  { name: "Signature Oud", line: "The heart of the house. Deep, resinous oud with saffron, rose and amber.", bg: "#0c0907", ink: "#f4f1ea", muted: "rgba(244,241,234,.66)", world: null, light: false },
   { name: "Sweet & Warm", line: "Vanilla, caramel and amber. Soft heat that lingers on the collar.", bg: "#170d05", ink: "#f6eee2", muted: "rgba(246,238,226,.68)", world: "/design/notes/24.webp", light: false },
   { name: "Dark & Bold", line: "Smoke, leather, tobacco and black fruit. Made for the evening.", bg: "#050404", ink: "#f1ece6", muted: "rgba(241,236,230,.64)", world: "/design/notes/53.webp", light: false },
   { name: "Floral & Elegant", line: "Rose, jasmine and lily over warm woods. Graceful, never quiet.", bg: "#12070a", ink: "#f6ece9", muted: "rgba(246,236,233,.68)", world: "/design/notes/32.webp", light: false },
@@ -20,7 +21,12 @@ export const oilsOf = (f: Family) => PRODUCTS.filter((p) => p.family === f);
 export function Families() {
   const [f, setF] = useState(0);
   const [o, setO] = useState(0);
-  const fam = FAMILIES[f];
+  const mode = useTheme();
+  // Signature Oud sits on a flat page that follows the site mode: pure black, or white.
+  const base = FAMILIES[f];
+  const fam = base.name !== "Signature Oud" ? base : mode === "light"
+    ? { ...base, bg: "#ffffff", ink: "#141414", muted: "rgba(20,20,20,.64)", light: true }
+    : { ...base, bg: "#000000", ink: "#f4f1ea", muted: "rgba(244,241,234,.66)", light: false };
   const oils = oilsOf(fam.name);
   const sel = oils[Math.min(o, oils.length - 1)];
   const target = (f * 5 + o * 3) % 24;
