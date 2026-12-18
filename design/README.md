@@ -32,10 +32,21 @@ The visitor lands on darkness: a gold-collared glass dropper above very dark, ch
 ### 2. The house of oud (page)
 An introduction to the oils: the eight signature oils (Malik Gold, Mufasa, Black Cherry Noir, Tonka Oud, Princess, Shadow Man, Aurora Mist, Sugar Rouge), each with name, family and notes. Copy: "Forty-four oils, one obsession." Each oil should be tappable and lead to its detail at the stand.
 
-### 3. The notes (film). We are producing this footage ourselves.
-Slow motion, one ingredient at a time, each filling the screen with one word on it: **Oud wood. Saffron. Rose. Amber.** Wood chips tumbling, saffron threads drifting, rose petals falling, amber resin catching light. It ends on a single golden drop falling from a stopper, landing, and throwing up a crown-shaped splash that closes back into a ring. The words should feel tied to the footage: one word per ingredient, timed to scroll.
-- **Hand-off in:** from the oils page into the first ingredient.
-- **Hand-off out:** the closing ring of the splash is a natural match into the crown in the next section.
+### 3. The notes (film). Footage done: `notes/notes-8_FINAL_10s.mp4`
+One continuous 10 second shot (1280x720, 24 fps, 240 frames). The camera glides left to right through black, past eight ingredients floating in golden dust, one at a time. It will be cut into frames and scrubbed by scroll, so each note can hold on screen as long as the scroll wants. Order and rough centre time in the clip:
+1. **Oud** (charred wood chips, smoke), about 0.4s
+2. **Amber** (glowing resin), about 2.1s
+3. **Musk** (ivory silk bloom), about 2.9s
+4. **Vanilla** (pods and flowers), about 4.6s
+5. **Rose** (red rose, falling petals), about 5.4s
+6. **Saffron** (red-orange threads), about 6.3s
+7. **Jasmine** (white blossoms), about 7.9s
+8. **Sandalwood** (golden shavings, wood haze), about 9.6s
+
+These are the eight most common notes across the 44 oils. One word per ingredient, tied to it on screen as it passes. Design how the words arrive and leave, and anything that sits alongside (for example which oils carry that note).
+- **Hand-off in:** from the oils page into the first ingredient (oud).
+- **Hand-off out:** the film ends on near-black after the sandalwood, which leads into the crown in the next section. Design that transition.
+- `notes/notes-8_contact-sheet.jpg` shows the whole film at a glance.
 
 ### 4. The crown (page)
 A short, beautiful moment about the mark: Malik's gold crown logo. Copy direction: every bottle carries the crown; the scent arrives before you do and stays after you leave the room. Plus: London (the atelier), 44 oils, 6 scent families.
@@ -71,13 +82,14 @@ We also have a walkable real-time 3D version of the store. It stays as an option
 - Respect reduced motion: films become still frames and reveals simply appear.
 
 ## What exists, and who does what
-- **We produce:** the hero film (done, see `hero/`), the 3D bottle, the notes film, the store film and the live 3D stand and bottle. Leave clearly framed slots for these, with the hand-offs designed around them.
+- **We produce:** the hero film (done, see `hero/`), the notes film (done, see `notes/`), the 3D bottle, the store film and the live 3D stand and bottle. Leave clearly framed slots for these, with the hand-offs designed around them.
 - **You design:** everything else, plus how each film moment enters and exits, what text lives on top of the films, and every page moment.
 - **Assets in folder 5:** crown logo (on black), the bottle photo from the real site (every product currently uses this one photo; the bottle reads "MALIK'S FRAGRANCE"), and the full 44-oil catalogue as JSON.
 - **Facts:** use only product names, notes, prices, claims and reviews from the real site. The founder story and the crown blurb may be concept copy.
 
 ## Files in this folder
 - `hero/`: the FINAL hero flow video plus its first and last frames, and two earlier failed attempts for contrast
+- `notes/`: the FINAL 8-notes film, its first and last frames, and a contact sheet
 - `our-3d-boutique/`: screenshots of our own real-time 3D store, live at https://malikaroma.vercel.app/story. The store film and the 3D stand come from this model
 - `brand/`: crown logo on black, the bottle photo from maliksaroma.com (plus a crop), and the 44-oil catalogue as JSON
 - `store-interior.jpg`, `prestige-stand.jpg`: the store and stand direction
