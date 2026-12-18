@@ -14,7 +14,6 @@ const PUSH = { a: 0.62, b: 1 };
 /** Share of the screen width the crown fills where the page hands over to the boutique (the 3D side uses the same). */
 export const CROWN_FILL = 0.97;
 const CROWN_RATIO = 2096 / 1350; // the wall crown, rendered straight-on (its width is the image width)
-const MARK_RATIO = 188 / 171; // the nav's crown mark
 
 export function NotesCrown() {
   const root = useRef<HTMLElement>(null);
@@ -54,7 +53,7 @@ export function NotesCrown() {
       const ccx = W / 2, ccy = phone ? H * 0.3 : H * 0.3;
       if (m) m.style.opacity = f > 0.001 ? "0" : "";
       away = f > 0.001;
-      const ratio = lerp(MARK_RATIO, CROWN_RATIO, seg(f, 0.4, 1));
+      const ratio = CROWN_RATIO; // the nav carries the same crown, so it never changes on the way
       const w = lerp(w0, CW, f);
       const x = lerp(x0, ccx, f) + Math.sin(Math.PI * f) * W * (phone ? 0.12 : 0.08);
       const y = lerp(y0, ccy, eo(f));
@@ -65,9 +64,6 @@ export function NotesCrown() {
       const crown = R.crown!;
       const h = w / ratio;
       crown.style.cssText = `width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;left:${(x - w / 2).toFixed(1)}px;top:${(cy - h / 2).toFixed(1)}px;opacity:${f > 0.001 ? 1 : 0};transform:scale(${scale.toFixed(4)});transform-origin:50% 50%`;
-      const wall = seg(f, 0.45, 0.95);
-      R.mark!.style.opacity = String(1 - wall);
-      R.wall!.style.opacity = String(wall);
 
       // --- the crown page, then the push
       const pg = page * (1 - seg(push, 0, 0.2));
@@ -88,8 +84,7 @@ export function NotesCrown() {
       <div id="crown" className="nc-mark nc-mark-crown" aria-hidden="true" />
       <div className="nc-stage">
         <div ref={set("crown")} className="nc-crown" aria-hidden="true">
-          <img ref={set("mark") as never} src="/brand/mark-alpha.png" alt="" />
-          <img ref={set("wall") as never} src="/design/crown-wall.webp" alt="" />
+          <img src="/design/crown-wall.webp" alt="" />
         </div>
         <div ref={set("page")} className="nc-page">
           <h2>

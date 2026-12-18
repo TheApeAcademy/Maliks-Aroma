@@ -82,7 +82,7 @@ export function Nav() {
         <span className="v-word">MALIK&apos;S AROMA</span>
       </a>
       <a href="#presence" className="v-crown" aria-label="Malik's Aroma">
-        <img src="/brand/mark-alpha.png" alt="Malik's Aroma crown" width={52} height={47} />
+        <img src="/design/crown-wall.webp" alt="Malik's Aroma crown" width={52} height={33} />
       </a>
       <button type="button" className="v-menu" aria-expanded={menu} aria-controls="v-menu" aria-label={menu ? "Close menu" : "Open menu"} onClick={() => setMenu((m) => !m)}>
         {count > 0 && <b className="v-dot" aria-hidden="true">{count}</b>}
