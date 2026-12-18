@@ -3,18 +3,18 @@
 import { useEffect, useRef } from "react";
 import { eio, eo, lerp, onFrame, pinProgress, reducedMotion, seg, inView } from "./engine";
 import { TURN, RATIO, houseBottle } from "./bottle";
-import { prepFilm, scrubTo } from "./film";
+import { playOnce } from "./film";
 import { theme } from "./theme";
 
 /**
  * 02 Notes and 03 Crown, one pinned stage:
- *  in: the house bottle grows until its oil fills the screen and the oud shows through the glass;
- *  film: the notes film scrubbed by scroll, each word riding its ingredient;
+ *  in: the house bottle glides to the top left, its cap lifts off, it tips and pours a honey-gold stream
+ *      that spreads across the screen; when the pour lands, the notes film plays (once per page load);
  *  out: on the last near-black frame the dust settles into the crown (light mode: the dark opens to porcelain);
  *  the crown page; then the camera pushes through the crown, into the boutique.
  */
-const IN = { a: 0, b: 0.1 };
-const FILM = { a: 0.1, b: 0.66 };
+const IN = { a: 0, b: 0.2 };
+const FILM = { a: 0.2, b: 0.66 };
 const OUT = { a: 0.67, b: 0.75 };
 const PAGE = { a: 0.75, b: 0.79 };
 const PUSH = { a: 0.85, b: 1 };
@@ -29,7 +29,6 @@ export function NotesCrown() {
 
   useEffect(() => {
     const canvas = r.current.film as unknown as HTMLVideoElement;
-    const unprep = prepFilm(canvas);
     const off = onFrame(() => {
       const el = root.current;
       if (!el) return;
@@ -43,31 +42,50 @@ export function NotesCrown() {
       const lightMode = theme() === "light";
 
       const pin = seg(p, IN.a, IN.b);
-      const t = 10 * seg(p, FILM.a, FILM.b);
       const out = seg(p, OUT.a, OUT.b);
       const page = eo(seg(p, PAGE.a, PAGE.b));
       const push = seg(p, PUSH.a, PUSH.b);
 
-      // --- in: the bottle grows; its oil becomes the film
-      const grow = eio(seg(pin, 0.05, 0.85));
-      const BW0 = phone ? 118 * Math.min(W / 390, H / 844) : 396 * k;
+      // --- in: the bottle glides top left, uncaps, tips and pours; the pour spreads; then the film
       const rm = reducedMotion();
-      const BW = BW0 * lerp(1, rm ? 1.4 : phone ? 9 : 6.5, grow);
+      const BW0 = phone ? 118 * Math.min(W / 390, H / 844) : 396 * k;
+      const rise = eo(seg(pin, 0, 0.08));
+      const mv = eio(seg(pin, 0.06, 0.34));
+      const BW = BW0 * lerp(1, phone ? 0.9 : 0.62, mv);
       const BH = BW / RATIO;
+      const cx = lerp(W / 2, phone ? W * 0.3 : W * 0.24, mv);
+      const by = lerp(H * 0.5, phone ? H * 0.2 : H * 0.3, mv);
+      const capU = eo(seg(pin, 0.28, 0.4));
+      const tiltU = eio(seg(pin, 0.34, 0.5));
+      const ang = 118 * tiltU + (rm ? 0 : 4 * Math.sin(Math.PI * seg(pin, 0.5, 0.86)));
       const b = R.bottle!;
-      const by = lerp(H * 0.5, H * 0.18, grow); // the point of the bottle kept on screen moves up into the oil
-      b.style.cssText = `width:${BW}px;height:${BH}px;left:${W / 2 - BW / 2}px;top:${by - BH * lerp(0.5, 0.62, grow)}px;opacity:${(1 - seg(pin, 0.7, 1)).toFixed(3)};transform:translateY(${((1 - eo(seg(pin, 0, 0.2))) * 30).toFixed(1)}vh)`;
+      b.style.cssText = `width:${BW}px;height:${BH}px;left:${cx - BW / 2}px;top:${by - BH / 2}px;opacity:${(1 - seg(pin, 0.86, 0.97)).toFixed(3)};transform:translateY(${((1 - rise) * 30).toFixed(1)}vh) rotate(${ang.toFixed(2)}deg)`;
+      R.bcap!.style.transform = `translateY(${(-capU * BH * 0.3).toFixed(1)}px) rotate(${(-28 * capU).toFixed(1)}deg)`;
+      R.bcap!.style.opacity = (1 - seg(capU, 0.35, 1)).toFixed(3);
+      // The open neck (a quarter of the bottle above its centre), turned with the bottle.
+      const th = (ang * Math.PI) / 180, d = BH * 0.25;
+      const mx = cx + d * Math.sin(th), my = by - d * Math.cos(th);
+      const head = eo(seg(pin, 0.47, 0.58)), thin = seg(pin, 0.78, 0.88);
+      const sw = BW * 0.075 * seg(pin, 0.46, 0.5) * (1 - thin);
+      const st = R.stream!;
+      st.style.cssText = `left:${(mx - sw / 2).toFixed(1)}px;top:${(my + thin * (H - my)).toFixed(1)}px;width:${sw.toFixed(1)}px;height:${(head * (H - my + 40) * (1 - thin)).toFixed(1)}px;opacity:${sw > 0.3 ? 1 : 0}`;
+      const pool = eo(seg(pin, 0.55, 0.9));
+      const pr = pool * Math.hypot(W, H) * 1.15;
+      R.pool!.style.cssText = `left:${(mx - pr).toFixed(1)}px;top:${(H + 30 - pr).toFixed(1)}px;width:${(2 * pr).toFixed(1)}px;height:${(2 * pr).toFixed(1)}px;opacity:${(p < FILM.b ? Math.min(1, pool * 3) : 0).toFixed(3)}`;
       const src = (lightMode ? TURN.light : TURN.dark)[houseBottle.f];
       const bi = R.bimg as HTMLImageElement;
-      if (bi.getAttribute("src") !== src) bi.src = src;
-      const dk = seg(pin, 0.25, 0.75);
+      if (bi.getAttribute("src") !== src) {
+        bi.src = src;
+        (R.bcap as HTMLImageElement).src = src;
+      }
+      const dk = seg(pin, 0.1, 0.4);
       R.dark!.style.opacity = (p < OUT.a ? dk : 1).toFixed(3);
-      R.inHead!.style.opacity = (seg(pin, 0.3, 0.5) * (1 - seg(pin, 0.8, 0.97))).toFixed(3);
-      R.inHead!.style.translate = `0 ${((1 - eo(seg(pin, 0.35, 0.7))) * 24).toFixed(1)}px`;
+      R.inHead!.style.opacity = (seg(pin, 0.5, 0.62) * (1 - seg(pin, 0.8, 0.9))).toFixed(3);
+      R.inHead!.style.translate = `0 ${((1 - eo(seg(pin, 0.5, 0.7))) * 24).toFixed(1)}px`;
 
       // --- the film
-      const filmOp = seg(pin, 0.45, 0.9);
-      scrubTo(canvas, t);
+      const filmOp = seg(pin, 0.84, 1);
+      if (filmOp > 0) playOnce(canvas, "notes");
       canvas.style.opacity = (filmOp * (1 - seg(push, 0, 0.1))).toFixed(3);
 
       // --- out: the dust becomes the crown; light mode opens to porcelain from the crown
@@ -97,7 +115,6 @@ export function NotesCrown() {
     });
     return () => {
       off();
-      unprep();
     };
   }, []);
 
@@ -107,10 +124,13 @@ export function NotesCrown() {
       <div id="crown" className="nc-mark nc-mark-crown" data-chapter="crown" aria-hidden="true" />
       <div className="nc-stage">
         <div ref={set("dark")} className="nc-dark" aria-hidden="true" />
+        <div ref={set("pool")} className="nc-pool" aria-hidden="true" />
+        <div ref={set("stream")} className="nc-stream" aria-hidden="true" />
         <div ref={set("bottle")} className="nc-bottle" aria-hidden="true">
-          <img ref={set("bimg") as never} alt="" />
+          <img ref={set("bimg") as never} className="nc-body" alt="" />
+          <img ref={set("bcap") as never} className="nc-cap" alt="" />
         </div>
-        <video ref={set("film") as never} className="nc-film" poster="/film/notes-poster.jpg" muted playsInline preload="metadata" role="img" aria-label="Eight ingredients drift past in the dark: oud, amber, musk, vanilla, rose, saffron, jasmine and sandalwood.">
+        <video ref={set("film") as never} className="nc-film" poster="/film/notes-poster.jpg" muted playsInline preload="auto" role="img" aria-label="Eight ingredients drift past in the dark: oud, amber, musk, vanilla, rose, saffron, jasmine and sandalwood.">
           <source src="/film/notes.mp4" type="video/mp4" />
           <source src="/film/notes.webm" type="video/webm" />
         </video>

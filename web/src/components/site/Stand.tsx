@@ -20,7 +20,8 @@ const StandExperience = dynamic(() => import("@/components/stand/StandExperience
 /**
  * 04 Boutique and 05 Stand: the live 3D move from the Malik's sign back through the store to the stand.
  * Its canvas pins while the section scrolls; the section's own progress drives the camera.
- * It mounts when the visitor nears it, so the 3D store never weighs on the first load.
+ * It starts loading once the page has loaded, so it is ready before the visitor scrolls there;
+ * the 3D only draws while it is on screen.
  */
 export function Stand() {
   const section = useRef<HTMLElement>(null);
@@ -31,8 +32,10 @@ export function Stand() {
   useEffect(() => {
     const el = section.current;
     if (!el) return;
-    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && setMounted(true), { rootMargin: "250% 0px" });
-    io.observe(el);
+    // Start loading the store as soon as the page itself has loaded, so it is ready long before the visitor scrolls there.
+    const start = () => setMounted(true);
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
     // The crown push ends on black: the boutique fades up out of it.
     const off = onFrame(() => {
       const r = el.getBoundingClientRect();
@@ -40,7 +43,7 @@ export function Stand() {
       if (veil.current) veil.current.style.opacity = (1 - seg(run > 0 ? -r.top / run : 0, 0, 0.035)).toFixed(3);
     });
     return () => {
-      io.disconnect();
+      window.removeEventListener("load", start);
       off();
     };
   }, []);

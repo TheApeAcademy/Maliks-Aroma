@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { clamp, eio, eo, lerp, onFrame, pinProgress, reducedMotion, seg, inView } from "./engine";
 import { FILL, TURN, RATIO, preload, houseBottle } from "./bottle";
-import { prepFilm, scrubTo } from "./film";
+import { filmTime, playOnce } from "./film";
 import { theme } from "./theme";
 
 /**
@@ -47,7 +47,7 @@ export function Hero() {
     preload(TURN.dark);
     preload(TURN.light);
     const canvas = r.current.film as unknown as HTMLVideoElement;
-    const unprep = prepFilm(canvas);
+    playOnce(canvas, "hero");
     const reduce = reducedMotion();
     let drag: { x: number; f: number } | null = null;
 
@@ -81,7 +81,7 @@ export function Hero() {
       const lightMode = theme() === "light";
 
       // Film time (0–10 s), the bottle moment t, the straighten s.
-      const ft = reduce ? 10 : 10 * seg(p, FILM.a, FILM.b);
+      const ft = reduce ? 10 : filmTime(canvas);
       const t = reduce ? (p > FILM.b ? 1 : 0) : seg(p, INTRO.a, INTRO.b);
       const s = reduce ? (p >= OUTRO.a ? 1 : 0) : eio(seg(p, OUTRO.a, OUTRO.b));
       const light = lightMode ? seg(s, 0.3, 0.7) : 0;
@@ -89,7 +89,6 @@ export function Hero() {
       // --- the film, with the dive
       const dive = eio(seg(t, 0, 0.12));
       const zoom = 1 + 2.4 * dive;
-      scrubTo(canvas, ft);
       const fy = L.phone ? "30%" : "19%";
       canvas.style.objectPosition = `50% ${fy}`;
       canvas.style.transformOrigin = `50% ${fy}`;
@@ -175,7 +174,6 @@ export function Hero() {
     });
     return () => {
       off();
-      unprep();
       bottle.removeEventListener("pointerdown", down);
       bottle.removeEventListener("pointermove", move);
       bottle.removeEventListener("pointerup", up);
@@ -187,7 +185,7 @@ export function Hero() {
     <section id="presence" ref={root} className="hx" data-tone="dark" data-chapter="presence" aria-label="Crafted for Presence">
       <div className="hx-stage">
         <div ref={set("dark")} className="hx-dark" aria-hidden="true" />
-        <video ref={set("film") as never} className="hx-film" poster="/film/hero-poster.jpg" muted playsInline preload="auto" aria-hidden="true">
+        <video ref={set("film") as never} className="hx-film" poster="/film/hero-poster.jpg" autoPlay muted playsInline preload="auto" aria-hidden="true">
           <source src="/film/hero.mp4" type="video/mp4" />
           <source src="/film/hero.webm" type="video/webm" />
         </video>

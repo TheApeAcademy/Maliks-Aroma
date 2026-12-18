@@ -32,17 +32,13 @@ test.describe("site", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
 
-  test("the hero and notes films are the real videos, scrubbed by scroll", async ({ page }) => {
+  test("the hero and notes films are the real videos, and play on their own once", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("video.hx-film source").first()).toHaveAttribute("src", "/film/hero.mp4");
     await expect(page.locator("video.nc-film source").first()).toHaveAttribute("src", "/film/notes.mp4");
     await expect(page.locator(".nc-tag, .nc-rail, .hx-bloom, .hx-flare")).toHaveCount(0);
-    await page.waitForFunction(() => (document.querySelector("video.hx-film") as HTMLVideoElement).readyState >= 1);
-    await page.evaluate(() => {
-      const e = document.querySelector("#presence")!;
-      const r = e.getBoundingClientRect();
-      window.scrollTo(0, r.top + scrollY + (r.height - innerHeight) * 0.25);
-    });
-    await expect.poll(() => page.evaluate(() => (document.querySelector("video.hx-film") as HTMLVideoElement).currentTime)).toBeGreaterThan(4);
+    const hero = () => page.evaluate(() => { const v = document.querySelector("video.hx-film") as HTMLVideoElement; return { t: v.currentTime, loop: v.loop, paused: v.paused }; });
+    await expect.poll(async () => (await hero()).t, { timeout: 15000 }).toBeGreaterThan(1);
+    expect((await hero()).loop).toBe(false);
   });
 });

@@ -1,28 +1,26 @@
-/** Scroll-scrubbed video: every frame is a keyframe, so seeking to any time is instant. */
-const FPS = 24;
+/** The films play on their own, once per page load, and then hold their last frame. A reload plays them again. */
+const played = new Set<string>();
 
-export function prepFilm(v: HTMLVideoElement) {
+export function playOnce(v: HTMLVideoElement, key: string) {
+  if (played.has(key)) return;
+  played.add(key);
   v.muted = true;
   v.playsInline = true;
-  // Some mobile browsers only paint seeks after the video has played once: unlock on the first touch.
-  const unlock = () => {
-    v.play().then(() => v.pause()).catch(() => {});
-    window.removeEventListener("pointerdown", unlock);
-    window.removeEventListener("touchstart", unlock);
-  };
-  window.addEventListener("pointerdown", unlock, { passive: true });
-  window.addEventListener("touchstart", unlock, { passive: true });
-  return () => {
-    window.removeEventListener("pointerdown", unlock);
-    window.removeEventListener("touchstart", unlock);
-  };
+  v.loop = false;
+  const go = () => v.play().catch(() => {});
+  v.play().catch(() => {
+    // Autoplay refused (e.g. low power mode): start on the first touch or key instead.
+    const once = () => {
+      go();
+      window.removeEventListener("pointerdown", once);
+      window.removeEventListener("keydown", once);
+    };
+    window.addEventListener("pointerdown", once, { passive: true });
+    window.addEventListener("keydown", once);
+  });
 }
 
-/** Show the frame at t seconds. Skips while a seek is in flight; the next animation frame catches up. */
-export function scrubTo(v: HTMLVideoElement, t: number) {
-  if (v.readyState < 1 || v.seeking) return;
-  const end = (v.duration || 10) - 0.5 / FPS;
-  const target = Math.min(end, Math.max(0, Math.round(t * FPS) / FPS + 0.25 / FPS));
-  if (Math.abs(v.currentTime - target) < 0.5 / FPS) return;
-  v.currentTime = target;
+/** Seconds into the film, or its full length once it has ended. */
+export function filmTime(v: HTMLVideoElement) {
+  return v.ended ? v.duration || 10 : v.currentTime;
 }
