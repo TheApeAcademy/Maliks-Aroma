@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notes film · Rose</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter+Tight:wght@300;400;500&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050404}
+a{color:inherit}
+.ma-tag{transition:none}
+.ma-scrub{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;cursor:pointer}
+.ma-scrub::-webkit-slider-runnable-track{height:1px;background:rgba(244,241,234,.35)}
+.ma-scrub::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-6px;border-radius:50%;background:#f4f1ea}
+.ma-scrub::-moz-range-track{height:1px;background:rgba(244,241,234,.35)}
+.ma-scrub::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#f4f1ea}
+</style>
+</helmet>
+<section onWheel="{{ wheel }}" onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerLeave="{{ up }}" style="position: relative; height: 900px; overflow: hidden; background: #050404; color: #f4f1ea; font-family: 'Inter Tight', system-ui, sans-serif; cursor: {{ cursor }}; touch-action: pan-y; user-select: none">
+  <sc-for list="{{ frames }}" as="fr" hint-placeholder-count="1">
+    <img src="{{ fr.src }}" alt="" draggable="false" style="position: absolute; left: -80px; top: 0; width: 1600px; height: 900px; opacity: {{ fr.op }}; pointer-events: none">
+  </sc-for>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,4,4,.65) 0%, rgba(5,4,4,0) 16%, rgba(5,4,4,0) 78%, rgba(5,4,4,.75) 100%); pointer-events: none"></div>
+  <sc-for list="{{ tags }}" as="g" hint-placeholder-count="2">
+    <div aria-hidden="true" style="position: absolute; left: {{ g.x }}; top: {{ g.lineTop }}; width: 1px; height: 70px; background: linear-gradient(180deg, rgba(244,241,234,.75), rgba(244,241,234,.15)); opacity: {{ g.op }}; pointer-events: none"></div>
+    <div aria-hidden="true" style="position: absolute; left: {{ g.dotX }}; top: {{ g.dotY }}; width: 7px; height: 7px; border-radius: 50%; background: #f3d79a; box-shadow: 0 0 12px rgba(243,215,154,.9); opacity: {{ g.op }}; pointer-events: none"></div>
+    <div class="ma-tag" style="position: absolute; left: {{ g.x }}; top: {{ g.top }}; padding-left: 18px; opacity: {{ g.op }}; transform: {{ g.tf }}; pointer-events: none; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 18px rgba(0,0,0,.85)">
+      <p style="margin: 0 0 10px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .1em; color: rgba(244,241,234,.78)">{{ g.no }} / 08 · {{ g.what }}</p>
+      <p style="margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 140px; line-height: .82; letter-spacing: {{ g.ls }}; text-shadow: 0 8px 40px rgba(0,0,0,.6)">{{ g.name }}</p>
+      <p style="margin: 16px 0 0; font-size: 14px; color: rgba(244,241,234,.88)"><span style="font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 22px; color: #f4f1ea">In {{ g.count }} of our 44 oils</span>   <span style="font-weight: 300">{{ g.oils }}</span></p>
+    </div>
+  </sc-for>
+  <div style="position: absolute; z-index: 9; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 30px 48px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .08em; color: rgba(244,241,234,.75)">
+    <span>02 — The notes</span>
+    <nav aria-label="Chapters" style="display: flex; gap: 22px"><a href="#" style="text-decoration: none; color: rgba(244,241,234,.75)">00 Presence</a><a href="#" style="text-decoration: none; color: rgba(244,241,234,.75)">01 House</a><a href="#" aria-current="true" style="text-decoration: none; color: #f4f1ea">02 Notes</a><a href="#" style="text-decoration: none; color: rgba(244,241,234,.75)">03 Crown</a><a href="#" style="text-decoration: none; color: rgba(244,241,234,.75)">04 Boutique</a><a href="#" style="text-decoration: none; color: rgba(244,241,234,.75)">05 Stand</a></nav>
+    <span style="justify-self: end">Sound · Off</span>
+  </div>
+  <svg aria-hidden="true" style="position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; opacity: .12; mix-blend-mode: soft-light"><filter id="ma-g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#ma-g)"/></svg>
+  <div style="position: absolute; z-index: 9; left: 48px; right: 48px; bottom: 26px; display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; align-items: center; gap: 28px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .06em; color: rgba(244,241,234,.75)">
+    <span>{{ tc }} / 00:10.0</span>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr))">
+        <sc-for list="{{ rail }}" as="r" hint-placeholder-count="8">
+          <button type="button" onClick="{{ r.go }}" style="min-height: 30px; padding: 0; border: 0; background: transparent; text-align: left; font: inherit; letter-spacing: inherit; cursor: pointer; color: {{ r.color }}">{{ r.label }}</button>
+        </sc-for>
+      </div>
+      <input class="ma-scrub" type="range" min="0" max="1000" step="1" value="{{ slider }}" onInput="{{ scrub }}" aria-label="Scrub the notes film">
+    </div>
+    <button type="button" onClick="{{ play }}" style="min-height: 44px; padding: 0 18px; border: 1px solid rgba(244,241,234,.4); background: transparent; color: #f4f1ea; font: inherit; letter-spacing: .08em; cursor: pointer">{{ playLabel }}</button>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { t: 5.33, playing: false, drag: false }; }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  tick() {
+    const now = performance.now(); const dt = (now - (this.last || now)) / 1000; this.last = now;
+    let t = this.state.t + dt * 0.55;
+    if (t >= 10) { t = 10; this.setState({ t, playing: false }); return; }
+    this.setState({ t }); this.raf = requestAnimationFrame(() => this.tick());
+  }
+  renderVals() {
+    const NOTES = [["Oud", "Charred agarwood, smoke", [[-0.3, 860, 380], [0, 660, 380], [0.4, 470, 382], [0.83, 240, 390], [1.25, 30, 400]], [16, ["Aurora Mist", "Mufasa", "Tonka Oud"]]], ["Amber", "Glowing resin", [[0.9, 1120, 390], [1.17, 971, 404], [1.5, 852, 378], [1.83, 646, 378], [2.17, 412, 380], [2.5, 176, 387], [2.75, 20, 380]], [29, ["Aurora Mist", "Malik Gold", "Princess"]]], ["Musk", "Ivory silk, softly blooming", [[1.95, 1160, 300], [2.17, 1019, 307], [2.5, 868, 355], [2.83, 744, 347], [3.17, 603, 348], [3.5, 439, 341], [3.83, 200, 330], [4.05, 60, 330]], [26, ["Aurora Mist", "Malik Gold", "Princess"]]], ["Vanilla", "Pods and their flowers", [[3.55, 960, 340], [3.83, 768, 344], [4.0, 657, 335], [4.33, 497, 349], [4.67, 239, 378], [4.83, 113, 395], [5.0, 20, 410]], [16, ["Malik Gold", "Princess", "Soft Powder"]]], ["Rose", "A red rose, petals falling", [[4.6, 1020, 300], [4.83, 907, 308], [5.0, 836, 309], [5.33, 690, 300], [5.5, 555, 342], [5.83, 309, 357], [6.0, 176, 372], [6.17, 70, 414]], [12, ["Tonka Oud", "Adventure", "Lamia"]]], ["Saffron", "Red-orange threads", [[5.75, 900, 330], [6.0, 737, 349], [6.17, 665, 340], [6.33, 587, 328], [6.5, 511, 331], [6.67, 396, 341], [6.83, 290, 352], [7.0, 173, 345], [7.17, 80, 369]], [9, ["Mufasa", "Black Cherry Noir", "Tonka Oud"]]], ["Jasmine", "White blossoms", [[6.7, 1020, 330], [7.0, 900, 358], [7.17, 842, 357], [7.33, 778, 356], [7.5, 705, 357], [7.67, 640, 365], [7.83, 500, 360], [8.0, 350, 360], [8.17, 160, 340], [8.33, 50, 330]], [9, ["Sakura", "Vanilla Musk", "Nadeen"]]], ["Sandalwood", "Golden shavings, wood haze", [[7.75, 1100, 340], [8.0, 964, 346], [8.17, 853, 364], [8.33, 773, 363], [8.5, 750, 361], [8.67, 704, 363], [8.83, 640, 363], [9.0, 569, 366], [9.33, 414, 391], [9.67, 252, 444], [10.0, 170, 480]], [5, ["Mufasa", "Layali", "Timber Oud"]]]];
+    const FR = ["/_blob/329371af5d0f721118f762041c3197b7", "/_blob/9714affa95afcd36654eec429870f4ae", "/_blob/eee8c3cb2515116e33fe3a717a0bf918", "/_blob/6a9e6e17e212081f576780303e7ec7f8", "/_blob/b20bac55cbef27565dd06fcc55942df9", "/_blob/8b146d066ed2b09da6112e1ef5023636", "/_blob/8428d9fced47db199c450b6e719f4d92", "/_blob/f4b7f415008e7b87f5210eca6b0556e9", "/_blob/6bdeaf99b3d682575f0ba873563ec5be", "/_blob/d15e563c7581da6589a728d7ddb62a5a", "/_blob/f16a5b3aef8cdf5ce68df0758cfe17e8", "/_blob/2b2c1581d4e5f9323fe524500ec91701", "/_blob/ca840f29de50c9169dbc79b0b73e633e", "/_blob/8aeaa600fac381269fdd9f477bf7d27d", "/_blob/9ed736661e4f08f86ea95e9a3b60f680", "/_blob/245d42667b54239327004d0b89ce4882", "/_blob/94ef92255ee4f91cd5100fd4bc3f844a", "/_blob/5c75d901117b4553062084cb3a5a797d", "/_blob/c18cfa9bcee640de119f0c626929fb9c", "/_blob/1d77f06f5e5ab418384abf6d1703a000", "/_blob/a6d388d67a105d1a4d63a4ae2b71e314", "/_blob/cd1fee76fa68c4e20e458e09c53d4204", "/_blob/fc2e05de8f680fb1b2f8d3191920a106", "/_blob/b56a0e593454c6a65c92b80354b5e12c", "/_blob/20a058a2c73b81e7bc19516c900b88cd", "/_blob/c8ed8b36e250f5e6a23034ffc0c70215", "/_blob/748708ad9eabd0c265ec560e000f9ea1", "/_blob/48ac3b3fefb19eb6f8ae7f3af7d36f83", "/_blob/1843c956621b29625689e917dedb9331", "/_blob/7fe443806109a886ec85e51093bc3ac7", "/_blob/7917d9f74afbf09fadebd3d11dad83ea", "/_blob/27613bc223c171c8e6a91b3183c9185a", "/_blob/4abbb4838cd4cdcf8ce1e804a7bbf31c", "/_blob/11707560b3aa0c8b58367fe682228177", "/_blob/958fa3a433ea71d52d44bc5ac0daa243", "/_blob/ceb92a735069c0ce9659249837ca9b5e", "/_blob/b71b176988ea5bf201d068931f206d72", "/_blob/d440aeecc56f47d640454fd52ac566ef", "/_blob/8a1aea009435541c464ab3ed5c57e194", "/_blob/bb95709b3fbd96280c3bd0b661464880", "/_blob/e04e37c52330ca33c65d5b30ebf9d54b", "/_blob/f43d91863e66e44a80ecff2af0937ebb", "/_blob/22e9fd0387d2129ca255a0b4092a7cb0", "/_blob/6e5aaaf036fcb54efc4822dc15335549", "/_blob/07e61ef2d0bee8d684bac6ae6c90e8ee", "/_blob/69c5bf41c258e9abe378ec197fb875a9", "/_blob/f299722056ffc060eafa9190b074bc9c", "/_blob/d6f7d2eae2b16b04b661846627670328", "/_blob/1fd3ae28e9f1cfee0d8a5d9dfd4c2e4d", "/_blob/7ad6e8340aa6607aaf595359a85c5d51", "/_blob/81bd01d966dbb41e32f926a22ec16d57", "/_blob/82c3987e13d904dedf0107b3f6c822ab", "/_blob/45b431ca0a1e4031f914f7ecc99dd457", "/_blob/61bce0019c0ddf34c725650a0054c2fb", "/_blob/d86a11fddccb48b10a0b90ebf39a41ac", "/_blob/73749df0ce31bb1b714d36130407b9e9", "/_blob/423716635a4d102149ad956ce1619934", "/_blob/02949be7563a933f3e36939e3ae145c0", "/_blob/40cc7765fd090dd50c0e7478e4862d09", "/_blob/42b9d39f4200f7545503ba5f81f187b7"];
+    const LIVE = false;
+    const t = this.state.t;
+    const fi = Math.max(0, Math.min(59, Math.round(t * 6)));
+    const frames = LIVE ? FR.map((src, i) => ({ src, op: i === fi ? 1 : 0 })) : [{ src: FR[fi], op: 1 }];
+    const lerp = (k) => { if (t <= k[0][0]) return k[0]; if (t >= k[k.length - 1][0]) return k[k.length - 1];
+      for (let i = 0; i < k.length - 1; i++) { const a = k[i], b = k[i + 1]; if (t >= a[0] && t <= b[0]) { const u = (t - a[0]) / (b[0] - a[0]); return [t, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; } } };
+    const cl = (v) => Math.max(0, Math.min(1, v));
+    let best = 0, bestA = -1;
+    const tags = [];
+    NOTES.forEach((n, i) => {
+      const k = n[2]; if (t < k[0][0] || t > k[k.length - 1][0]) return;
+      const p = lerp(k); const sx = p[1] * 1.25 - 80, sy = p[2] * 1.25;
+      const aIn = cl((1330 - sx) / 260), aOut = cl((sx - 40) / 300), a = Math.min(aIn, aOut);
+      if (a > bestA) { bestA = a; best = i; }
+      if (a < 0.02) return;
+      const top = sy - 112;
+      tags.push({ x: sx.toFixed(1) + 'px', top: top + 'px', lineTop: (top + 4) + 'px', dotX: (sx - 3).toFixed(1) + 'px', dotY: (sy - 42) + 'px',
+        op: a.toFixed(3), tf: 'translateY(calc(-100% + ' + ((1 - aIn) * 24).toFixed(1) + 'px))', ls: (-0.04 + (1 - aIn) * 0.12).toFixed(3) + 'em',
+        no: String(i + 1).padStart(2, '0'), name: n[0], what: n[1], count: n[3][0], oils: n[3][1].join(' · ') });
+    });
+    const rail = NOTES.map((n, i) => ({ label: String(i + 1).padStart(2, '0') + ' ' + n[0], color: i === best ? '#f4f1ea' : 'rgba(244,241,234,.55)',
+      go: () => { const k = n[2]; const c = k.find((q) => q[1] <= 700) || k[Math.floor(k.length / 2)]; this.setState({ t: c[0], playing: false }); cancelAnimationFrame(this.raf); } }));
+    return {
+      frames, tags, rail, tc: '00:' + t.toFixed(1).padStart(4, '0'), slider: Math.round(t * 100),
+      cursor: this.state.drag ? 'grabbing' : 'ew-resize',
+      playLabel: this.state.playing ? 'Pause' : 'Play',
+      play: () => { if (this.state.playing) { cancelAnimationFrame(this.raf); this.setState({ playing: false }); return; }
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        this.last = performance.now(); this.setState({ playing: true, t: t >= 10 ? 0 : t }); this.raf = requestAnimationFrame(() => this.tick()); },
+      scrub: (e) => this.setState({ t: Number(e.target.value) / 100 }),
+      wheel: (e) => this.setState({ t: Math.max(0, Math.min(10, t + e.deltaY / 900)) }),
+      down: (e) => { if (e.target.closest && e.target.closest('button,input')) return; this.x0 = e.clientX; this.t0 = t; this.setState({ drag: true }); },
+      move: (e) => { if (!this.state.drag) return; this.setState({ t: Math.max(0, Math.min(10, this.t0 + (e.clientX - this.x0) / 140)) }); },
+      up: () => { if (this.state.drag) this.setState({ drag: false }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

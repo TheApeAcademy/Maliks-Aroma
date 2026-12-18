@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Footer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter+Tight:wght@300;400;500&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#070707}
+a{color:inherit}
+
+</style>
+</helmet>
+<footer style="position: relative; height: 720px; overflow: hidden; background: #070707; color: #f4f1ea; font-family: 'Inter Tight', system-ui, sans-serif">
+  <a href="#" style="position: absolute; left: 48px; right: 48px; top: 48px; height: 300px; display: block; overflow: hidden; text-decoration: none; color: #f4f1ea">
+    <img src="/_blob/6241af9e42b8b999df025c601598e271" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); filter: brightness(.55)">
+    <span style="position: absolute; left: 36px; top: 32px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .08em; color: rgba(244,241,234,.85)">The 3D boutique · open day and night</span>
+    <span style="position: absolute; left: 36px; bottom: 30px; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 88px; line-height: .9; letter-spacing: -.03em">Step inside <span style="font-style: italic">the boutique.</span></span>
+    <span style="position: absolute; right: 36px; bottom: 40px; display: inline-flex; align-items: center; min-height: 50px; padding: 0 24px; border: 1px solid rgba(244,241,234,.7); font-size: 14px">Walk the store →</span>
+  </a>
+  <div style="position: absolute; left: 48px; right: 48px; top: 400px; display: grid; grid-template-columns: 360px minmax(0, 1fr) 280px; gap: 64px">
+    <div><img src="/_blob/d90156237855c3ea792926a9a1f97137" alt="Malik's Aroma, London" style="width: 96px; height: auto"><p style="margin: 22px 0 0; max-width: 300px; font-weight: 300; font-size: 15px; line-height: 1.6; color: rgba(244,241,234,.66)">Premium oud oils, refined for presence. Free UK delivery on every order.</p></div>
+    <form onSubmit="{{ join }}" style="margin: 0">
+      <label for="ma-email" style="display: block; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 40px; line-height: 1; letter-spacing: -.015em">{{ joinTitle }}</label>
+      <div style="display: flex; margin-top: 26px; border-bottom: 1px solid rgba(244,241,234,.5); max-width: 520px">
+        <input id="ma-email" type="email" placeholder="Your email" autocomplete="email" style="flex: 1; min-width: 0; min-height: 52px; border: 0; background: transparent; color: #f4f1ea; font: inherit; font-size: 16px; outline-offset: 4px">
+        <button type="submit" style="min-height: 52px; padding: 0 0 0 20px; border: 0; background: transparent; color: #f4f1ea; font: inherit; font-size: 14px; cursor: pointer">Join →</button>
+      </div>
+    </form>
+    <nav aria-label="Footer" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; align-content: start; font-size: 14px">
+      <a href="#" style="text-decoration: none; min-height: 28px">Oils</a><a href="#" style="text-decoration: none">The stand</a>
+      <a href="#" style="text-decoration: none; min-height: 28px">Families</a><a href="#" style="text-decoration: none">Find your scent</a>
+      <a href="#" style="text-decoration: none; min-height: 28px">3D boutique</a><a href="https://www.instagram.com/maliksaroma" style="text-decoration: none">Instagram ↗</a>
+    </nav>
+  </div>
+  <div style="position: absolute; left: 48px; right: 48px; bottom: 32px; display: flex; justify-content: space-between; padding-top: 22px; border-top: 1px solid rgba(244,241,234,.16); font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .06em; color: rgba(244,241,234,.66)"><span>© Malik's Aroma · London</span><span>Concept by Zebraish</span></div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { joined: false }; }
+  renderVals() {
+    return { joinTitle: this.state.joined ? "You're on the list." : 'First to know when a new oil lands.',
+      join: (e) => { e.preventDefault(); this.setState({ joined: true }); } };
+  }
+}
+</script>
+</body>
+</html>

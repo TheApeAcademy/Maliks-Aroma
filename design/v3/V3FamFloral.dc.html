@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Families · Floral & Elegant</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter+Tight:wght@300;400;500&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#12070a}
+a{color:inherit}
+
+</style>
+</helmet>
+<section style="position: relative; height: 900px; overflow: hidden; background: {{ bg }}; color: {{ ink }}; font-family: 'Inter Tight', system-ui, sans-serif; transition: background .8s ease, color .8s ease">
+  <sc-for list="{{ worlds }}" as="w" hint-placeholder-count="4">
+    <img src="{{ w.src }}" alt="" aria-hidden="true" style="position: absolute; right: -120px; top: 0; width: 1600px; height: 900px; object-fit: cover; opacity: {{ w.op }}; transition: opacity .9s ease; -webkit-mask-image: linear-gradient(90deg, transparent 18%, #000 58%); mask-image: linear-gradient(90deg, transparent 18%, #000 58%)">
+  </sc-for>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: {{ wash }}; transition: background .8s ease"></div>
+  <div style="position: absolute; z-index: 5; left: 48px; right: 48px; top: 84px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-bottom: 1px solid {{ hair }}">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
+      <button type="button" onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="min-height: 56px; padding: 0 0 14px; border: 0; border-bottom: 2px solid {{ t.line }}; margin-bottom: -1px; background: transparent; color: {{ t.col }}; text-align: left; cursor: pointer; display: flex; align-items: flex-end; gap: 8px; font-family: 'Inter Tight', system-ui, sans-serif; font-size: 14px">{{ t.name }}<sup style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; opacity: .8">{{ t.n }}</sup></button>
+    </sc-for>
+  </div>
+  <div style="position: absolute; z-index: 5; left: 48px; top: 176px; width: 560px">
+    <p style="margin: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .08em; color: {{ muted }}">{{ countLabel }}</p>
+    <h2 style="margin: 14px 0 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 104px; line-height: .88; letter-spacing: -.03em">{{ name }}</h2>
+    <p style="margin: 22px 0 0; max-width: 430px; font-weight: 300; font-size: 17px; line-height: 1.55; color: {{ muted }}">{{ line }}</p>
+    <ul style="list-style: none; margin: 30px 0 0; padding: 0; border-top: 1px solid {{ hair }}; max-height: 400px">
+      <sc-for list="{{ oils }}" as="o" hint-placeholder-count="13">
+        <li style="border-bottom: 1px solid {{ hair }}"><button type="button" onClick="{{ o.go }}" style="width: 100%; min-height: {{ rowH }}; padding: 0; border: 0; background: transparent; color: {{ o.col }}; cursor: pointer; display: grid; grid-template-columns: 200px minmax(0, 1fr) 40px; align-items: center; gap: 16px; text-align: left; font: inherit"><span style="font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 21px">{{ o.name }}</span><span style="font-size: 12px; color: {{ muted }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ o.profile }}</span><span style="justify-self: end; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px">£30</span></button></li>
+      </sc-for>
+    </ul>
+  </div>
+  <div aria-hidden="true" style="position: absolute; z-index: 4; left: 795px; top: 790px; width: 280px; height: 40px; border-radius: 50%; background: radial-gradient(ellipse, {{ shadow }} 0%, rgba(0,0,0,0) 70%)"></div>
+  <div role="img" aria-label="{{ selName }} oil bottle" style="position: absolute; z-index: 5; left: 785px; top: 160px; width: 300px; height: 652px">
+    <img src="{{ bottleDk }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: {{ dkOp }}; transition: opacity .8s">
+    <img src="{{ bottleLt }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: {{ ltOp }}; transition: opacity .8s">
+  </div>
+  <div style="position: absolute; z-index: 6; right: 48px; top: 560px; width: 280px">
+    <p style="margin: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .08em; color: {{ muted }}">{{ famName }} · 12ml</p>
+    <p style="margin: 10px 0 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 48px; line-height: .95; letter-spacing: -.02em">{{ selName }}</p>
+    <p style="margin: 12px 0 0; font-weight: 300; font-size: 14px; line-height: 1.55; color: {{ muted }}">{{ selProfile }}</p>
+    <div style="display: flex; align-items: center; gap: 18px; margin-top: 20px">
+      <button type="button" onClick="{{ add }}" style="min-height: 46px; padding: 0 20px; border: 0; background: {{ ink }}; color: {{ bg }}; font: inherit; font-size: 13px; cursor: pointer">{{ addLabel }}</button>
+      <a href="#" style="font-size: 13px; text-decoration: none; border-bottom: 1px solid {{ hair }}; padding-bottom: 3px">At the stand →</a>
+    </div>
+  </div>
+  <div style="position: absolute; z-index: 9; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 30px 48px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .08em; color: {{ muted }}">
+    <span>06 — The six families</span>
+    <nav aria-label="Shop" style="display: flex; gap: 22px"><a href="#" aria-current="true" style="text-decoration: none; color: {{ ink }}">06 Families</a><a href="#" style="text-decoration: none; color: {{ muted }}">07 Find your scent</a><a href="#" style="text-decoration: none; color: {{ muted }}">08 Why oil</a><a href="#" style="text-decoration: none; color: {{ muted }}">09 The house</a><a href="#" style="text-decoration: none; color: {{ muted }}">10 Letters</a></nav>
+    <span style="justify-self: end; color: {{ ink }}">Bag ({{ bag }})</span>
+  </div>
+  <svg aria-hidden="true" style="position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; opacity: .1; mix-blend-mode: soft-light"><filter id="ma-g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#ma-g)"/></svg>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { f: 3, o: 0, bag: 0 }; }
+  renderVals() {
+    const F = [["Signature Oud", "The heart of the house. Deep, resinous oud with saffron, rose and amber.", "#0c0907", "#f4f1ea", "rgba(244,241,234,.66)", "/_blob/9714affa95afcd36654eec429870f4ae", false, [["Mufasa", "Raspberry, oud, saffron, ambergris, sandalwood"], ["Tonka Oud", "Bergamot, saffron, rose, oud, amber, tonka, white musk"], ["Adventure", "Oud wood, raspberry, saffron, incense, rose, leather, amberwood"], ["Layali", "Saffron, nutmeg, oud, rose, amber, musk, sandalwood"], ["Timber Oud", "Cardamom, pink pepper, oud, sandalwood, patchouli, vetiver, amber"], ["Choulli Oud", "Lemon, bergamot, rhum, neroli, sage, patchouli, benzoin, musk, vanilla, dry wood"], ["Sanctum Oud", "Saffron, apricot, citrus, Taif rose, patchouli, jasmine, caramel, oud, sandalwood, amber"], ["Ruby Oud", "Raspberry, pear, saffron, Bulgarian rose, orange blossom, oud, patchouli, amber, musk"], ["White Oud", "Vanilla, white pepper, soft spices, creamy woods, subtle oud"], ["Legacy Oud", "Amber, oud, resin, woods, musk"], ["Lavender Oud", "Lavender, oud, soft spice, amber, woods"], ["Ghost Oud", "Oud, smoke, dry woods, amber, musk"], ["African Oud", "Rich oud, earthy woods, amber, resin"]]], ["Sweet & Warm", "Vanilla, caramel and amber. Soft heat that lingers on the collar.", "#170d05", "#f6eee2", "rgba(246,238,226,.68)", "/_blob/20a058a2c73b81e7bc19516c900b88cd", false, [["Malik Gold", "Citrus, Mediterranean fruits, vanilla, amber, white musk"], ["Vanilla Tempest", "Mandarin, peach, vanilla, musk, amber, caramel"], ["Nadeen", "Blackcurrant, pear, iris, jasmine, praline, vanilla, tonka"], ["Star Fall", "Litchi, raspberry, violet leaf, white rose, peony, jasmine, vanilla, musk"], ["Dolce Limone", "Raspberry, orange, bergamot, strawberry, caramel, vanilla, musk"], ["Golden Leaf Vanilla", "Tobacco leaf, vanilla, spice, amber, woods"], ["Golden Boy", "Sweet fruit, amber, musk, soft woods"], ["Banana Oud", "Banana sweetness, oud, vanilla, amber"], ["Sugar Rouge", "Saffron, sugar, amber, woods, musk"]]], ["Dark & Bold", "Smoke, leather, tobacco and black fruit. Made for the evening.", "#050404", "#f1ece6", "rgba(241,236,230,.64)", "/_blob/61bce0019c0ddf34c725650a0054c2fb", false, [["Black Cherry Noir", "Dark cherry, saffron, apricot, leather, smoked woods"], ["Shadow Man", "Black orchid accord, spice, dark florals, chocolate, patchouli, incense"], ["Black Panther", "Pear, pink pepper, coffee, jasmine, almond, vanilla, patchouli"], ["The Elect", "Chestnut, sugar, lavender, sage, vanilla, smoke"], ["Black Tobacco", "Dark tobacco, spice, dry woods, amber"], ["Nightshade Mirage", "Dark fruit, spice, woods, amber, musk"]]], ["Floral & Elegant", "Rose, jasmine and lily over warm woods. Graceful, never quiet.", "#12070a", "#f6ece9", "rgba(246,236,233,.68)", "/_blob/4abbb4838cd4cdcf8ce1e804a7bbf31c", false, [["Princess", "Red berries, dry woods, lily, vanilla, amber, musk"], ["Lamia", "Peach, apple blossom, pineapple blossom, rose, musk, patchouli"], ["Noble Woman", "Almond, coffee, bergamot, tuberose, jasmine, rose, tonka, cacao, vanilla"], ["Arabian Rose", "Saffron, Damask rose, patchouli, oud, amber"], ["Jazmine", "Jasmine, sandalwood, soft musk, subtle amber"], ["Velorien", "Smooth floral, amber, musk, soft woods"]]], ["Fresh & Bright", "Citrus, fruit and clean woods. Easy light for the daytime.", "#eef0e6", "#141712", "rgba(20,23,18,.66)", "", true, [["Aurora Mist", "Fresh oud, citrus, amber, leather, musk"], ["Sakura", "Bergamot, passion fruit, peach, jasmine, caramel, white musk"], ["Victorium", "Bergamot, blackcurrant, apple, lemon, pineapple, birch, oakmoss, musk"], ["Dominion", "Fresh citrus, aromatic spice, clean woods, amber"], ["Fortitude", "Fresh fruit, aquatic notes, amber woods, musk"]]], ["Soft & Clean", "White musk, iris and powder. Close to the skin and quietly clean.", "#f3efea", "#151312", "rgba(21,19,18,.64)", "", true, [["Soft Powder", "Aldehydes, iris, violet, heliotrope, white musk, vanilla"], ["Vanilla Musk", "Jasmine, rose, ylang ylang, violet, white musk, amber, vanilla"], ["Fortune Musk", "Aldehydic spice, rose, musk, amber, oud woods"], ["White Musk", "Lily, ylang ylang, jasmine, rose, violet, white musk, amber, vetiver, vanilla"], ["Pink Musk", "Pink florals, clean musk, soft sweetness"]]]];
+    const DK = ["/_blob/0142612a0364fadd5f6617007e56df0c", "/_blob/14894241dc4a07f5898f835ce85a765c", "/_blob/3de8f080f9e42b122c0a1f625e7fb91b", "/_blob/a2e083b8cc2e7bd3966e126fe016d195", "/_blob/b25975a0c57f82a8f4effc6eb8af89c1", "/_blob/b7b0522d11e6f03159a9ca883b0ef1f5", "/_blob/d323e3e397cfa83d4369a064941dbe26", "/_blob/4b6b31618cfb680d4d8496ebbef493cb", "/_blob/eccbb98c482866914e12648e804356e6", "/_blob/1554bb2246c0790ce256c18fc451c384", "/_blob/c1eebddeda037c737c51b10db2845301", "/_blob/1c7ac84e6fa59a1f27e10f5f9f71b393", "/_blob/fec7b12dd7110a425d70b0da62dcfec3", "/_blob/95b4f65a2f0b100c82634af0de014813", "/_blob/6756aad650fb949d14fd13b24c641ed6", "/_blob/4a7b71b570a0683b4949d4f895152467", "/_blob/f12ced19ffb9bc47d8aa7906705742fb", "/_blob/a19026484ecc5a8f683ffbae77f681e9", "/_blob/570029b241fe8f5a553a127dbd3114a6", "/_blob/cd6daf4f6f8cfa3991ca8ff4e650b3ba", "/_blob/d020703a9b708f739e5aac8f3e481be6", "/_blob/3bebce6e975e251614bdd594c647a5a2", "/_blob/df3a13933b316945d21eb8d2b0132016", "/_blob/1962274be20850bc42390a571f917e12"], LT = ["/_blob/6f10fd6f13f4fed2553d97d585bac6db", "/_blob/b69700fffbbe73bbcbf70a98852fcaa9", "/_blob/bdcb4d01c5d9cd8d1b4a9f2b3fede3d3", "/_blob/347e0090c1f4d79295c6b45fec9e69c0", "/_blob/a7009836dd707f8b4044c7d0cb576d55", "/_blob/affb73745dd88c9f633e610b10dcb35b", "/_blob/a8b9b9bcc0aab846ba2541853e17e52b", "/_blob/3a45f67cc9496141366d2ccbce1fbd18", "/_blob/2695149c6473071714020e72376e0f4e", "/_blob/0511b27adbb5749f3594edeac852b508", "/_blob/20fa12406cdee6ca6496ad9d8e214d1c", "/_blob/1c3845ce3a676b9864e67f16474360c4", "/_blob/65df870fad31c79fbc49a109ce947abf", "/_blob/d99b4bd78dae04452380024b74fc24fe", "/_blob/bde74be25675e1bf133c4d896e33aaf2", "/_blob/b2e5aea053c4244f0263caca89780bcf", "/_blob/1537774deed2542b6a204a03bb4c2198", "/_blob/31feb4709fcacfebb490d53daa745eca", "/_blob/6499b50c0cdbc2e39f6ff7a3e9906b92", "/_blob/7750af3f95e230071b765a8c522af0b5", "/_blob/045bf9709e1a07af1f5ae853f334738a", "/_blob/74aa0f6bfee69270f9e4cf83181e31b3", "/_blob/8c70e8cf33480af7b1cc3c575b5ae9f8", "/_blob/b3c0aeeaf2ec6aa1d0642623b0189719"];
+    const { f, o, bag } = this.state; const fam = F[f]; const light = fam[6];
+    const hair = light ? 'rgba(20,20,18,.16)' : 'rgba(244,241,234,.18)';
+    const sel = fam[7][Math.min(o, fam[7].length - 1)];
+    const angle = (f * 5 + o * 3) % 24;
+    return {
+      bg: fam[2], ink: fam[3], muted: fam[4], hair,
+      wash: light ? 'radial-gradient(ellipse at 66% 45%, rgba(255,255,255,.7) 0%, rgba(255,255,255,0) 55%)' : 'linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 70%, rgba(0,0,0,.55) 100%)',
+      worlds: F.filter((x) => x[5]).map((x) => ({ src: x[5], op: x === fam ? .92 : 0 })),
+      tabs: F.map((x, i) => ({ name: x[0], n: String(x[7].length), on: String(i === f), col: i === f ? fam[3] : fam[4], line: i === f ? fam[3] : 'transparent', go: () => this.setState({ f: i, o: 0 }) })),
+      countLabel: String(fam[7].length).padStart(2, '0') + ' oils · ' + String(f + 1).padStart(2, '0') + ' / 06',
+      name: fam[0], famName: fam[0], line: fam[1],
+      rowH: fam[7].length > 9 ? '27px' : '38px',
+      oils: fam[7].map((x, i) => ({ name: x[0], profile: x[1], col: i === o ? fam[3] : fam[4], go: () => this.setState({ o: i }) })),
+      selName: sel[0], selProfile: sel[1],
+      bottleDk: DK[angle], bottleLt: LT[angle], dkOp: light ? 0 : 1, ltOp: light ? 1 : 0,
+      shadow: light ? 'rgba(60,50,35,.32)' : 'rgba(0,0,0,.85)',
+      bag: String(bag), addLabel: 'Add to bag — £30',
+      add: () => this.setState({ bag: bag + 1 }),
+    };
+  }
+}
+</script>
+</body>
+</html>

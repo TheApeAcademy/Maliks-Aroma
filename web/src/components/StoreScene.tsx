@@ -102,6 +102,8 @@ type Props = {
   onWorld: (world: World, exposure: number) => void;
   onFloorClick: (point: Vector3) => void;
   onHover: (label: string | null) => void;
+  /** Depth of field in the post pass (the stand page). */
+  dof?: boolean;
 };
 
 function parseWorld(store: Object3D, stand: Object3D): World {
@@ -187,7 +189,7 @@ function label(hit: Object3D | undefined): string | null {
   return null;
 }
 
-export function StoreScene({ quality, onWorld, onFloorClick, onHover }: Props) {
+export function StoreScene({ quality, onWorld, onFloorClick, onHover, dof = false }: Props) {
   const gl = useThree((s) => s.gl);
   // Model textures are KTX2 (they stay compressed on the GPU); the loader needs the renderer first.
   // three's own KTX2Loader (it matches the transcoder in public/basis); drei types the GLTFLoader from three-stdlib.
@@ -242,7 +244,7 @@ export function StoreScene({ quality, onWorld, onFloorClick, onHover }: Props) {
     <>
       {/* Baked lighting: lightmaps from the Cycles bake, reflections from a probe rendered inside the store. */}
       <ToneMapping exposure={exposure} />
-      <PostFX quality={quality} exposure={exposure} />
+      <PostFX quality={quality} exposure={exposure} dof={dof} />
       <Environment files={ENV_URL} />
       {storeLm && <Lightmap root={store.scene} info={storeLm} />}
       {standLm && <Lightmap root={stand.scene} info={standLm} />}

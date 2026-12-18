@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Find your scent · question 2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter+Tight:wght@300;400;500&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f2efe9}
+a{color:inherit}
+
+</style>
+</helmet>
+<section style="position: relative; height: 900px; overflow: hidden; background: #f2efe9; color: #121212; font-family: 'Inter Tight', system-ui, sans-serif">
+  <div style="position: absolute; left: 48px; top: 120px; width: 400px">
+    <p style="margin: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .08em; color: #5e5b55">Find your scent</p>
+    <p style="margin: 18px 0 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 64px; line-height: .92; letter-spacing: -.025em">Three questions.<br><span style="font-style: italic">Three oils.</span></p>
+    <ol style="list-style: none; margin: 48px 0 0; padding: 0; border-top: 1px solid rgba(18,18,18,.14)">
+      <sc-for list="{{ prog }}" as="p" hint-placeholder-count="3">
+        <li style="display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; min-height: 54px; border-bottom: 1px solid rgba(18,18,18,.14); color: {{ p.col }}"><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px">{{ p.no }}</span><span style="font-size: 14px">{{ p.q }} <span style="font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 19px; color: #121212">{{ p.a }}</span></span></li>
+      </sc-for>
+    </ol>
+  </div>
+  <sc-if value="{{ asking }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 560px; right: 48px; top: 120px">
+      <p style="margin: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .08em; color: #5e5b55">Question {{ qno }} of 3</p>
+      <h2 style="margin: 18px 0 40px; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 92px; line-height: .9; letter-spacing: -.03em">{{ question }}</h2>
+      <div style="border-top: 1px solid rgba(18,18,18,.14)">
+        <sc-for list="{{ opts }}" as="o" hint-placeholder-count="6">
+          <button type="button" onClick="{{ o.go }}" style="width: 100%; min-height: {{ optH }}; padding: 0; border: 0; border-bottom: 1px solid rgba(18,18,18,.14); background: transparent; color: #121212; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; align-items: center; text-align: left; font: inherit"><span style="font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 38px; letter-spacing: -.015em">{{ o.label }}</span><span style="font-size: 14px; color: #5e5b55">{{ o.sub }}</span><span aria-hidden="true" style="justify-self: end; font-size: 18px">→</span></button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 560px; right: 48px; top: 120px">
+      <p style="margin: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .08em; color: #5e5b55">Three from {{ mood }} · {{ whenL }} · {{ whoL }}</p>
+      <h2 style="margin: 18px 0 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 92px; line-height: .9; letter-spacing: -.03em">Your <span style="font-style: italic">three.</span></h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 24px">
+        <sc-for list="{{ res }}" as="r" hint-placeholder-count="3">
+          <div style="border-top: 1px solid rgba(18,18,18,.14); padding-top: 4px">
+            <div style="position: relative; height: 330px"><div aria-hidden="true" style="position: absolute; left: 50%; bottom: 6px; width: 150px; height: 20px; margin-left: -75px; border-radius: 50%; background: radial-gradient(ellipse, rgba(60,50,35,.3) 0%, rgba(0,0,0,0) 70%)"></div><img src="{{ r.img }}" alt="{{ r.name }} oil bottle" style="position: absolute; left: 50%; top: 0; width: 152px; height: 330px; margin-left: -76px"></div>
+            <p style="margin: 10px 0 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 32px; line-height: 1">{{ r.name }}</p>
+            <p style="margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #5e5b55; min-height: 40px">{{ r.profile }}</p>
+            <p style="margin: 8px 0 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px">£30 · 12ml</p>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; align-items: center; gap: 28px; margin-top: 30px">
+        <button type="button" onClick="{{ addAll }}" style="min-height: 50px; padding: 0 24px; border: 0; background: #121212; color: #f2efe9; font: inherit; font-size: 14px; cursor: pointer">{{ addLabel }}</button>
+        <button type="button" onClick="{{ restart }}" style="min-height: 44px; padding: 0 0 3px; border: 0; border-bottom: 1px solid #121212; background: transparent; color: #121212; font: inherit; font-size: 14px; cursor: pointer">Start again</button>
+      </div>
+    </div>
+  </sc-if>
+  <div style="position: absolute; z-index: 9; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 30px 48px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .08em; color: #5e5b55">
+    <span>07 — Find your scent</span>
+    <nav aria-label="Shop" style="display: flex; gap: 22px"><a href="#" style="text-decoration: none; color: #5e5b55">06 Families</a><a href="#" aria-current="true" style="text-decoration: none; color: #121212">07 Find your scent</a><a href="#" style="text-decoration: none; color: #5e5b55">08 Why oil</a><a href="#" style="text-decoration: none; color: #5e5b55">09 The house</a><a href="#" style="text-decoration: none; color: #5e5b55">10 Letters</a></nav>
+    <span style="justify-self: end; color: #121212">Bag ({{ bag }})</span>
+  </div>
+  <svg aria-hidden="true" style="position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; opacity: .1; mix-blend-mode: multiply"><filter id="ma-g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#ma-g)"/></svg>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 1, m: 2, w: 0, h: 0, bag: 0, added: false }; }
+  renderVals() {
+    const MOODS = [["Pure oud", "Classic, resinous, regal", "Signature Oud"], ["Sweet and warm", "Vanilla, caramel, amber", "Sweet & Warm"], ["Dark and smoky", "Leather, tobacco, night", "Dark & Bold"], ["Floral", "Rose, jasmine, lily", "Floral & Elegant"], ["Fresh and bright", "Citrus, fruit, daylight", "Fresh & Bright"], ["Soft and clean", "Musk, iris, powder", "Soft & Clean"]], WHEN = [["By day", "Work, errands, lunch"], ["After dark", "Dinner, events, date night"], ["Every day", "A signature you never skip"]], WHO = [["For me", "My own signature"], ["A gift", "Gift-ready, for someone else"]];
+    const POOL = {"Signature Oud": [["Mufasa", "Raspberry, oud, saffron, ambergris, sandalwood"], ["Tonka Oud", "Bergamot, saffron, rose, oud, amber, tonka, white musk"], ["Adventure", "Oud wood, raspberry, saffron, incense, rose, leather, amberwood"], ["Layali", "Saffron, nutmeg, oud, rose, amber, musk, sandalwood"], ["Timber Oud", "Cardamom, pink pepper, oud, sandalwood, patchouli, vetiver, amber"], ["Choulli Oud", "Lemon, bergamot, rhum, neroli, sage, patchouli, benzoin, musk, vanilla, dry wood"], ["Sanctum Oud", "Saffron, apricot, citrus, Taif rose, patchouli, jasmine, caramel, oud, sandalwood, amber"], ["Ruby Oud", "Raspberry, pear, saffron, Bulgarian rose, orange blossom, oud, patchouli, amber, musk"], ["White Oud", "Vanilla, white pepper, soft spices, creamy woods, subtle oud"], ["Legacy Oud", "Amber, oud, resin, woods, musk"], ["Lavender Oud", "Lavender, oud, soft spice, amber, woods"], ["Ghost Oud", "Oud, smoke, dry woods, amber, musk"], ["African Oud", "Rich oud, earthy woods, amber, resin"]], "Sweet & Warm": [["Malik Gold", "Citrus, Mediterranean fruits, vanilla, amber, white musk"], ["Vanilla Tempest", "Mandarin, peach, vanilla, musk, amber, caramel"], ["Nadeen", "Blackcurrant, pear, iris, jasmine, praline, vanilla, tonka"], ["Star Fall", "Litchi, raspberry, violet leaf, white rose, peony, jasmine, vanilla, musk"], ["Dolce Limone", "Raspberry, orange, bergamot, strawberry, caramel, vanilla, musk"], ["Golden Leaf Vanilla", "Tobacco leaf, vanilla, spice, amber, woods"], ["Golden Boy", "Sweet fruit, amber, musk, soft woods"], ["Banana Oud", "Banana sweetness, oud, vanilla, amber"], ["Sugar Rouge", "Saffron, sugar, amber, woods, musk"]], "Dark & Bold": [["Black Cherry Noir", "Dark cherry, saffron, apricot, leather, smoked woods"], ["Shadow Man", "Black orchid accord, spice, dark florals, chocolate, patchouli, incense"], ["Black Panther", "Pear, pink pepper, coffee, jasmine, almond, vanilla, patchouli"], ["The Elect", "Chestnut, sugar, lavender, sage, vanilla, smoke"], ["Black Tobacco", "Dark tobacco, spice, dry woods, amber"], ["Nightshade Mirage", "Dark fruit, spice, woods, amber, musk"]], "Floral & Elegant": [["Princess", "Red berries, dry woods, lily, vanilla, amber, musk"], ["Lamia", "Peach, apple blossom, pineapple blossom, rose, musk, patchouli"], ["Noble Woman", "Almond, coffee, bergamot, tuberose, jasmine, rose, tonka, cacao, vanilla"], ["Arabian Rose", "Saffron, Damask rose, patchouli, oud, amber"], ["Jazmine", "Jasmine, sandalwood, soft musk, subtle amber"], ["Velorien", "Smooth floral, amber, musk, soft woods"]], "Fresh & Bright": [["Aurora Mist", "Fresh oud, citrus, amber, leather, musk"], ["Sakura", "Bergamot, passion fruit, peach, jasmine, caramel, white musk"], ["Victorium", "Bergamot, blackcurrant, apple, lemon, pineapple, birch, oakmoss, musk"], ["Dominion", "Fresh citrus, aromatic spice, clean woods, amber"], ["Fortitude", "Fresh fruit, aquatic notes, amber woods, musk"]], "Soft & Clean": [["Soft Powder", "Aldehydes, iris, violet, heliotrope, white musk, vanilla"], ["Vanilla Musk", "Jasmine, rose, ylang ylang, violet, white musk, amber, vanilla"], ["Fortune Musk", "Aldehydic spice, rose, musk, amber, oud woods"], ["White Musk", "Lily, ylang ylang, jasmine, rose, violet, white musk, amber, vetiver, vanilla"], ["Pink Musk", "Pink florals, clean musk, soft sweetness"]]}; const LT = ["/_blob/6f10fd6f13f4fed2553d97d585bac6db", "/_blob/b69700fffbbe73bbcbf70a98852fcaa9", "/_blob/bdcb4d01c5d9cd8d1b4a9f2b3fede3d3", "/_blob/347e0090c1f4d79295c6b45fec9e69c0", "/_blob/a7009836dd707f8b4044c7d0cb576d55", "/_blob/affb73745dd88c9f633e610b10dcb35b", "/_blob/a8b9b9bcc0aab846ba2541853e17e52b", "/_blob/3a45f67cc9496141366d2ccbce1fbd18", "/_blob/2695149c6473071714020e72376e0f4e", "/_blob/0511b27adbb5749f3594edeac852b508", "/_blob/20fa12406cdee6ca6496ad9d8e214d1c", "/_blob/1c3845ce3a676b9864e67f16474360c4", "/_blob/65df870fad31c79fbc49a109ce947abf", "/_blob/d99b4bd78dae04452380024b74fc24fe", "/_blob/bde74be25675e1bf133c4d896e33aaf2", "/_blob/b2e5aea053c4244f0263caca89780bcf", "/_blob/1537774deed2542b6a204a03bb4c2198", "/_blob/31feb4709fcacfebb490d53daa745eca", "/_blob/6499b50c0cdbc2e39f6ff7a3e9906b92", "/_blob/7750af3f95e230071b765a8c522af0b5", "/_blob/045bf9709e1a07af1f5ae853f334738a", "/_blob/74aa0f6bfee69270f9e4cf83181e31b3", "/_blob/8c70e8cf33480af7b1cc3c575b5ae9f8", "/_blob/b3c0aeeaf2ec6aa1d0642623b0189719"];
+    const { step, m, w, h, bag, added } = this.state;
+    const QS = ['What mood are you chasing?', 'When will you wear it?', 'Who is it for?'];
+    const lists = [MOODS, WHEN, WHO];
+    const answers = [MOODS[m][0], WHEN[w][0], WHO[h][0]];
+    const set = (k, i) => { const s = { step: step + 1, added: false }; s[k] = i; this.setState(s); };
+    const pool = POOL[MOODS[m][2]];
+    const res = step < 3 ? [] : [0, 1, 2].map((i) => { const o = pool[(w * 2 + h + i) % pool.length]; return { name: o[0], profile: o[1], img: LT[(i * 8 + 2) % 24] }; });
+    return {
+      asking: step < 3, done: step >= 3, qno: String(step + 1), question: QS[Math.min(step, 2)],
+      optH: step === 0 ? '74px' : '96px',
+      opts: step < 3 ? lists[step].map((o, i) => ({ label: o[0], sub: o[1], go: () => set(['m', 'w', 'h'][step], i) })) : [],
+      prog: ['Mood', 'When', 'For'].map((q, i) => ({ no: '0' + (i + 1), q: q + (i < step ? ' ·' : ''), a: i < step ? answers[i] : '', col: i === step ? '#121212' : '#5e5b55' })),
+      mood: MOODS[m][2], whenL: WHEN[w][0], whoL: WHO[h][0], res,
+      bag: String(bag), addLabel: added ? 'Added · 3 in your bag' : 'Add all three · £90',
+      addAll: () => { if (!added) this.setState({ bag: bag + 3, added: true }); },
+      restart: () => this.setState({ step: 0, added: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>

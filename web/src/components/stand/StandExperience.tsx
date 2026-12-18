@@ -1,0 +1,213 @@
+"use client";
+
+import { PerformanceMonitor, useProgress } from "@react-three/drei";
+import { Canvas } from "@react-three/fiber";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { detectQuality } from "@/lib/quality";
+import { StoreScene } from "../StoreScene";
+import { INTERACTIVE_FROM, StandRig } from "./StandRig";
+import { standEvents, standState, type StandOil } from "./state";
+
+const noop = () => {};
+
+/** Lines that come and go as the camera pulls back (scroll progress 0 to 1). */
+const LINES: { from: number; to: number; kicker: string; text: string; italic?: string; at: "left" | "right" | "center" }[] = [
+  { from: 0.0, to: 0.2, kicker: "04 — The boutique", text: "Malik's Aroma,", italic: "London.", at: "left" },
+  { from: 0.28, to: 0.58, kicker: "Shelf after shelf", text: "A library", italic: "of moments.", at: "right" },
+  { from: 0.66, to: 0.92, kicker: "05 — The stand", text: "Come", italic: "closer.", at: "left" },
+];
+
+function Loading() {
+  const { progress, active } = useProgress();
+  if (!active && progress >= 100) return null;
+  return (
+    <div className="st-loading" role="status">
+      <span>Opening the boutique · {Math.round(progress)}%</span>
+    </div>
+  );
+}
+
+export default function StandExperience() {
+  const quality = useMemo(detectQuality, []);
+  const [dpr, setDpr] = useState(quality.dpr[1]);
+  const [ready, setReady] = useState(false);
+  const [world, setWorld] = useState(false);
+  const onWorld = useCallback(() => setWorld(true), []);
+  const [p, setP] = useState(0); // scroll progress, for the DOM layer
+  const [oils, setOils] = useState<StandOil[]>([]);
+  const [open, setOpen] = useState<StandOil | null>(null);
+  const [hover, setHover] = useState<{ oil: StandOil; x: number; y: number } | null>(null);
+  const [bag, setBag] = useState(0);
+  const [toast, setToast] = useState("");
+  const panelHead = useRef<HTMLHeadingElement>(null);
+
+  // Scroll drives the move. The last stretch of the page is the stand itself.
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const v = max > 0 ? Math.min(1, Math.max(0, window.scrollY / (max * 0.9))) : 0;
+      standState.target = v;
+      setP(v);
+    };
+    const onResize = () => onScroll();
+    onResize();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
+
+  const focus = useCallback((oil: StandOil | null) => {
+    standState.focus = oil ? { slot: oil.slot } : null;
+    standState.spin = 0;
+    setOpen(oil);
+    setHover(null);
+  }, []);
+
+  useEffect(() => {
+    standEvents.ready = (list) => {
+      setOils(list);
+      setReady(true);
+    };
+    standEvents.hover = (oil, x, y) => setHover(oil ? { oil, x, y } : null);
+    standEvents.tap = (oil) => focus(oil);
+    return () => {
+      standEvents.ready = noop;
+      standEvents.hover = noop;
+      standEvents.tap = noop;
+    };
+  }, [focus]);
+
+  useEffect(() => {
+    if (open) panelHead.current?.focus({ preventScroll: true });
+  }, [open]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && standState.focus) focus(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [focus]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(""), 2400);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const live = p >= INTERACTIVE_FROM;
+  const step = (d: number) => {
+    if (!open || !oils.length) return;
+    const i = oils.findIndex((o) => o.slot === open.slot);
+    focus(oils[(i + d + oils.length) % oils.length]);
+  };
+  const turn = (d: number) => {
+    standState.spin = d * 2.4;
+  };
+
+  return (
+    <>
+      <div className="st-stage" data-ready={ready ? "true" : "false"} data-live={live ? "true" : "false"} data-open={open ? "true" : "false"}>
+        <Canvas dpr={dpr} camera={{ fov: 55, near: 0.02, far: 60, position: [0.12, 3.0, -2.75] }} gl={{ antialias: true }} aria-label="The Malik's Aroma boutique and its prestige stand, in 3D">
+          <color attach="background" args={["#0b0909"]} />
+          <PerformanceMonitor onDecline={() => setDpr(quality.dpr[0])} onIncline={() => setDpr(quality.dpr[1])} />
+          <Suspense fallback={null}>
+            <StoreScene quality={quality} onWorld={onWorld} onFloorClick={noop} onHover={noop} dof />
+            {/* Mounted once the store and stand are in the scene, so the rig can find the stand's bottles. */}
+            {world && <StandRig />}
+          </Suspense>
+        </Canvas>
+      </div>
+      <Loading />
+
+      <header className="st-nav" data-hidden={p > 0.02 ? "true" : "false"}>
+        <a href="/" className="st-brand"><img src="/brand/mark.webp" alt="" width={30} height={27} className="st-mark" />MALIK&apos;S AROMA</a>
+        <span className="st-bag" aria-live="polite">Bag ({bag})</span>
+      </header>
+
+      {/* The scroll that drives the camera: the film is as long as this page. */}
+      <div className="st-scroll" aria-hidden="true" />
+
+      <div className="st-lines" aria-hidden={live}>
+        {LINES.map((l) => {
+          const fade = Math.min(1, (p - l.from) / 0.06, (l.to - p) / 0.06);
+          const o = Math.max(0, Math.min(1, fade));
+          return (
+            <div key={l.text} className={`st-line st-line-${l.at}`} style={{ opacity: o, transform: `translateY(${(1 - o) * 18}px)` }}>
+              <p className="st-kicker">{l.kicker}</p>
+              <p className="st-big">
+                {l.text} <em>{l.italic}</em>
+              </p>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="st-bar" aria-hidden="true">
+        <span>{live ? "05 — The stand" : "04 — The boutique"}</span>
+        <span className="st-track"><i style={{ width: `${Math.round(p * 100)}%` }} /></span>
+        <span>{live ? `${oils.length} bottles · 44 oils · Bag (${bag})` : "Scroll"}</span>
+      </div>
+
+      {live && !open && (
+        <div className="st-controls">
+          <p className="st-hint">Drag to turn the stand · Tap any bottle</p>
+          <div className="st-turn">
+            <button type="button" aria-label="Turn the stand left" onClick={() => turn(-1)}>←</button>
+            <button type="button" aria-label="Turn the stand right" onClick={() => turn(1)}>→</button>
+          </div>
+          <label className="st-pick">
+            <span>Or choose an oil</span>
+            <select value="" onChange={(e) => { const o = oils.find((x) => x.slot === e.target.value); if (o) focus(o); }}>
+              <option value="">Every oil on the stand</option>
+              {[...oils].sort((a, b) => a.name.localeCompare(b.name)).filter((o, i, a) => a.findIndex((x) => x.id === o.id) === i).map((o) => (
+                <option key={o.slot} value={o.slot}>{o.name} · {o.family}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+
+      {hover && !open && (
+        <div className="st-tip" style={{ left: hover.x, top: hover.y }} aria-hidden="true">
+          <strong>{hover.oil.name}</strong>
+          <span>{hover.oil.family} · £30</span>
+        </div>
+      )}
+
+      <aside className="st-panel" aria-hidden={!open} aria-label={open ? `${open.name}, ${open.family}` : undefined} data-open={open ? "true" : "false"}>
+        {open && (
+          <div className="st-panel-in" key={open.slot}>
+            <p className="st-index">
+              <span>No. {String(oils.findIndex((o) => o.slot === open.slot) + 1).padStart(2, "0")}</span>
+              <span className="st-dot" aria-hidden="true" />
+              <span>{open.family}</span>
+            </p>
+            <h2 ref={panelHead} tabIndex={-1}>{open.name}</h2>
+            <p className="st-desc">{open.description}</p>
+            <p className="st-label">The notes</p>
+            <ol className="st-notes">
+              {open.profile.split(",").map((n, i) => (
+                <li key={n}><span>{String(i + 1).padStart(2, "0")}</span>{n.trim().replace(/^./, (c) => c.toUpperCase())}</li>
+              ))}
+            </ol>
+            <div className="st-buy">
+              <p className="st-cost">£30</p>
+              <p className="st-terms">12ml perfume oil<br />Free UK delivery</p>
+            </div>
+            <button type="button" className="st-add" onClick={() => { setBag((b) => b + 1); setToast(`${open.name} added to your bag`); }}>Add to bag</button>
+            <div className="st-step">
+              <button type="button" onClick={() => step(-1)} aria-label="Previous bottle">←</button>
+              <button type="button" className="st-close" onClick={() => focus(null)}>Back to the stand</button>
+              <button type="button" onClick={() => step(1)} aria-label="Next bottle">→</button>
+            </div>
+            <p className="st-drag" aria-hidden="true">Drag the bottle to turn it</p>
+          </div>
+        )}
+      </aside>
+
+      <div role="status" className="st-toast-wrap">{toast && <div className="st-toast">{toast}</div>}</div>
+    </>
+  );
+}

@@ -12,6 +12,8 @@ export const postState = {
   exposure: 1,
   /** Moving particles would smear under progressive refinement: the story turns it off while they show. */
   allowRefine: true,
+  /** Depth of field (only where PostFX is given `dof`): 0 = all sharp, 1 = full blur beyond `focus` metres. */
+  dof: { amount: 0, focus: 3.5 },
 };
 
 /** The bottle whose portal opens after "Choose yours". Tapping any bottle in the film picks it. */
