@@ -22,12 +22,12 @@ Techniques we expect to use (pick what serves the design): pin and scrub, the la
 
 ## The journey, moment by moment
 
-### 1. Hero (film). We are producing this footage ourselves.
-The visitor lands on darkness and texture: very dark, charred agarwood in macro. Molten liquid gold starts to move. It flows slowly along the grain, finds a carved groove in the wood and travels along it like a lit fuse, tracing the outline of a perfume bottle. The outline closes, the shape fills with gold, and the real Malik's bottle rises out of it. About 10 seconds of footage, played by scroll.
-- Headline at rest: "Crafted for Presence." with the line "Concentrated 12ml oud oils from our London atelier. Long lasting, gift-ready, unmistakably yours." and a way into the shop.
-- Decide how the words live with the film: present from the first frame, or revealed as the gold moves, or landing exactly when the bottle forms.
-- **Hand-off out:** as the bottle completes, the hero releases. The finished frame (bottle on dark wood) becomes the bridge into the first page moment. For example, the bottle stays while the page arrives around it, or the frame settles into the background as the content rises over it.
-- References in folder 1: the Creed reference ad plus keyframes, and our two unfinished Veo attempts. Note what went wrong in the attempts: the gold spreads into a net instead of travelling, and the bottle pops in instead of being traced.
+### 1. Hero (film). Final footage is in `hero/hero-flow_FINAL_10s.mp4`.
+The visitor lands on darkness: a gold-collared glass dropper above very dark, charred agarwood. A single heavy drop of molten gold swells, falls in slow motion, hits the wood, and then really flows: one glossy stream travelling along the cracks with weight and momentum. The camera settles on a wide, calm frame with the gold river running through the black wood and open dark space in the middle. 10 seconds, 1280x720, 24fps, scrubbed by scroll. First and last frames are in `hero/` as stills.
+- **The bottle is NOT in the video. It is a live 3D object.** At the end of the flow, the 3D Malik's bottle arrives in that open space (rising from the gold, forming, or descending: your call). Because it is 3D and not baked into the footage, it can stay with the visitor after the hero releases: the video scrolls away, the bottle remains on the page and travels into the next section. Design around that bottle as a persistent character on the page.
+- Headline: "Crafted for Presence." with the line "Concentrated 12ml oud oils from our London atelier. Long lasting, gift-ready, unmistakably yours." and a way into the shop. Decide how the words live with the film: from the first frame, revealed as the gold moves, or landing with the bottle.
+- **Hand-off out:** the last frame (gold river on black wood) holds as the hero releases, while the 3D bottle carries the visitor into the first page moment.
+- Earlier attempts (`hero/hero-Veo-attempt-*`) are kept only to show what not to do: the gold spreads into a net and the bottle pops in.
 
 ### 2. The house of oud (page)
 An introduction to the oils: the eight signature oils (Malik Gold, Mufasa, Black Cherry Noir, Tonka Oud, Princess, Shadow Man, Aurora Mist, Sugar Rouge), each with name, family and notes. Copy: "Forty-four oils, one obsession." Each oil should be tappable and lead to its detail at the stand.
@@ -71,13 +71,13 @@ We also have a walkable real-time 3D version of the store. It stays as an option
 - Respect reduced motion: films become still frames and reveals simply appear.
 
 ## What exists, and who does what
-- **We produce:** the hero film, the notes film, the store film and the live 3D stand and bottle. Leave clearly framed slots for these, with the hand-offs designed around them.
+- **We produce:** the hero film (done, see `hero/`), the 3D bottle, the notes film, the store film and the live 3D stand and bottle. Leave clearly framed slots for these, with the hand-offs designed around them.
 - **You design:** everything else, plus how each film moment enters and exits, what text lives on top of the films, and every page moment.
 - **Assets in folder 5:** crown logo (on black), the bottle photo from the real site (every product currently uses this one photo; the bottle reads "MALIK'S FRAGRANCE"), and the full 44-oil catalogue as JSON.
 - **Facts:** use only product names, notes, prices, claims and reviews from the real site. The founder story and the crown blurb may be concept copy.
 
 ## Files in this folder
-- `hero/`: our two unfinished Veo attempts at the hero (see the hero section above for what went wrong)
+- `hero/`: the FINAL hero flow video plus its first and last frames, and two earlier failed attempts for contrast
 - `our-3d-boutique/`: screenshots of our own real-time 3D store, live at https://malikaroma.vercel.app/story. The store film and the 3D stand come from this model
 - `brand/`: crown logo on black, the bottle photo from maliksaroma.com (plus a crop), and the 44-oil catalogue as JSON
 - `store-interior.jpg`, `prestige-stand.jpg`: the store and stand direction
