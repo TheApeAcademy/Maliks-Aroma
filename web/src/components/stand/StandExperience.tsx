@@ -13,8 +13,8 @@ const noop = () => {};
 /** Lines that come and go as the camera pulls back (scroll progress 0 to 1). */
 const LINES: { from: number; to: number; kicker: string; text: string; italic?: string; at: "left" | "right" | "center" }[] = [
   { from: 0.0, to: 0.2, kicker: "04 — The boutique", text: "Malik's Aroma,", italic: "London.", at: "left" },
-  { from: 0.3, to: 0.62, kicker: "Shelf after shelf", text: "A library", italic: "of moments.", at: "right" },
-  { from: 0.7, to: 0.95, kicker: "05 — The stand", text: "Come", italic: "closer.", at: "left" },
+  { from: 0.28, to: 0.58, kicker: "Shelf after shelf", text: "A library", italic: "of moments.", at: "right" },
+  { from: 0.66, to: 0.92, kicker: "05 — The stand", text: "Come", italic: "closer.", at: "left" },
 ];
 
 function Loading() {

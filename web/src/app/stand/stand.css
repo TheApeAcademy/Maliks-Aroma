@@ -17,14 +17,16 @@ html, body { margin: 0; background: #0b0909; }
 
 .st-stage { position: fixed; inset: 0; }
 .st-stage canvas { touch-action: pan-y; }
-.st-scroll { height: 520vh; }
+.st-scroll { height: 640vh; }
 .st-loading { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: var(--night); color: var(--muted); font: 11px/1 var(--mono, monospace); letter-spacing: 0.08em; }
 
 .st-nav { position: fixed; z-index: 10; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 26px 48px; transition: transform 0.5s ease, opacity 0.5s ease; }
 .st-nav[data-hidden="true"] { transform: translateY(-100%); opacity: 0; }
 .st-brand { display: flex; align-items: center; gap: 14px; color: var(--ink); text-decoration: none; font-weight: 500; font-size: 12px; letter-spacing: 0.38em; }
 .st-bag { font-size: 13px; }
-.st-mark { mix-blend-mode: screen; object-fit: contain; }
+.st-mark { object-fit: contain; }
+/* The mark is gold on black: screen the whole bar so the black drops out over the store. */
+.st-nav { mix-blend-mode: screen; }
 
 .st-lines { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
 .st-line { position: absolute; top: 18vh; max-width: 46vw; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.55); }

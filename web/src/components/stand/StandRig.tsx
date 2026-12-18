@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Box3, type Material, type Mesh, type Object3D, type PerspectiveCamera, Vector2, Vector3 } from "three";
 import { PRODUCTS } from "@/components/landing/catalogue";
 import { postState } from "@/components/story/state";
-import { moveAt, STAND_CENTER, STAND_DISTANCE } from "./path";
+import { moveAt, STAND_CENTER, standDepth, walkAt } from "./path";
 import { standEvents, standState, type StandOil } from "./state";
 
 const smoothstep = (a: number, b: number, x: number) => {
@@ -186,10 +186,10 @@ export function StandRig() {
 
     // One camera, one straight line: the scroll sets where on it we are. Tapping a bottle opens its
     // panel without moving the camera.
-    moveAt(st.s, tmp.p, tmp.t);
-    // At the back of the stand the store behind it falls out of focus.
-    postState.dof.focus = STAND_DISTANCE;
-    postState.dof.amount = smoothstep(0.82, 1, st.s);
+    moveAt(st.s, tmp.p, tmp.t, camera.aspect < 1);
+    // Across the room everything is sharp; walking up to the stand, the store behind it falls out of focus.
+    postState.dof.focus = standDepth(tmp.p, tmp.t);
+    postState.dof.amount = smoothstep(0.35, 1, walkAt(st.s));
 
     const c = cur.current;
     if (!c.init) {
@@ -202,6 +202,12 @@ export function StandRig() {
     c.tgt.lerp(tmp.t, k);
     camera.position.copy(c.pos);
     camera.lookAt(c.tgt);
+    // Portrait screens: widen the lens so the whole stand still fits side to side.
+    const fov = camera.aspect < 1 ? Math.min(80, (2 * Math.atan(Math.tan((22 * Math.PI) / 180) / camera.aspect) * 180) / Math.PI) : 55;
+    if (Math.abs(camera.fov - fov) > 0.05) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
   });
 
   return null;

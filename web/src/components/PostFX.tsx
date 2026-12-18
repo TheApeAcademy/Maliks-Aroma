@@ -160,8 +160,8 @@ export function PostFX({ quality, exposure, dof = false }: { quality: Quality; e
       fx.bokeh.enabled = a > 0.01;
       const u = fx.bokeh.uniforms as Record<"focus" | "aperture" | "maxblur", { value: number }>;
       u.focus.value = postState.dof.focus;
-      u.aperture.value = 0.004 * a;
-      u.maxblur.value = 0.012 * a;
+      u.aperture.value = 0.0025 * a;
+      u.maxblur.value = 0.01 * a;
       // A change of blur changes the picture while the camera is still: refine it again.
       const key = Math.round(a * 50);
       if (was !== fx.bokeh.enabled || key !== s.dofKey) s.frames = 0;
