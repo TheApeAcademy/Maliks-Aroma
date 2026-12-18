@@ -12,7 +12,7 @@ export const CHAPTERS = [
   { id: "stand", n: "04", label: "Stand" },
 ];
 
-/** Slim nav: hides on the way down, returns on the way up, and takes its colour from the section under it. */
+/** Slim nav: always in place, and it takes its colour from the ground under it. */
 export function Nav() {
   const ref = useRef<HTMLElement>(null);
   const { count } = useBag();
@@ -27,20 +27,10 @@ export function Nav() {
   }, [count]);
 
   useEffect(() => {
-    let lastY = window.scrollY;
     let ch = "";
+    // The bar always stays: the docked bottle lives in it.
     return onFrame(() => {
-      const el = ref.current;
-      if (!el) return;
-      const y = window.scrollY;
-      const dy = y - lastY;
-      if (Math.abs(dy) > 4) {
-        const h = dy > 0 && y > 80;
-        if (h !== (el.dataset.hidden === "true")) {
-          el.dataset.hidden = h ? "true" : "false";
-        }
-        lastY = y;
-      }
+      if (!ref.current) return;
       // Chapter from what sits in the middle of the screen.
       let c = "";
       document.querySelectorAll<HTMLElement>("[data-chapter]").forEach((s) => {
