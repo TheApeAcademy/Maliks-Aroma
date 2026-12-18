@@ -16,7 +16,7 @@ const FAMILIES: { name: Family; tone: string; line: string }[] = [
   { name: "Dark & Bold", tone: "#c2574a", line: "Smoke, leather, tobacco and black fruit. Made for the evening." },
   { name: "Floral & Elegant", tone: "#d99aa8", line: "Rose, jasmine and lily over warm woods. Graceful, never quiet." },
   { name: "Fresh & Bright", tone: "#b9c97c", line: "Citrus, fruit and clean woods. Easy light for the daytime." },
-  { name: "Soft & Clean", tone: "#d8cfc0", line: "White musk, iris and powder. Close to the skin, all day." },
+  { name: "Soft & Clean", tone: "#d8cfc0", line: "White musk, iris and powder. Close to the skin and quietly clean." },
 ];
 
 const MOODS: [string, string, Family][] = [
@@ -53,6 +53,16 @@ export function Landing() {
   const [when, setWhen] = useState(0);
   const [who, setWho] = useState(0);
   const [joined, setJoined] = useState(false);
+  const qHead = useRef<HTMLHeadingElement>(null);
+  const joinedRef = useRef<HTMLParagraphElement>(null);
+  const firstStep = useRef(true);
+
+  // Keep keyboard and screen reader users in place as the finder moves on.
+  useEffect(() => {
+    if (firstStep.current) { firstStep.current = false; return; }
+    qHead.current?.focus({ preventScroll: true });
+  }, [step]);
+  useEffect(() => { if (joined) joinedRef.current?.focus({ preventScroll: true }); }, [joined]);
 
   // Smooth scroll, hiding nav, scroll reveals. All of it stands down under reduced motion.
   useEffect(() => {
@@ -203,7 +213,7 @@ export function Landing() {
         <section id="stand" className="ma-section" style={{ paddingTop: 120 }}>
           <div className="ma-head ma-rv">
             <h2 className="ma-d ma-h2">The <span className="ma-gold ma-it">stand.</span></h2>
-            <p className="ma-body">Spin it. Tap a bottle. Every oil opens with its own notes, story and price.</p>
+            <p className="ma-body">Tap a bottle. Every oil opens with its own notes, story and price.</p>
           </div>
           <div className="ma-film ma-stand3d">
             <div>
@@ -219,14 +229,14 @@ export function Landing() {
               </button>
             ))}
           </div>
-          <article className="ma-panel" aria-live="polite">
+          <article className="ma-panel">
             <div className="ma-panel-img">
               <Image key={picked.id} className="ma-swap" src={BOTTLE} alt={`${picked.name} oil bottle with a gold domed cap`} width={600} height={750} sizes="(max-width: 900px) 100vw, 40vw" />
-              <p className="ma-lab">3D bottle · drag to rotate</p>
+              <p className="ma-lab">3D bottle coming</p>
             </div>
             <div key={picked.id} className="ma-panel-copy ma-swap">
               <p className="ma-lab">{picked.family} · No. {pad(sel)}</p>
-              <h3 className="ma-d">{picked.name}</h3>
+              <h3 className="ma-d" aria-live="polite">{picked.name}</h3>
               <p className="ma-body">{picked.description}</p>
               <div>
                 <p className="ma-lab" style={{ color: "rgba(242,232,213,.6)" }}>The notes</p>
@@ -270,11 +280,11 @@ export function Landing() {
           <div className="ma-finder ma-rv">
             <div className="ma-finder-top">
               <p className="ma-lab">Find your scent</p>
-              <p className="ma-lab" style={{ color: "rgba(242,232,213,.6)" }}>{step < 3 ? `Question ${step + 1} of 3` : "Hand-picked from the house"}</p>
+              <p className="ma-lab" style={{ color: "rgba(242,232,213,.6)" }}>{step < 3 ? `Question ${step + 1} of 3` : `Three from ${mood}`}</p>
             </div>
             {step < 3 ? (
               <div key={step} className="ma-swap">
-                <h2 className="ma-d">{["What mood are you chasing?", "When will you wear it?", "Who is it for?"][step]}</h2>
+                <h2 className="ma-d" ref={qHead} tabIndex={-1}>{["What mood are you chasing?", "When will you wear it?", "Who is it for?"][step]}</h2>
                 <div className="ma-opts">
                   {step === 0 && MOODS.map(([l, s, f]) => (
                     <button key={l} type="button" className="ma-chip ma-opt" onClick={() => { setMood(f); setStep(1); }}><span className="ma-d">{l}</span><small>{s}</small></button>
@@ -289,7 +299,7 @@ export function Landing() {
               </div>
             ) : (
               <div className="ma-swap">
-                <h2 className="ma-d" style={{ marginBottom: 14 }}>Your <span className="ma-gold ma-it">three.</span></h2>
+                <h2 className="ma-d" ref={qHead} tabIndex={-1} style={{ marginBottom: 14 }}>Your <span className="ma-gold ma-it">three.</span></h2>
                 <p className="ma-body" style={{ marginBottom: 40 }}>{mood} · {WHEN[when][0]} · {WHO[who][0]}</p>
                 <div className="ma-results">
                   {results.map((r) => (
@@ -315,10 +325,10 @@ export function Landing() {
         <section className="ma-section ma-why">
           <div className="ma-head ma-rv">
             <h2 className="ma-d ma-h2">Less is<br /><span className="ma-it" style={{ color: "#8a6424" }}>luxury.</span></h2>
-            <p className="ma-body">Oil sits close to the skin and keeps unfolding. No sharp alcohol opening. One or two drops carry the whole day.</p>
+            <p className="ma-body">Oil sits close to the skin and keeps unfolding. An alcohol-free feel. One or two drops carry the whole day.</p>
           </div>
           <div className="ma-why-stats ma-rv">
-            <div><p className="ma-d">8<span className="ma-dash">–</span>12h+</p><p>On skin, with strong presence in the first hours and a refined, skin-close dry down.</p></div>
+            <div><p className="ma-d">8<span className="ma-dash">–</span>12h<span className="ma-dash">+</span></p><p>On skin, with strong presence in the first hours and a refined, skin-close dry down.</p></div>
             <div><p className="ma-d">1<span className="ma-dash">–</span>2</p><p>Drops is all it takes. Concentrated for longevity, not volume.</p></div>
             <div><p className="ma-d ma-it">Smooth</p><p>An alcohol-free feel. Skin-friendly application without a sharp dry down.</p></div>
           </div>
@@ -363,7 +373,7 @@ export function Landing() {
             {REVIEWS.map((r) => (
               <figure className="ma-review ma-rv" key={r.n}>
                 <blockquote className="ma-d">&ldquo;{r.t}&rdquo;</blockquote>
-                <figcaption className="ma-lab"><span aria-label="Five stars">★★★★★</span> · {r.n}</figcaption>
+                <figcaption className="ma-lab"><span role="img" aria-label="Five stars">★★★★★</span> · {r.n}</figcaption>
               </figure>
             ))}
           </div>
@@ -377,13 +387,17 @@ export function Landing() {
             <p>Premium oud oils, refined for presence. Free UK delivery on every order.</p>
           </div>
           <form onSubmit={join}>
-            <label htmlFor="ma-email" className="ma-d">{joined ? "You're on the list." : "First to know when a new oil lands."}</label>
+            {joined ? (
+              <p className="ma-d ma-joined" role="status" tabIndex={-1} ref={joinedRef}>You&apos;re on the list.</p>
+            ) : (<>
+            <label htmlFor="ma-email" className="ma-d">First to know when a new oil lands.</label>
             {!joined && (
               <div>
                 <input id="ma-email" type="email" required placeholder="Your email" autoComplete="email" />
                 <button type="submit" className="ma-btn ma-btn-gold">Join</button>
               </div>
             )}
+            </>)}
           </form>
           <nav aria-label="Footer">
             <a className="ma-lab" href="#scents">Scents</a>
@@ -398,7 +412,7 @@ export function Landing() {
         </div>
       </footer>
 
-      {toast && <div className="ma-toast" role="status">{toast}</div>}
+      <div role="status" className="ma-toast-wrap">{toast && <div className="ma-toast">{toast}</div>}</div>
     </div>
   );
 }
