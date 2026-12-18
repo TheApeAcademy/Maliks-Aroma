@@ -7,6 +7,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { Pass } from "three/examples/jsm/postprocessing/Pass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
+import { BokehPass } from "three/examples/jsm/postprocessing/BokehPass.js";
 import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import { TAARenderPass } from "three/examples/jsm/postprocessing/TAARenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
@@ -89,10 +90,11 @@ export function refineAgain() {
   restartRefine();
 }
 
-export function PostFX({ quality, exposure }: { quality: Quality; exposure: number }) {
+/** `dof`: add a depth-of-field pass driven by postState.dof (the stand page blurs the store behind the stand). */
+export function PostFX({ quality, exposure, dof = false }: { quality: Quality; exposure: number; dof?: boolean }) {
   const { gl, scene, camera, size } = useThree();
   const dpr = useThree((s) => s.viewport.dpr);
-  const still = useRef({ last: new Matrix4(), frames: 0 });
+  const still = useRef({ last: new Matrix4(), frames: 0, dofKey: 0 });
 
   const fx = useMemo(() => {
     const composer = new EffectComposer(gl);
@@ -104,6 +106,12 @@ export function PostFX({ quality, exposure }: { quality: Quality; exposure: numb
     taa.accumulate = false;
     composer.addPass(taa);
     composer.addPass(new StatsPass());
+    // Depth of field sits on the scene's linear light, before bloom and the grade (a real lens blurs first).
+    const bokeh = dof ? new BokehPass(scene, camera, { focus: 3.5, aperture: 0, maxblur: 0 }) : null;
+    if (bokeh) {
+      bokeh.enabled = false;
+      composer.addPass(bokeh);
+    }
     // Bloom works on the scene's linear light, before exposure: only true highlights glow.
     const exposureMul = Math.pow(2, exposure);
     const bloom = new UnrealBloomPass(new Vector2(256, 256), quality.tier === "low" ? 0.2 : 0.24, 0.4, 0.95 / exposureMul);
@@ -115,8 +123,8 @@ export function PostFX({ quality, exposure }: { quality: Quality; exposure: numb
     if (new URLSearchParams(window.location.search).has("raw")) grade.enabled = bloom.enabled = false;
     const smaa = new SMAAPass();
     composer.addPass(smaa);
-    return { composer, taa, bloom, grade, smaa };
-  }, [gl, scene, camera, exposure, quality.tier]);
+    return { composer, taa, bloom, grade, smaa, bokeh };
+  }, [gl, scene, camera, exposure, quality.tier, dof]);
 
   useEffect(() => {
     restartRefine = () => void (still.current.frames = 0);
@@ -146,6 +154,19 @@ export function PostFX({ quality, exposure }: { quality: Quality; exposure: numb
     fx.grade.uniforms.uTime.value = state.clock.elapsedTime;
     fx.grade.uniforms.uTint.value = postState.tint;
     fx.grade.uniforms.uExposure.value = postState.exposure;
+    if (fx.bokeh) {
+      const a = postState.dof.amount;
+      const was = fx.bokeh.enabled;
+      fx.bokeh.enabled = a > 0.01;
+      const u = fx.bokeh.uniforms as Record<"focus" | "aperture" | "maxblur", { value: number }>;
+      u.focus.value = postState.dof.focus;
+      u.aperture.value = 0.004 * a;
+      u.maxblur.value = 0.012 * a;
+      // A change of blur changes the picture while the camera is still: refine it again.
+      const key = Math.round(a * 50);
+      if (was !== fx.bokeh.enabled || key !== s.dofKey) s.frames = 0;
+      s.dofKey = key;
+    }
     // Count this frame's draws from here (the scene pass renders in several calls, see StatsPass).
     gl.info.autoReset = false;
     gl.info.reset();

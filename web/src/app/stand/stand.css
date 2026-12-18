@@ -1,0 +1,86 @@
+/* The boutique-to-stand move. The 3D store carries the look; the UI is hairlines, serif and mono. */
+.st {
+  --ink: #f4f1ea;
+  --muted: rgba(244, 241, 234, 0.7);
+  --line: rgba(244, 241, 234, 0.2);
+  --night: #0b0909;
+  --serif: var(--st-serif), "Instrument Serif", Georgia, serif;
+  --sans: var(--st-sans), "Inter Tight", system-ui, sans-serif;
+  --mono: var(--st-mono), "Geist Mono", ui-monospace, monospace;
+  font-family: var(--sans);
+  color: var(--ink);
+}
+html, body { margin: 0; background: #0b0909; }
+.st * { box-sizing: border-box; }
+.st button { font: inherit; color: inherit; cursor: pointer; }
+.st :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.st-stage { position: fixed; inset: 0; }
+.st-stage canvas { touch-action: pan-y; }
+.st-scroll { height: 520vh; }
+.st-loading { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: var(--night); color: var(--muted); font: 11px/1 var(--mono, monospace); letter-spacing: 0.08em; }
+
+.st-nav { position: fixed; z-index: 10; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 26px 48px; transition: transform 0.5s ease, opacity 0.5s ease; }
+.st-nav[data-hidden="true"] { transform: translateY(-100%); opacity: 0; }
+.st-brand { display: flex; align-items: center; gap: 14px; color: var(--ink); text-decoration: none; font-weight: 500; font-size: 12px; letter-spacing: 0.38em; }
+.st-bag { font-size: 13px; }
+.st-mark { mix-blend-mode: screen; object-fit: contain; }
+
+.st-lines { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+.st-line { position: absolute; top: 18vh; max-width: 46vw; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.55); }
+.st-line-left { left: 48px; }
+.st-line-right { right: 48px; text-align: right; }
+.st-line-center { left: 0; right: 0; max-width: none; text-align: center; top: auto; bottom: 16vh; }
+.st-kicker { margin: 0 0 14px; font: 11px/1.4 var(--mono); letter-spacing: 0.08em; color: var(--muted); }
+.st-big { margin: 0; font: 400 clamp(56px, 8vw, 128px)/0.88 var(--serif); letter-spacing: -0.03em; }
+.st-big em { font-style: italic; }
+
+.st-bar { position: fixed; z-index: 6; left: 48px; right: 48px; bottom: 26px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 22px; font: 11px/1 var(--mono); letter-spacing: 0.06em; color: var(--muted); pointer-events: none; }
+.st-track { height: 1px; background: var(--line); }
+.st-track i { display: block; height: 1px; background: var(--ink); }
+
+.st-controls { position: fixed; z-index: 7; left: 48px; right: 48px; bottom: 64px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.st-hint { margin: 0; font: 11px/1.4 var(--mono); letter-spacing: 0.08em; color: var(--ink); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.8); }
+.st-turn { display: flex; gap: 10px; }
+.st-turn button, .st-step button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(244, 241, 234, 0.45); background: rgba(11, 9, 9, 0.55); backdrop-filter: blur(8px); }
+.st-pick { display: grid; gap: 8px; font: 11px/1 var(--mono); letter-spacing: 0.06em; color: var(--muted); }
+.st-pick select { min-height: 44px; min-width: 260px; padding: 0 14px; color: var(--ink); background: rgba(11, 9, 9, 0.7); border: 1px solid rgba(244, 241, 234, 0.45); font: 14px var(--sans); }
+
+.st-tip { position: fixed; z-index: 8; transform: translate(16px, -50%); display: grid; gap: 4px; padding: 10px 14px; background: rgba(11, 9, 9, 0.82); border: 1px solid var(--line); backdrop-filter: blur(8px); pointer-events: none; }
+.st-tip strong { font: 400 22px/1 var(--serif); }
+.st-tip span { font: 11px/1 var(--mono); color: var(--muted); }
+
+.st-panel { position: fixed; z-index: 9; top: 0; right: 0; bottom: 0; width: min(440px, 38vw); padding: 120px 44px 40px; display: flex; flex-direction: column; background: rgba(11, 9, 9, 0.9); border-left: 1px solid var(--line); backdrop-filter: blur(14px); transform: translateX(100%); transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); overflow-y: auto; }
+.st-panel[data-open="true"] { transform: none; }
+.st-panel h2 { margin: 0; font: 400 64px/0.9 var(--serif); letter-spacing: -0.025em; outline: none; }
+.st-desc { margin: 22px 0 0; font-weight: 300; font-size: 16px; line-height: 1.6; color: var(--muted); }
+.st-notes { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; }
+.st-notes li { padding: 8px 12px; border: 1px solid var(--line); font-size: 13px; }
+.st-price { display: grid; grid-template-columns: repeat(3, 1fr); margin: 28px 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.st-price div { padding: 16px 0; }
+.st-price dt { font: 11px/1 var(--mono); letter-spacing: 0.06em; color: var(--muted); }
+.st-price dd { margin: 10px 0 0; font: 400 28px/1 var(--serif); }
+.st-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 28px; }
+.st-add { min-height: 52px; padding: 0 24px; border: 0; background: var(--ink); color: #0b0909 !important; font-size: 14px !important; }
+.st-close { min-height: 44px; padding: 0 0 3px; border: 0; border-bottom: 1px solid var(--ink); background: none; font-size: 14px !important; }
+.st-step { display: flex; align-items: center; gap: 14px; margin-top: auto; padding-top: 28px; font: 11px/1 var(--mono); letter-spacing: 0.06em; color: var(--muted); }
+
+.st-toast-wrap { position: fixed; z-index: 20; left: 50%; bottom: 90px; transform: translateX(-50%); }
+.st-toast { padding: 12px 18px; background: var(--ink); color: #0b0909; font-size: 14px; }
+
+@media (max-width: 819px) {
+  .st-nav { padding: 18px 20px; }
+  .st-line { left: 20px !important; right: 20px !important; max-width: none; text-align: left !important; top: 14vh; }
+  .st-line-center { top: auto; bottom: 18vh; }
+  .st-bar { left: 20px; right: 20px; bottom: 18px; }
+  .st-controls { left: 20px; right: 20px; bottom: 48px; flex-wrap: wrap; }
+  .st-pick select { min-width: 0; width: 100%; }
+  .st-pick { flex: 1 1 100%; }
+  .st-panel { top: auto; left: 0; width: auto; height: 58vh; padding: 28px 20px 24px; border-left: 0; border-top: 1px solid var(--line); transform: translateY(100%); }
+  .st-panel h2 { font-size: 44px; }
+  .st-price dd { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-panel, .st-nav { transition: none; }
+}
+.st-panel h2:focus { outline: none; }
