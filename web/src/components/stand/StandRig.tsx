@@ -2,10 +2,12 @@
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { Box3, type Material, type Mesh, type Object3D, type PerspectiveCamera, Vector2, Vector3 } from "three";
+import { Box3, type Group, type Material, type Mesh, type Object3D, type PerspectiveCamera, Vector2, Vector3 } from "three";
 import { PRODUCTS } from "@/components/landing/catalogue";
 import { postState } from "@/components/story/state";
 import { moveAt, STAND_CENTER, standDepth, walkAt } from "./path";
+import { BOTTLE_URL, disposeBottle, malikBottle } from "./showcase";
+import { useGLTF } from "@react-three/drei";
 import { standEvents, standState, type StandOil } from "./state";
 
 const smoothstep = (a: number, b: number, x: number) => {
@@ -41,6 +43,8 @@ export function StandRig() {
   const raycaster = useThree((s) => s.raycaster);
   const scene = useThree((s) => s.scene);
   const gl = useThree((s) => s.gl);
+  // The real Malik's bottle, shown up close when a bottle is tapped.
+  const bottleModel = useGLTF(BOTTLE_URL);
 
   // The stand's root (it turns as one piece) and its bottles, each given a real oil.
   const stand = useMemo(() => {
@@ -69,11 +73,19 @@ export function StandRig() {
 
   useEffect(() => {
     standEvents.ready([...stand.oils.values()]);
-    return () => void (postState.dof.amount = 0);
+    return () => {
+      postState.dof.amount = 0;
+      postState.allowRefine = true;
+    };
   }, [stand]);
 
   const cur = useRef({ pos: new Vector3(), tgt: new Vector3(), init: false });
-  const tmp = useMemo(() => ({ p: new Vector3(), t: new Vector3(), ndc: new Vector2() }), []);
+  /** The bottle in the hand: its copy, which slot it came from, how far out it is (0 on the stand, 1 up close). */
+  const show = useRef<{ pivot: Group | null; slot: Object3D | null; t: number; spin: number; drag: number; from: Vector3 }>({
+    pivot: null, slot: null, t: 0, spin: 0, drag: 0, from: new Vector3(),
+  });
+  useEffect(() => () => { if (show.current.pivot) disposeBottle(show.current.pivot); }, []);
+  const tmp = useMemo(() => ({ p: new Vector3(), t: new Vector3(), ndc: new Vector2(), fwd: new Vector3(), right: new Vector3(), up: new Vector3(), goal: new Vector3() }), []);
   const reduce = useRef(false);
   useEffect(() => {
     reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -119,10 +131,21 @@ export function StandRig() {
     let dragging = false;
     const onDown = (e: PointerEvent) => {
       if (standState.s < INTERACTIVE_FROM) return;
+      if (standState.focus) el.setPointerCapture?.(e.pointerId);
       down = { x: e.clientX, y: e.clientY, turn: standState.turn, t: performance.now(), lastX: e.clientX, lastT: performance.now() };
       dragging = false;
     };
     const onMove = (e: PointerEvent) => {
+      if (down && standState.focus) {
+        const dx = e.clientX - down.x;
+        if (!dragging && Math.abs(dx) > TAP) dragging = true;
+        if (dragging) {
+          show.current.drag += (e.clientX - down.lastX) * 0.012;
+          down.lastX = e.clientX;
+          el.style.cursor = "grabbing";
+          return;
+        }
+      }
       if (down && !standState.focus) {
         const dx = e.clientX - down.x;
         if (!dragging && Math.abs(dx) > TAP && Math.abs(dx) > Math.abs(e.clientY - down.y)) {
@@ -188,8 +211,64 @@ export function StandRig() {
     // panel without moving the camera.
     moveAt(st.s, tmp.p, tmp.t, camera.aspect < 1);
     // Across the room everything is sharp; walking up to the stand, the store behind it falls out of focus.
-    postState.dof.focus = standDepth(tmp.p, tmp.t);
-    postState.dof.amount = smoothstep(0.35, 1, walkAt(st.s));
+    let focus = standDepth(tmp.p, tmp.t);
+    let amount = smoothstep(0.35, 1, walkAt(st.s));
+
+    // The bottle in the hand: lifts off its branch, grows and turns beside its panel.
+    const sh = show.current;
+    const want = st.focus ? stand.slots.find((o) => o.uuid === st.focus!.slot) ?? null : null;
+    if (want && want !== sh.slot) {
+      if (sh.pivot) disposeBottle(sh.pivot);
+      sh.pivot = malikBottle(bottleModel.scene, want);
+      sh.slot = want;
+      sh.t = 0;
+      sh.drag = 0;
+      sh.spin = st.turn;
+      new Box3().setFromObject(want, true).getCenter(sh.from);
+      scene.add(sh.pivot);
+    }
+    const goal = want ? 1 : 0;
+    sh.t = reduce.current ? goal : sh.t + (goal - sh.t) * (1 - Math.exp(-step * 4.2));
+    if (!want && sh.t < 0.01 && sh.pivot) {
+      disposeBottle(sh.pivot);
+      sh.pivot = null;
+      sh.slot = null;
+    }
+    if (sh.pivot) {
+      const e = sh.t;
+      // Where it goes: in front of the lens, left of centre (desktop) or above the sheet (phone).
+      const D = 0.9;
+      const visH = 2 * D * Math.tan(((camera.fov / 2) * Math.PI) / 180);
+      const visW = visH * camera.aspect;
+      const narrow = camera.aspect < 1;
+      camera.getWorldDirection(tmp.fwd);
+      tmp.right.crossVectors(tmp.fwd, camera.up).normalize();
+      tmp.up.crossVectors(tmp.right, tmp.fwd).normalize();
+      tmp.goal.copy(camera.position).addScaledVector(tmp.fwd, D)
+        .addScaledVector(tmp.right, narrow ? 0 : -0.19 * visW)
+        .addScaledVector(tmp.up, narrow ? 0.24 * visH : -0.01 * visH);
+      // Grow: from its size on the stand to most of the screen's height.
+      const targetH = (narrow ? 0.28 : 0.62) * visH;
+      const k = 1 - Math.pow(1 - e, 3);
+      sh.pivot.position.lerpVectors(sh.from, tmp.goal, k);
+      // A lift arc on the way out, so it rises off the branch rather than sliding.
+      sh.pivot.position.addScaledVector(tmp.up, Math.sin(Math.PI * e) * 0.06);
+      const base = sh.pivot.userData.baseScale as number;
+      const big = targetH / (sh.pivot.userData.localHeight as number);
+      sh.pivot.scale.setScalar(base + (big - base) * k);
+      // Turn slowly on its own axis once out, plus whatever the visitor drags.
+      if (want) sh.spin += step * 0.45 * e;
+      sh.pivot.rotation.set(0, sh.spin + sh.drag, 0);
+      // The stand and the store melt away behind it.
+      // Focus exactly on the bottle (its depth along the view), whatever its offset on screen.
+      const depth = tmp.goal.clone().sub(camera.position).dot(tmp.fwd);
+      focus = focus + (depth - focus) * k;
+      amount = amount + (1.8 - amount) * k;
+    }
+    postState.dof.focus = focus;
+    postState.dof.amount = amount;
+    // Progressive refinement assumes a still scene: not while the stand or the bottle is turning.
+    postState.allowRefine = !sh.pivot && st.spin === 0;
 
     const c = cur.current;
     if (!c.init) {
@@ -212,3 +291,5 @@ export function StandRig() {
 
   return null;
 }
+
+useGLTF.preload(BOTTLE_URL);

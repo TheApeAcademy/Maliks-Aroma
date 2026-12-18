@@ -26,7 +26,7 @@ test.describe("boutique to stand", () => {
     else await page.mouse.click(at![0], at![1]);
     await expect(page.locator('.st-panel[data-open="true"] h2')).toHaveText(at![2] as string);
     await expect(page.locator(".st-panel")).toContainText("£30");
-    await page.locator(".st-panel").getByRole("button", { name: "Add to bag — £30" }).click();
+    await page.locator(".st-panel").getByRole("button", { name: "Add to bag" }).click();
     await expect(page.locator(".st-bag")).toHaveText("Bag (1)");
     await expect(page.locator(".st-bar")).toContainText("Bag (1)");
     await page.keyboard.press("Escape");

@@ -178,28 +178,32 @@ export default function StandExperience() {
 
       <aside className="st-panel" aria-hidden={!open} aria-label={open ? `${open.name}, ${open.family}` : undefined} data-open={open ? "true" : "false"}>
         {open && (
-          <>
-            <p className="st-kicker">{open.family} · 12ml</p>
+          <div className="st-panel-in" key={open.slot}>
+            <p className="st-index">
+              <span>No. {String(oils.findIndex((o) => o.slot === open.slot) + 1).padStart(2, "0")}</span>
+              <span className="st-dot" aria-hidden="true" />
+              <span>{open.family}</span>
+            </p>
             <h2 ref={panelHead} tabIndex={-1}>{open.name}</h2>
             <p className="st-desc">{open.description}</p>
-            <ul className="st-notes" aria-label="Notes">
-              {open.profile.split(",").map((n) => <li key={n}>{n.trim()}</li>)}
-            </ul>
-            <dl className="st-price">
-              <div><dt>Price</dt><dd>£30</dd></div>
-              <div><dt>Size</dt><dd>12ml oil</dd></div>
-              <div><dt>UK delivery</dt><dd>Free</dd></div>
-            </dl>
-            <div className="st-actions">
-              <button type="button" className="st-add" onClick={() => { setBag((b) => b + 1); setToast(`${open.name} added to your bag`); }}>Add to bag — £30</button>
-              <button type="button" className="st-close" onClick={() => focus(null)}>Back to the stand</button>
+            <p className="st-label">The notes</p>
+            <ol className="st-notes">
+              {open.profile.split(",").map((n, i) => (
+                <li key={n}><span>{String(i + 1).padStart(2, "0")}</span>{n.trim().replace(/^./, (c) => c.toUpperCase())}</li>
+              ))}
+            </ol>
+            <div className="st-buy">
+              <p className="st-cost">£30</p>
+              <p className="st-terms">12ml perfume oil<br />Free UK delivery</p>
             </div>
+            <button type="button" className="st-add" onClick={() => { setBag((b) => b + 1); setToast(`${open.name} added to your bag`); }}>Add to bag</button>
             <div className="st-step">
               <button type="button" onClick={() => step(-1)} aria-label="Previous bottle">←</button>
-              <span>Next bottle on the stand</span>
+              <button type="button" className="st-close" onClick={() => focus(null)}>Back to the stand</button>
               <button type="button" onClick={() => step(1)} aria-label="Next bottle">→</button>
             </div>
-          </>
+            <p className="st-drag" aria-hidden="true">Drag the bottle to turn it</p>
+          </div>
         )}
       </aside>
 
