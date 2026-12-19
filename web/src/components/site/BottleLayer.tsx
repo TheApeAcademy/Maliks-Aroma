@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { onFrame, reducedMotion, scrollToY } from "./engine";
-import { FILL, TURN, houseBottle } from "./bottle";
+import { BODY, CAP, OPEN, POUR, SLOSH, SLOSH_STEP, houseBottle } from "./bottle";
 import { HERO_PIN, heroProgress } from "./presence";
 
 type Mode = "focus" | "overlay" | "dock" | "rest" | "hold";
@@ -13,10 +13,11 @@ const cl = (x: number) => Math.max(0, Math.min(1, x));
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
 /**
- * The one bottle. A fixed layer above every section, mounted once. In the hero it rises into place and is filled
- * and sealed (the fill frames); after that it is the turntable, and it travels between the states the sections
- * declare: focus, overlay, dock (in the nav, top left) and rest (on the footer). Springs give the wobble and
- * the settle on landing.
+ * The one bottle, Malik's, rendered in Blender. A fixed layer above every section, mounted once. In the hero it
+ * stands open and the oil is poured into it, frame by frame with the scroll, then the cap comes down and seats.
+ * After that it is the turntable (the glass by angle, the oil under it), and it travels between the states the
+ * sections declare: focus, overlay, dock (in the nav, top left) and hold. Springs give the wobble and the settle
+ * on landing, and the oil answers them slowly, the way a heavy oil does: its surface lags, tilts and rocks back.
  */
 export function BottleLayer() {
   const box = useRef<HTMLDivElement>(null);
@@ -24,33 +25,36 @@ export function BottleLayer() {
   useEffect(() => {
     const el = box.current!;
     const reduce = reducedMotion();
-    const tImgs = Array.from(el.querySelectorAll<HTMLImageElement>("[data-t]"));
-    const fImgs = Array.from(el.querySelectorAll<HTMLImageElement>("[data-f]"));
-    // The first turntable frame comes with the page; the rest once it has loaded.
-    const rest = () => tImgs.forEach((im) => im.dataset.src && !im.getAttribute("src") && (im.src = im.dataset.src));
+    const set = (k: string) => Array.from(el.querySelectorAll<HTMLImageElement>(`[data-${k}]`));
+    const body = set("t"), oil = set("o"), pour = set("p"), cap = set("c"), open = set("open");
+    // The hero's first frames come with the page; the rest stream in once it has loaded, in the order they are needed.
+    const rest = () => [...pour, ...cap, ...body, ...oil].forEach((im) => im.dataset.src && !im.getAttribute("src") && (im.src = im.dataset.src));
     if (document.readyState === "complete") rest();
     else window.addEventListener("load", rest, { once: true });
 
-    let litT: HTMLImageElement[] = [], litF: HTMLImageElement[] = [];
-    const blendT = (f: number) => {
-      litT.forEach((im) => { im.style.opacity = "0"; im.style.zIndex = "0"; });
-      litT = [];
-      if (f < 0) return;
-      const n = tImgs.length, a = Math.floor(f), w = f - a;
-      const A = tImgs[((a % n) + n) % n], B = tImgs[(((a + 1) % n) + n) % n];
-      A.style.opacity = "1"; A.style.zIndex = "1";
-      B.style.opacity = w.toFixed(3); B.style.zIndex = "2";
-      litT = [A, B];
+    // Each layer shows one frame, or crossfades two; z: oil 1-2, glass 3-4, cap 5.
+    const layer = (ims: HTMLImageElement[], z: number, wrap: boolean) => {
+      let lit: HTMLImageElement[] = [];
+      return (f: number) => {
+        lit.forEach((im) => (im.style.opacity = "0"));
+        lit = [];
+        if (f < 0) return;
+        const n = ims.length, a = Math.floor(f), w = f - a;
+        const at = (j: number) => ims[wrap ? ((j % n) + n) % n : Math.max(0, Math.min(n - 1, j))];
+        const A = at(a), B = at(a + 1);
+        A.style.opacity = "1"; A.style.zIndex = String(z);
+        lit = [A];
+        if (B !== A && w > 0.002) { B.style.opacity = w.toFixed(3); B.style.zIndex = String(z + 1); lit.push(B); }
+      };
     };
-    const blendF = (f: number) => {
-      litF.forEach((im) => { im.style.opacity = "0"; im.style.zIndex = "0"; });
-      litF = [];
-      if (f < 0) return;
-      const n = fImgs.length, a = Math.min(n - 1, Math.floor(f)), b = Math.min(n - 1, a + 1), w = f - a;
-      const A = fImgs[a], B = fImgs[b];
-      A.style.opacity = "1"; A.style.zIndex = "3";
-      if (B !== A) { B.style.opacity = w.toFixed(3); B.style.zIndex = "4"; litF = [A, B]; } else litF = [A];
-    };
+    const glass = (() => {
+      // one driver for the glass: the turntable (wrapping) or the open bottle (index 24)
+      const t = layer(body, 3, true), o = layer(open, 3, false);
+      return (f: number | "open" | -1) => {
+        if (f === "open") { t(-1); o(0); } else { o(-1); t(f); }
+      };
+    })();
+    const showOil = layer(oil, 1, false), showPour = layer(pour, 1, false), showCap = layer(cap, 5, false);
 
     // Section anchors, measured from the page and refreshed now and then (images and the boutique change heights).
     let keys: Key[] = [];
@@ -90,6 +94,9 @@ export function BottleLayer() {
     };
 
     const sp = { x: 0, y: 0, s: 1, r: 0, vx: 0, vy: 0, vs: 0, vr: 0 };
+    // The oil surface's tilt against the glass (degrees) and its rate: a soft, well damped spring, so it lags,
+    // overshoots a little and rocks back slowly. Level in the world means -r against the glass.
+    const oilS = { a: 0, v: 0, lastVx: 0 };
     let last = 0, lastTop = window.scrollY, vel = 0, frame = 0, geo = { phone: false, bw: 300, bh: 652 };
     let mode: Mode | "" = "";
 
@@ -111,35 +118,28 @@ export function BottleLayer() {
       vel = vel * 0.85 + ((top - lastTop) / Math.max(dt, 0.001)) * 0.15;
       lastTop = top;
 
-      // --- the hero: rise, fill and seal, scrubbed by the same progress as the gold
+      // --- the hero: the open bottle stands in place; the oil pours in with the scroll, then the cap seats
       const hp = heroProgress(now);
       const live = hp >= 1;
-      let rise = 0;
+      el.style.opacity = "1";
       if (!live) {
-        el.style.clipPath = "inset(23.8% 0 0 0)";
-        blendT(-1);
-        // Nothing until the rope begins to drop; then the bottle comes up from below the screen to meet it,
-        // so the eye follows the gold down into the neck.
-        if (hp < 0.5) { el.style.opacity = "0"; blendF(0); }
-        else if (hp < 0.62) {
-          const q = (hp - 0.5) / 0.12;
-          rise = Math.pow(1 - q, 3) * H * 1.05;
-          el.style.opacity = "1";
-          blendF(0);
-        } else if (hp < 0.92) {
-          const q = (hp - 0.62) / 0.3;
-          el.style.opacity = "1";
-          blendF(Math.min(8, (q / 0.85) * 8));
+        // the pour runs from the first touch of the scroll to 0.84; then the cap frames, one at a time
+        // (blending two cap heights draws a ghost cap); seated, the turntable's first frame takes over
+        const c = hp < 0.84 ? -1 : Math.round(smooth(cl((hp - 0.84) / 0.12)) * (CAP.length - 1));
+        if (c < CAP.length - 1) {
+          glass("open");
+          showOil(-1);
+          showPour(c < 0 ? cl((hp - 0.02) / 0.8) * (POUR.length - 1) : POUR.length - 1);
+          showCap(c);
         } else {
-          const q = (hp - 0.92) / 0.08;
-          el.style.opacity = "1";
-          el.style.clipPath = "none";
-          // The cap frames are shown one at a time: blending two cap heights draws a ghost cap.
-          blendF(8 + Math.round(smooth(cl(q)) * 3));
+          glass(0);
+          showPour(-1);
+          showCap(-1);
+          showOil((SLOSH.length - 1) / 2);
         }
       } else {
-        el.style.opacity = "1";
-        el.style.clipPath = "none";
+        showPour(-1);
+        showCap(-1);
       }
 
       // --- the target, from the section anchors
@@ -154,7 +154,7 @@ export function BottleLayer() {
       const zig = b.wander && !reduce ? Math.sin(Math.PI * 3 * p) * W * (geo.phone ? 0.26 : 0.22) * Math.sin(Math.PI * p) : 0;
       const tx = a.x + (b.x - a.x) * p + zig, ts = (a.s + (b.s - a.s) * p) * (b.wander ? 1 - 0.35 * Math.sin(Math.PI * p) : 1);
       let ty = a.y + (b.y - a.y) * p - arc;
-      let tr = a.r + (b.r - a.r) * p + (reduce ? 0 : Math.max(-9, Math.min(9, vel * 0.004))) + (b.wander && !reduce ? Math.cos(Math.PI * 3 * p) * 10 * Math.sin(Math.PI * p) : 0);
+      let tr = a.r + (b.r - a.r) * p + (reduce || !live ? 0 : Math.max(-9, Math.min(9, vel * 0.004))) + (b.wander && !reduce ? Math.cos(Math.PI * 3 * p) * 10 * Math.sin(Math.PI * p) : 0);
       const landed = i === keys.length - 1 && top >= a.at;
       if (landed) { ty -= top - a.at; tr = a.r; }
       const m: Mode = p > 0.5 ? b.mode : a.mode;
@@ -184,10 +184,21 @@ export function BottleLayer() {
         const spinning = (mm: Mode) => mm === "focus" || mm === "overlay";
         const idle = reduce || !spinning(m) || (moving && (a.mode === "hold" || b.mode === "hold")) ? 0 : t * 18;
         const deg = travel + idle + face + houseBottle.f * 15;
-        blendF(-1);
-        blendT((((deg / 15) % 24) + 24) % 24);
+        glass((((deg / 15) % 24) + 24) % 24);
+
+        // --- the oil: its surface wants to stay level in the world (so -r against the glass), and a sideways
+        // shove tips it the other way; a heavy oil gets there late and rocks a few times before it settles.
+        const ax = (sp.vx - oilS.lastVx) / Math.max(dt, 0.001);
+        oilS.lastVx = sp.vx;
+        const want = reduce ? 0 : Math.max(-15, Math.min(15, -sp.r - Math.max(-8, Math.min(8, ax * 0.004))));
+        if (reduce) Object.assign(oilS, { a: 0, v: 0 });
+        else {
+          oilS.v += (26 * (want - oilS.a) - 3.2 * oilS.v) * dt;
+          oilS.a = Math.max(-15, Math.min(15, oilS.a + oilS.v * dt));
+        }
+        showOil(oilS.a / SLOSH_STEP + (SLOSH.length - 1) / 2);
       }
-      el.style.transform = `translate(${(sp.x - geo.bw / 2).toFixed(1)}px,${(sp.y - geo.bh / 2 + rise).toFixed(1)}px) scale(${sp.s.toFixed(4)}) rotate(${sp.r.toFixed(2)}deg)`;
+      el.style.transform = `translate(${(sp.x - geo.bw / 2).toFixed(1)}px,${(sp.y - geo.bh / 2).toFixed(1)}px) scale(${sp.s.toFixed(4)}) rotate(${sp.r.toFixed(2)}deg)`;
       const dm = live && m === "dock" ? "dock" : live ? m : "hero";
       if (dm !== mode) {
         mode = dm as Mode;
@@ -203,11 +214,18 @@ export function BottleLayer() {
   return (
     <div className="pb-layer" aria-hidden="true">
       <div ref={box} className="pb" data-mode="hero" onClick={() => box.current?.dataset.mode === "dock" && scrollToY(0)}>
-        {TURN.dark.map((src, i) => (
+        {SLOSH.map((src, i) => (
+          <img key={src} data-o={i} data-src={src} alt="" draggable={false} />
+        ))}
+        {POUR.map((src, i) => (
+          <img key={src} data-p={i} src={i < 6 ? src : undefined} data-src={src} alt="" draggable={false} />
+        ))}
+        <img data-open="0" src={OPEN} alt="" draggable={false} />
+        {BODY.map((src, i) => (
           <img key={src} data-t={i} src={i === 0 ? src : undefined} data-src={src} alt="" draggable={false} />
         ))}
-        {FILL.map((src, i) => (
-          <img key={src} data-f={i} src={src} alt="" draggable={false} className="pb-fill" />
+        {CAP.map((src, i) => (
+          <img key={src} data-c={i} data-src={src} alt="" draggable={false} />
         ))}
       </div>
     </div>

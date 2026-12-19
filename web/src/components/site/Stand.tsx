@@ -34,7 +34,7 @@ export function Stand() {
     if (!el) return;
     // Fetch the boutique's files quietly once the page has loaded, but only build the 3D once the visitor is past the
     // hero, so the pour never stutters. The notes and the crown give it time to be ready before it is on screen.
-    const FILES = ["/models/store.glb", "/models/stand.glb", "/models/store_env.exr", "/models/lightmap_store.webp", "/models/lightmap_stand.webp"];
+    const FILES = ["/models/store.glb", "/models/stand.glb", "/models/malik-bottle.glb", "/models/store_env.exr", "/models/lightmap_store.webp", "/models/lightmap_stand.webp"];
     const prefetch = () => FILES.forEach((u) => fetch(u, { priority: "low" } as RequestInit).catch(() => {}));
     if (document.readyState === "complete") prefetch();
     else window.addEventListener("load", prefetch, { once: true });

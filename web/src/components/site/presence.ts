@@ -5,9 +5,6 @@ import { reducedMotion } from "./engine";
 /** The hero is pinned for this many viewport heights of scroll. */
 export const HERO_PIN = 2.2;
 
-/** The 108 honey gold frames, scrubbed by scroll in the hero. */
-export const GOLD = Array.from({ length: 108 }, (_, i) => `/design/gold/${String(i).padStart(3, "0")}.webp`);
-
 const st = { hp: 0, now: -1, last: 0, reduce: null as boolean | null };
 
 /**

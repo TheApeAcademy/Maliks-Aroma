@@ -88,7 +88,6 @@ html { background: var(--bg); }
 /* ---------- 00 Hero: the honey gold, scrubbed by scroll ---------- */
 .hx { position: relative; height: 320vh; height: 320svh; background: #000000; color: #f4f1ea; }
 .hx-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #000000; }
-.hx-gold { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hx-line { position: absolute; z-index: 5; left: var(--pad); right: var(--pad); top: 74.5%; margin: 0; text-align: center; font: 400 min(88px, 6.2vw, 9.8vh)/0.9 var(--serif); letter-spacing: -0.025em; color: #f4f1ea; opacity: 0; pointer-events: none; }
 .hx-line [data-w] { display: inline-block; opacity: 0; will-change: transform, opacity; }
 .hx-bar { position: absolute; z-index: 5; left: var(--pad); bottom: 28px; display: flex; align-items: center; gap: 18px; font: 400 11px var(--mono); letter-spacing: 0.06em; color: rgba(244, 241, 234, 0.72); pointer-events: none; }
@@ -99,8 +98,8 @@ html { background: var(--bg); }
 .pb-layer { position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden; }
 .pb { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; will-change: transform, opacity; opacity: 0; user-select: none; -webkit-user-select: none; }
 .pb[data-mode="dock"] { pointer-events: auto; cursor: pointer; }
-.pb img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
-.pb img.pb-fill { top: -50%; height: 150%; }
+/* every bottle frame carries half a bottle of headroom above (the pour falls through it) */
+.pb img { position: absolute; left: 0; top: -50%; width: 100%; height: 150%; opacity: 0; pointer-events: none; }
 .pb img:not([src]) { visibility: hidden; }
 
 /* ---------- shared ---------- */

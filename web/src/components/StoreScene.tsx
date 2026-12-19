@@ -20,6 +20,7 @@ import { isGlobe, patchMaterial } from "@/lib/bakedMaterials";
 import { addContactShadows, tuneMaterials } from "@/lib/glass";
 import { markStand, revealAll } from "@/lib/reveal";
 import { instanceProducts, PICK_LAYER } from "@/lib/instancing";
+import { MALIK_URL, placeMalikBottles } from "@/lib/malikBottle";
 import { ktx2For } from "@/lib/ktx2";
 import type { Quality } from "@/lib/quality";
 import type { Product, Vec3, View, World } from "@/lib/types";
@@ -196,6 +197,7 @@ export function StoreScene({ quality, onWorld, onFloorClick, onHover, dof = fals
   const withKTX2 = useCallback((loader: GLTFLoader) => void loader.setKTX2Loader(ktx2For(gl) as unknown as Parameters<GLTFLoader["setKTX2Loader"]>[0]), [gl]);
   const store = useGLTF(STORE_URL, false, true, withKTX2);
   const stand = useGLTF(STAND_URL, false, true, withKTX2);
+  const malik = useGLTF(MALIK_URL);
   const world = useMemo(() => {
     // Before anything clones the stand's materials: the story grows the stand from its stump.
     markStand(stand.scene);
@@ -205,6 +207,9 @@ export function StoreScene({ quality, onWorld, onFloorClick, onHover, dof = fals
 
   // Draw each bottle design once per material (instancing); pick through the hidden originals.
   useEffect(() => {
+    // Malik's bottle on every slot first, so the glass, tuning and instancing below all see it.
+    placeMalikBottles(store.scene, malik.scene);
+    placeMalikBottles(stand.scene, malik.scene);
     if (!quality.refraction) {
       simplifyGlass(store.scene);
       simplifyGlass(stand.scene);
@@ -216,7 +221,7 @@ export function StoreScene({ quality, onWorld, onFloorClick, onHover, dof = fals
     // The story's light (reveal ring, stand growth) on every material without a baked patch of its own.
     revealAll([store.scene, stand.scene]);
     return () => undo.forEach((f) => f());
-  }, [store.scene, stand.scene, raycaster, quality.refraction]);
+  }, [store.scene, stand.scene, malik.scene, raycaster, quality.refraction]);
 
   const exposureValue = (store.scene.userData.zb_exposure as number | undefined) ?? 0;
   useEffect(() => onWorld(world, exposureValue), [world, onWorld, exposureValue]);

@@ -27,7 +27,7 @@ test.describe("site", () => {
   test("the hero is scroll-driven and the page has no video", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("#presence video")).toHaveCount(0);
-    await expect(page.locator("canvas.hx-gold")).toBeVisible();
+    await expect(page.locator(".pb img[data-open]")).toBeVisible();
     await expect(page.locator("video")).toHaveCount(0);
   });
 });

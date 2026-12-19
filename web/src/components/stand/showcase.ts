@@ -23,7 +23,16 @@ export function slotBottle(slot: Object3D, standTurn: number): Group {
     if (!m.isMesh) return;
     const src = (Array.isArray(m.material) ? m.material[0] : m.material) as MeshPhysicalMaterial & Material;
     const mat = src.clone() as MeshPhysicalMaterial;
-    if (mat.transparent || (mat.transmission ?? 0) > 0 || mat.opacity < 1) {
+    if (/malik/i.test(src.name) && /glass/i.test(src.name)) {
+      // Malik's clear glass stays see-through in the close-up, so his oil shows inside it as it does in the photos
+      mat.transmission = 0;
+      mat.transparent = true;
+      mat.opacity = 0.2;
+      mat.depthWrite = false;
+      mat.roughness = 0.02;
+      mat.metalness = 0;
+      if ("clearcoat" in mat) mat.clearcoat = 1;
+    } else if (mat.transparent || (mat.transmission ?? 0) > 0 || mat.opacity < 1) {
       mat.transparent = false;
       mat.opacity = 1;
       if ("transmission" in mat) mat.transmission = 0;
@@ -36,7 +45,7 @@ export function slotBottle(slot: Object3D, standTurn: number): Group {
     }
     if ("envMapIntensity" in mat) mat.envMapIntensity = Math.max(mat.envMapIntensity ?? 1, 1.6);
     m.material = mat;
-    m.renderOrder = 20;
+    m.renderOrder = /malik/i.test(src.name) && /glass/i.test(src.name) ? 21 : 20;
   });
   // Its size and angle on the stand, less the stand's own turn (the pivot carries that).
   const ws = new Vector3(), wq = new Quaternion();
