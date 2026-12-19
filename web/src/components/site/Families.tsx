@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PRODUCTS, type Family } from "@/components/landing/catalogue";
 import { bag } from "./bag";
-import { TURN } from "./bottle";
+import { FRONT } from "./bottle";
 
 /** The six families. Switching family changes the whole world: colour, the ingredient behind, the bottle's render. */
 export const FAMILIES: { name: Family; line: string; bg: string; ink: string; muted: string; world: string | null; light: boolean }[] = [
@@ -23,31 +23,6 @@ export function Families() {
   const fam = { ...FAMILIES[f], bg: "#000000", ink: "#f4f1ea", muted: "rgba(244,241,234,.66)", light: false };
   const oils = oilsOf(fam.name);
   const sel = oils[Math.min(o, oils.length - 1)];
-  const target = (f * 5 + o * 3) % 24;
-  const [angle, setAngle] = useState(target);
-  const angleRef = useRef(angle);
-
-  // Selecting an oil turns the bottle: step through the turntable frames to the new angle.
-  useEffect(() => {
-    let raf = 0, last = 0;
-    const step = (now: number) => {
-      if (now - last > 34) {
-        last = now;
-        const a = angleRef.current;
-        if (a === target) return;
-        const d = ((target - a + 36) % 24) - 12;
-        angleRef.current = (a + Math.sign(d || 1) + 24) % 24;
-        setAngle(angleRef.current);
-      }
-      raf = requestAnimationFrame(step);
-    };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      angleRef.current = target;
-      setAngle(target);
-    } else raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [target]);
-
   const tabsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const t = tabsRef.current, b = t?.children[f] as HTMLElement | undefined;
@@ -90,15 +65,33 @@ export function Families() {
 
       <div className="fm-bottle" role="img" aria-label={`${sel.name}, a ${fam.name} oil`}>
         <i className="fm-shadow" aria-hidden="true" />
-        <img src={(fam.light ? TURN.light : TURN.dark)[angle]} alt="" />
+        <img src={FRONT} alt="" />
       </div>
 
-      <div className="fm-sel" aria-live="polite">
-        <p className="v-mono">{fam.name} · 12ml</p>
+      {/* the oil's card, as it was on the stand: the bottle never changes, only this does */}
+      <div className="fm-sel" aria-live="polite" key={sel.id}>
+        <p className="fm-index v-mono">
+          <span>No. {String(o + 1).padStart(2, "0")}</span>
+          <span className="fm-dot" aria-hidden="true" />
+          <span>{fam.name}</span>
+        </p>
         <p className="fm-selname">{sel.name}</p>
-        <p className="fm-selprof">{sel.profile}</p>
-        <div className="fm-act">
-          <button type="button" style={{ background: fam.ink, color: fam.bg }} onClick={() => bag.add(sel.id)}>Add to bag · £30</button>
+        <p className="fm-desc">{sel.description}</p>
+        <p className="fm-label v-mono">The notes</p>
+        <ol className="fm-notes">
+          {sel.profile.split(",").map((n, i) => (
+            <li key={n}><span>{String(i + 1).padStart(2, "0")}</span>{n.trim().replace(/^./, (c) => c.toUpperCase())}</li>
+          ))}
+        </ol>
+        <div className="fm-buy">
+          <p className="fm-cost">£30</p>
+          <p className="fm-terms v-mono">12ml perfume oil<br />Free UK delivery</p>
+        </div>
+        <button type="button" className="fm-add" onClick={() => bag.add(sel.id)}>Add to bag</button>
+        <div className="fm-step">
+          <button type="button" onClick={() => setO((o - 1 + oils.length) % oils.length)} aria-label="Previous oil">←</button>
+          <span className="v-mono">{String(o + 1).padStart(2, "0")} / {String(oils.length).padStart(2, "0")}</span>
+          <button type="button" onClick={() => setO((o + 1) % oils.length)} aria-label="Next oil">→</button>
         </div>
       </div>
       <svg className="v-grain" style={{ opacity: 0.1 }} aria-hidden="true"><filter id="fm-g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch" /></filter><rect width="100%" height="100%" filter="url(#fm-g)" /></svg>

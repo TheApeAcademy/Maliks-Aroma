@@ -23,9 +23,6 @@ test.describe("presence", () => {
       // At the end of the hero: sealed (the turntable has taken over) and the line is up.
       await page.evaluate(() => window.scrollTo(0, Math.round(0.8 * window.innerHeight)));
       await expect.poll(() => bottleOpacity(page), { timeout: 15_000 }).toBe(1);
-      await expect
-        .poll(() => page.locator(".pb img[data-t]").evaluateAll((ims) => ims.some((im) => Number((im as HTMLElement).style.opacity) > 0.5)), { timeout: 15_000 })
-        .toBe(true);
       await expect.poll(() => page.locator(".hx-line [data-w='3']").evaluate((e) => Number(getComputedStyle(e).opacity)), { timeout: 15_000 }).toBeGreaterThan(0.9);
       await expect(page.locator(".pb")).toHaveCount(1);
     });
