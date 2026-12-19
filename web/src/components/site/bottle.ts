@@ -2,10 +2,14 @@
 
 /** Our Blender renders of Malik's bottle: 24 turntable frames (15° steps from -25°), the same on black and white. */
 const pad = (i: number) => String(i).padStart(2, "0");
-export const TURN = {
-  dark: Array.from({ length: 24 }, (_, i) => `/design/bottle/dark/${pad(i)}.webp`),
-  light: Array.from({ length: 24 }, (_, i) => `/design/bottle/light/${pad(i)}.webp`),
-};
+const turn = Array.from({ length: 24 }, (_, i) => `/design/bottle/turn/${pad(i)}.webp`);
+export const TURN = { dark: turn, light: turn };
+/** The hero: three bottles side by side; the middle one (the travelling bottle) faces straight, the two outer
+ * ones turn a frame in towards it. Height as a share of the screen, and the centre line. */
+export const HERO_FACE = 2;
+export const HERO_SIDES = { left: 3, right: 1 };
+export const HERO_H = { desk: 0.4, phone: 0.3 };
+export const HERO_Y = 0.47;
 /** Width over height of every bottle frame (506 × 1100). */
 export const RATIO = 506 / 1100;
 

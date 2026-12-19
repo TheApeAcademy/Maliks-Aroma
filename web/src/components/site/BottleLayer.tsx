@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { onFrame, reducedMotion, scrollToY } from "./engine";
-import { TURN, houseBottle } from "./bottle";
+import { HERO_FACE, HERO_H, HERO_Y, TURN, houseBottle } from "./bottle";
 import { HERO_PIN } from "./presence";
 
 type Mode = "focus" | "overlay" | "dock" | "rest" | "hold";
@@ -61,7 +61,8 @@ export function BottleLayer() {
         : { x: W * 0.63, y: H * 0.5, s: sz(H * 0.7) };
       const big: Omit<Key, "at"> = { x: W * (phone ? 0.7 : 0.74), y: H * (phone ? 0.42 : 0.53), s: sz(H * (phone ? 0.5 : 0.82)), r: 0, mode: "hold", face: 15 };
       keys = [
-        { at: HERO_PIN * H, x: phone ? 290 * (W / 390) : W / 2, y: phone ? H * 0.4366 : H * 0.47, s: sz(H * (phone ? 0.36 : 0.4)), r: 0, mode: "focus" },
+        // the middle of the three hero bottles, facing straight (HERO_FACE)
+        { at: HERO_PIN * H, x: W / 2, y: H * HERO_Y, s: sz(H * (phone ? HERO_H.phone : HERO_H.desk)), r: 0, mode: "focus", face: HERO_FACE * 15 },
         { at: top("house") - H * 0.15, x: W * (phone ? 0.64 : 0.56), y: H * 0.46, s: sz(H * (phone ? 0.58 : 0.8)), r: -8, mode: "overlay" },
         { ...dock, at: why - H * 0.75 },
         { ...big, at: why + H * 0.05 },
@@ -143,7 +144,7 @@ export function BottleLayer() {
         const travel = reduce ? 0 : ((a.turn ?? 0) + (moving ? p : 0)) * 360;
         // Spin slowly in focus; a held bottle settles still at its own angle (the £30 bottle's).
         const face = (a.face ?? 0) + ((b.face ?? 0) - (a.face ?? 0)) * p;
-        const spinning = (mm: Mode) => mm === "focus" || mm === "overlay";
+        const spinning = (mm: Mode) => mm === "overlay"; // in the hero it stands still with the other two
         const idle = reduce || !spinning(m) || (moving && (a.mode === "hold" || b.mode === "hold")) ? 0 : t * 18;
         const deg = travel + idle + face + houseBottle.f * 15;
         blendT((((deg / 15) % 24) + 24) % 24);

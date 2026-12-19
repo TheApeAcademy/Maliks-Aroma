@@ -410,7 +410,7 @@ def print_images(out_dir):
 
     crown = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
     d = ImageDraw.Draw(crown)
-    shapes = json.load(open(os.path.join(ROOT, "web/src/components/stand/crownShape.json")))["shapes"]
+    shapes = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "crownShape.json")))["shapes"]
     cw, cx, cy = 760, W_ * 0.36, H_ / 2  # crown alone, a little below the middle of its panel
     for s in shapes:
         pts = lambda ring: [(cx + px * cw / 1.55, cy - py * cw / 1.55) for px, py in ring]
@@ -724,6 +724,12 @@ def site(out, samples, scale, only):
         for f in range(24):
             root.rotation_euler.z = math.radians(TURN0 + 15 * f)
             go("body", f"{f:02d}.png")
+    if want("turn"):
+        # the whole bottle, oil at rest, one frame per angle (front first, so it can be checked early)
+        show(body + capobs + [parts["oil"]])
+        for f in [2] + [k for k in range(24) if k != 2]:
+            root.rotation_euler.z = math.radians(TURN0 + 15 * f)
+            go("turn", f"{f:02d}.png")
     if want("oil"):
         show([parts["oil"]])
         for f in range(24):
