@@ -15,6 +15,9 @@ import "./site.css";
 
 export function Site() {
   useEffect(() => {
+    // Always open on the hero: the browser would otherwise put a reload back where the visitor last was.
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    if (!location.hash) window.scrollTo(0, 0);
     startEngine();
     return stopEngine;
   }, []);
