@@ -49,7 +49,7 @@ TOTAL = CAP_TOP
 FW, FH = 506, 1100  # site frame layout: bottle 86..1025 of 1100
 PX_TOP, PX_BOT = 86, 1025
 
-GOLD = (1.0, 0.66, 0.06, 1)  # bright yellow gold, linear
+GOLD = (1.0, 0.68, 0.13, 1)  # yellow gold, a touch softer, as in his photos (linear)
 GOLD_TINT = (1.0, 0.90, 0.55, 1)
 
 
@@ -394,7 +394,7 @@ def m_oil_site():
     return mat
 
 
-LAB_LEN, LAB_W = 0.0340, 0.0100  # printed area on a panel, along the bottle x across the panel
+LAB_LEN, LAB_W = 0.0272, 0.0080  # printed area on a panel, along the bottle x across the panel
 
 
 def print_images(out_dir):
@@ -403,8 +403,8 @@ def print_images(out_dir):
     W_, H_ = 2720, 800  # drawn lying down, cap end on the left, then turned to run down the panel
     name = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
     d = ImageDraw.Draw(name)
-    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 300)
-    d.text((W_ / 2, H_ / 2), "MALIKS AROMA", font=font, fill=(22, 22, 22, 255), anchor="mm")
+    font = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Light.otf", 300)  # his print is a thin sans
+    d.text((W_ / 2, H_ / 2), "MALIKS AROMA", font=font, fill=(214, 172, 74, 255), anchor="mm")  # printed in gold, like the crown
     p_name = os.path.join(out_dir, "_name.png")
     name.rotate(-90, expand=True).save(p_name)
 
@@ -414,7 +414,7 @@ def print_images(out_dir):
     cw, cx, cy = 760, W_ * 0.36, H_ / 2  # crown alone, a little below the middle of its panel
     for s in shapes:
         pts = lambda ring: [(cx + px * cw / 1.55, cy - py * cw / 1.55) for px, py in ring]
-        d.polygon(pts(s["outer"]), fill=(30, 30, 30, 255))
+        d.polygon(pts(s["outer"]), fill=(214, 172, 74, 255))
         for h in s.get("holes", []):
             d.polygon(pts(h), fill=(0, 0, 0, 0))
     p_crown = os.path.join(out_dir, "_crown.png")
