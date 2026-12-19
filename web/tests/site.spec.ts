@@ -7,7 +7,7 @@ test.describe("site", () => {
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Forty-four oils, one obsession.");
-    for (const id of ["presence", "house", "notes", "crown", "boutique", "stand"]) await expect(page.locator(`#${id}`)).toBeAttached();
+    for (const id of ["presence", "house", "notes", "crown", "families"]) await expect(page.locator(`#${id}`)).toBeAttached();
     await expect(page.locator(".hs-row")).toHaveCount(8);
     expect(errors).toEqual([]);
   });
@@ -24,10 +24,10 @@ test.describe("site", () => {
     await expect(page.locator(".v-bagbtn")).toHaveText("Bag (1)");
   });
 
-  test("the hero is scroll-driven and the page has no video", async ({ page }) => {
+  test("the hero shows the bottle straight away and the page has no video", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("#presence video")).toHaveCount(0);
-    await expect(page.locator("canvas.hx-gold")).toBeVisible();
+    await expect(page.locator(".pb img[data-t='0']")).toBeVisible();
     await expect(page.locator("video")).toHaveCount(0);
   });
 });

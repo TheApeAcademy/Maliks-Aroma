@@ -10,7 +10,6 @@ import { eio, eo, lerp, onFrame, pinProgress, seg, inView } from "./engine";
  */
 const DESC = { a: 0.04, b: 0.34 };
 const PAGE = { a: 0.34, b: 0.46 };
-const PUSH = { a: 0.62, b: 1 };
 /** Share of the screen width the crown fills where the page hands over to the boutique (the 3D side uses the same). */
 export const CROWN_FILL = 0.97;
 const CROWN_RATIO = 2096 / 1350; // the wall crown, rendered straight-on (its width is the image width)
@@ -41,7 +40,7 @@ export function NotesCrown() {
       const p = pinProgress(el);
       const f = eio(seg(p, DESC.a, DESC.b));
       const page = eo(seg(p, PAGE.a, PAGE.b));
-      const push = seg(p, PUSH.a, PUSH.b);
+      const push = 0; // the crown stays put: no push into the boutique
 
       // --- the crown leaves the nav and comes down on a curve
       const m = navMark();
@@ -98,7 +97,6 @@ export function NotesCrown() {
             <div><dt>Oils in the house</dt><dd>44</dd></div>
             <div><dt>Scent families</dt><dd>6</dd></div>
           </dl>
-          <p className="nc-hint" aria-hidden="true">Keep scrolling · the camera goes through the crown</p>
         </div>
         <svg className="v-grain" aria-hidden="true"><filter id="nc-g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch" /></filter><rect width="100%" height="100%" filter="url(#nc-g)" /></svg>
       </div>

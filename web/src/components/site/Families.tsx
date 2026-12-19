@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { PRODUCTS, type Family } from "@/components/landing/catalogue";
 import { bag } from "./bag";
 import { TURN } from "./bottle";
-import { atStand } from "./standLink";
 
 /** The six families. Switching family changes the whole world: colour, the ingredient behind, the bottle's render. */
 export const FAMILIES: { name: Family; line: string; bg: string; ink: string; muted: string; world: string | null; light: boolean }[] = [
@@ -100,7 +99,6 @@ export function Families() {
         <p className="fm-selprof">{sel.profile}</p>
         <div className="fm-act">
           <button type="button" style={{ background: fam.ink, color: fam.bg }} onClick={() => bag.add(sel.id)}>Add to bag · £30</button>
-          <a href="#stand" onClick={() => atStand(sel.id)}>At the stand <span aria-hidden="true">→</span></a>
         </div>
       </div>
       <svg className="v-grain" style={{ opacity: 0.1 }} aria-hidden="true"><filter id="fm-g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch" /></filter><rect width="100%" height="100%" filter="url(#fm-g)" /></svg>

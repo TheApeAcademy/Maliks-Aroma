@@ -1,8 +1,7 @@
 "use client";
 
-/** Our renders of the real bottle: 24 turntable frames (15° steps from -25°) per mode, and the 12 fill frames. */
+/** Our Blender renders of Malik's bottle: 24 turntable frames (15° steps from -25°), the same on black and white. */
 const pad = (i: number) => String(i).padStart(2, "0");
-export const FILL = Array.from({ length: 12 }, (_, i) => `/design/bottle/fill/${pad(i)}.webp`);
 export const TURN = {
   dark: Array.from({ length: 24 }, (_, i) => `/design/bottle/dark/${pad(i)}.webp`),
   light: Array.from({ length: 24 }, (_, i) => `/design/bottle/light/${pad(i)}.webp`),
