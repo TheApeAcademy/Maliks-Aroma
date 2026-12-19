@@ -404,7 +404,7 @@ def print_images(out_dir):
     name = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
     d = ImageDraw.Draw(name)
     font = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Light.otf", 300)  # his print is a thin sans
-    d.text((W_ / 2, H_ / 2), "MALIKS AROMA", font=font, fill=(214, 172, 74, 255), anchor="mm")  # printed in gold, like the crown
+    d.text((W_ / 2, H_ / 2), "MALIKS AROMA", font=font, fill=(120, 82, 18, 255), anchor="mm")  # printed in gold, like the crown
     p_name = os.path.join(out_dir, "_name.png")
     name.rotate(-90, expand=True).save(p_name)
 
@@ -414,7 +414,7 @@ def print_images(out_dir):
     cw, cx, cy = 760, W_ * 0.36, H_ / 2  # crown alone, a little below the middle of its panel
     for s in shapes:
         pts = lambda ring: [(cx + px * cw / 1.55, cy - py * cw / 1.55) for px, py in ring]
-        d.polygon(pts(s["outer"]), fill=(214, 172, 74, 255))
+        d.polygon(pts(s["outer"]), fill=(120, 82, 18, 255))
         for h in s.get("holes", []):
             d.polygon(pts(h), fill=(0, 0, 0, 0))
     p_crown = os.path.join(out_dir, "_crown.png")
@@ -430,7 +430,8 @@ def m_label(img_path):
     tex.interpolation = "Cubic"
     sep = g.n("ShaderNodeSeparateColor", Color=tex.outputs["Color"])
     metal = g.n("ShaderNodeMapRange", Value=sep.outputs[0], **{"From Min": 0.2, "From Max": 0.6})
-    b = g.n("ShaderNodeBsdfPrincipled", **{"Base Color": tex.outputs["Color"], "Metallic": metal.outputs[0], "Roughness": 0.6, "Specular IOR Level": 0.1})
+    b = g.n("ShaderNodeBsdfPrincipled", **{"Base Color": tex.outputs["Color"], "Metallic": 1.0, "Roughness": 0.35})  # printed gold foil
+    del metal
     tr = g.n("ShaderNodeBsdfTransparent")
     mix = g.n("ShaderNodeMixShader", Fac=tex.outputs["Alpha"])
     g.nt.links.new(tr.outputs[0], mix.inputs[1])
