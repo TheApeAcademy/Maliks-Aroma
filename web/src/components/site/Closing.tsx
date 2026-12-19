@@ -46,13 +46,6 @@ export function Story() {
         <p className="sy-p">Malik&apos;s Aroma began with a simple belief: a fragrance should be felt in the room before it is noticed on the skin. From a small London atelier, every oil is blended to be concentrated, long wearing and personal.</p>
         <p className="sy-p2">No crowded counters. No watered down sprays. Just oud, saffron, rose and amber, sealed under a gold crown.</p>
         <p className="sy-sig" aria-label="Signed, Malik">Malik</p>
-        <a className="sy-visit" href="/story?explore">
-          <img src="/design/boutique-entrance.jpg" alt="" loading="lazy" />
-          <span>
-            <span className="sy-visit-h">Visit the boutique, from anywhere.</span>
-            <span className="v-link">Enter the 3D boutique <span aria-hidden="true">→</span></span>
-          </span>
-        </a>
       </div>
     </section>
   );
@@ -71,7 +64,6 @@ export function Offer() {
       </h2>
       <div className="of-cta">
         <a href="#families" className="of-shop">Shop the house <span aria-hidden="true">→</span></a>
-        <a href="/story?explore" className="v-link">Enter the 3D boutique <span aria-hidden="true">→</span></a>
       </div>
     </section>
   );
@@ -131,7 +123,7 @@ export function Letters() {
   );
 }
 
-/** Footer: the 3D boutique invitation, then the crown, newsletter, links. The form sends nothing yet, and says so. */
+/** Footer: the crown, newsletter, links. The form sends nothing yet, and says so. */
 export function Footer() {
   const [done, setDone] = useState(false);
   const thanks = useRef<HTMLParagraphElement>(null);
@@ -140,12 +132,6 @@ export function Footer() {
   }, [done]);
   return (
     <footer className="ft" data-tone="dark" data-ground="black">
-      <a className="ft-invite" href="/story?explore">
-        <img src="/design/boutique-real.jpg" alt="" loading="lazy" />
-        <span className="v-mono ft-open">The 3D boutique · open day and night</span>
-        <span className="ft-step">Step inside <em>the boutique.</em></span>
-        <span className="ft-walk">Walk the store <span aria-hidden="true">→</span></span>
-      </a>
       <div className="ft-grid">
         <div className="ft-brand">
           <img src="/brand/mark-alpha.png" alt="Malik's Aroma, London" width={56} height={51} />
@@ -164,10 +150,8 @@ export function Footer() {
         </form>
         <nav className="ft-links" aria-label="Footer">
           <a href="#house">Oils</a>
-          <a href="#stand">The stand</a>
           <a href="#families">Families</a>
           <a href="#find">Find your scent</a>
-          <a href="/story?explore">3D boutique</a>
           <a href="https://www.instagram.com/maliksaroma" target="_blank" rel="noreferrer">Instagram <span aria-hidden="true">↗</span></a>
         </nav>
       </div>

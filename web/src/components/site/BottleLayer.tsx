@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { onFrame, reducedMotion, scrollToY } from "./engine";
-import { FILL, TURN, houseBottle } from "./bottle";
-import { HERO_PIN, heroProgress } from "./presence";
+import { HERO_FACE, HERO_H, HERO_Y, TURN, houseBottle } from "./bottle";
+import { HERO_PIN } from "./presence";
 
 type Mode = "focus" | "overlay" | "dock" | "rest" | "hold";
 /** face: the turntable angle it settles at; wander: zigzag over the whole run to this key; turn: journeys so far. */
@@ -13,8 +13,8 @@ const cl = (x: number) => Math.max(0, Math.min(1, x));
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
 /**
- * The one bottle. A fixed layer above every section, mounted once. In the hero it rises into place and is filled
- * and sealed (the fill frames); after that it is the turntable, and it travels between the states the sections
+ * The one bottle, Malik's, rendered in Blender. A fixed layer above every section, mounted once. It is the
+ * turntable from the first frame, and it travels between the states the sections
  * declare: focus, overlay, dock (in the nav, top left) and rest (on the footer). Springs give the wobble and
  * the settle on landing.
  */
@@ -25,13 +25,12 @@ export function BottleLayer() {
     const el = box.current!;
     const reduce = reducedMotion();
     const tImgs = Array.from(el.querySelectorAll<HTMLImageElement>("[data-t]"));
-    const fImgs = Array.from(el.querySelectorAll<HTMLImageElement>("[data-f]"));
     // The first turntable frame comes with the page; the rest once it has loaded.
     const rest = () => tImgs.forEach((im) => im.dataset.src && !im.getAttribute("src") && (im.src = im.dataset.src));
     if (document.readyState === "complete") rest();
     else window.addEventListener("load", rest, { once: true });
 
-    let litT: HTMLImageElement[] = [], litF: HTMLImageElement[] = [];
+    let litT: HTMLImageElement[] = [];
     const blendT = (f: number) => {
       litT.forEach((im) => { im.style.opacity = "0"; im.style.zIndex = "0"; });
       litT = [];
@@ -42,16 +41,6 @@ export function BottleLayer() {
       B.style.opacity = w.toFixed(3); B.style.zIndex = "2";
       litT = [A, B];
     };
-    const blendF = (f: number) => {
-      litF.forEach((im) => { im.style.opacity = "0"; im.style.zIndex = "0"; });
-      litF = [];
-      if (f < 0) return;
-      const n = fImgs.length, a = Math.min(n - 1, Math.floor(f)), b = Math.min(n - 1, a + 1), w = f - a;
-      const A = fImgs[a], B = fImgs[b];
-      A.style.opacity = "1"; A.style.zIndex = "3";
-      if (B !== A) { B.style.opacity = w.toFixed(3); B.style.zIndex = "4"; litF = [A, B]; } else litF = [A];
-    };
-
     // Section anchors, measured from the page and refreshed now and then (images and the boutique change heights).
     let keys: Key[] = [];
     let measured = -1, dims = "";
@@ -72,7 +61,8 @@ export function BottleLayer() {
         : { x: W * 0.63, y: H * 0.5, s: sz(H * 0.7) };
       const big: Omit<Key, "at"> = { x: W * (phone ? 0.7 : 0.74), y: H * (phone ? 0.42 : 0.53), s: sz(H * (phone ? 0.5 : 0.82)), r: 0, mode: "hold", face: 15 };
       keys = [
-        { at: HERO_PIN * H, x: phone ? 290 * (W / 390) : W / 2, y: phone ? H * 0.4366 : H * 0.47, s: sz(H * (phone ? 0.36 : 0.4)), r: 0, mode: "focus" },
+        // the middle of the three hero bottles, facing straight (HERO_FACE)
+        { at: HERO_PIN * H, x: W / 2, y: H * HERO_Y, s: sz(H * (phone ? HERO_H.phone : HERO_H.desk)), r: 0, mode: "focus", face: HERO_FACE * 15 },
         { at: top("house") - H * 0.15, x: W * (phone ? 0.64 : 0.56), y: H * 0.46, s: sz(H * (phone ? 0.58 : 0.8)), r: -8, mode: "overlay" },
         { ...dock, at: why - H * 0.75 },
         { ...big, at: why + H * 0.05 },
@@ -111,36 +101,9 @@ export function BottleLayer() {
       vel = vel * 0.85 + ((top - lastTop) / Math.max(dt, 0.001)) * 0.15;
       lastTop = top;
 
-      // --- the hero: rise, fill and seal, scrubbed by the same progress as the gold
-      const hp = heroProgress(now);
-      const live = hp >= 1;
-      let rise = 0;
-      if (!live) {
-        el.style.clipPath = "inset(23.8% 0 0 0)";
-        blendT(-1);
-        // Nothing until the rope begins to drop; then the bottle comes up from below the screen to meet it,
-        // so the eye follows the gold down into the neck.
-        if (hp < 0.5) { el.style.opacity = "0"; blendF(0); }
-        else if (hp < 0.62) {
-          const q = (hp - 0.5) / 0.12;
-          rise = Math.pow(1 - q, 3) * H * 1.05;
-          el.style.opacity = "1";
-          blendF(0);
-        } else if (hp < 0.92) {
-          const q = (hp - 0.62) / 0.3;
-          el.style.opacity = "1";
-          blendF(Math.min(8, (q / 0.85) * 8));
-        } else {
-          const q = (hp - 0.92) / 0.08;
-          el.style.opacity = "1";
-          el.style.clipPath = "none";
-          // The cap frames are shown one at a time: blending two cap heights draws a ghost cap.
-          blendF(8 + Math.round(smooth(cl(q)) * 3));
-        }
-      } else {
-        el.style.opacity = "1";
-        el.style.clipPath = "none";
-      }
+      // --- the hero: the bottle is simply there, turning; the line comes up as you scroll
+      const live = true;
+      el.style.opacity = "1";
 
       // --- the target, from the section anchors
       let i = 0;
@@ -181,13 +144,12 @@ export function BottleLayer() {
         const travel = reduce ? 0 : ((a.turn ?? 0) + (moving ? p : 0)) * 360;
         // Spin slowly in focus; a held bottle settles still at its own angle (the £30 bottle's).
         const face = (a.face ?? 0) + ((b.face ?? 0) - (a.face ?? 0)) * p;
-        const spinning = (mm: Mode) => mm === "focus" || mm === "overlay";
+        const spinning = (mm: Mode) => mm === "overlay"; // in the hero it stands still with the other two
         const idle = reduce || !spinning(m) || (moving && (a.mode === "hold" || b.mode === "hold")) ? 0 : t * 18;
         const deg = travel + idle + face + houseBottle.f * 15;
-        blendF(-1);
         blendT((((deg / 15) % 24) + 24) % 24);
       }
-      el.style.transform = `translate(${(sp.x - geo.bw / 2).toFixed(1)}px,${(sp.y - geo.bh / 2 + rise).toFixed(1)}px) scale(${sp.s.toFixed(4)}) rotate(${sp.r.toFixed(2)}deg)`;
+      el.style.transform = `translate(${(sp.x - geo.bw / 2).toFixed(1)}px,${(sp.y - geo.bh / 2).toFixed(1)}px) scale(${sp.s.toFixed(4)}) rotate(${sp.r.toFixed(2)}deg)`;
       const dm = live && m === "dock" ? "dock" : live ? m : "hero";
       if (dm !== mode) {
         mode = dm as Mode;
@@ -205,9 +167,6 @@ export function BottleLayer() {
       <div ref={box} className="pb" data-mode="hero" onClick={() => box.current?.dataset.mode === "dock" && scrollToY(0)}>
         {TURN.dark.map((src, i) => (
           <img key={src} data-t={i} src={i === 0 ? src : undefined} data-src={src} alt="" draggable={false} />
-        ))}
-        {FILL.map((src, i) => (
-          <img key={src} data-f={i} src={src} alt="" draggable={false} className="pb-fill" />
         ))}
       </div>
     </div>

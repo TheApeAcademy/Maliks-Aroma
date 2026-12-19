@@ -5,7 +5,6 @@ import { startEngine, stopEngine } from "./engine";
 import { Hero } from "./Hero";
 import { House } from "./House";
 import { NotesCrown } from "./NotesCrown";
-import { Stand } from "./Stand";
 import { Families } from "./Families";
 import { Finder } from "./Finder";
 import { Footer, Letters, Offer, Story, WhyOil } from "./Closing";
@@ -28,7 +27,6 @@ export function Site() {
         <Hero />
         <House />
         <NotesCrown />
-        <Stand />
         <Families />
         <Finder />
         <WhyOil />

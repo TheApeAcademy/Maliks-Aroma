@@ -8,8 +8,6 @@ export const CHAPTERS = [
   { id: "presence", n: "00", label: "Presence" },
   { id: "house", n: "01", label: "House" },
   { id: "notes", n: "02", label: "The crown" },
-  { id: "boutique", n: "03", label: "Boutique" },
-  { id: "stand", n: "04", label: "Stand" },
 ];
 
 /** Slim nav: always in place, and it takes its colour from the ground under it. */
@@ -90,13 +88,12 @@ export function Nav() {
       </button>
       <div id="v-menu" className="v-sheet" data-open={menu ? "true" : "false"} hidden={!menu}>
         <nav aria-label="Main" className="v-sheet-links">
-          {[...CHAPTERS, { id: "families", n: "05", label: "Families" }, { id: "find", n: "06", label: "Find your scent" }, { id: "offer", n: "07", label: "The offer" }].map((c) => (
+          {[...CHAPTERS, { id: "families", n: "03", label: "Families" }, { id: "find", n: "04", label: "Find your scent" }, { id: "offer", n: "05", label: "The offer" }].map((c) => (
             <a key={c.id} href={`#${c.id}`} aria-current={chapter === c.id ? "true" : undefined} onClick={() => setMenu(false)}>
               <span>{c.n}</span>
               {c.label}
             </a>
           ))}
-          <a href="/story?explore"><span>3D</span>Walk the 3D boutique</a>
         </nav>
         <div className="v-sheet-foot">
           <button type="button" className="v-bagbtn" onClick={() => { setMenu(false); bag.setOpen(true); }} aria-haspopup="dialog">

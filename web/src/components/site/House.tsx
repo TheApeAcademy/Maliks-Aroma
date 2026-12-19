@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { FEATURED } from "@/components/landing/catalogue";
 import { bag } from "./bag";
 import { houseBottle } from "./bottle";
-import { atStand } from "./standLink";
 
 export const SIGNATURES = FEATURED;
 
@@ -77,7 +76,6 @@ export function House() {
                 <p className="hs-desc">{o.description}</p>
                 <div className="hs-act">
                   <button type="button" className="v-btn" onClick={() => bag.add(o.id)}>Add to bag · £30</button>
-                  <a href="#stand" className="v-link v-link-plain" onClick={() => atStand(o.id)}>See it at the stand <span aria-hidden="true">→</span></a>
                 </div>
               </div>
             </li>
