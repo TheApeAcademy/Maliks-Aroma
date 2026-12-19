@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { onFrame, reducedMotion, scrollToY } from "./engine";
-import { HERO_FACE, HERO_H, HERO_Y, TURN, houseBottle } from "./bottle";
+import { FRONT, HERO_H, HERO_Y } from "./bottle";
 import { HERO_PIN } from "./presence";
 
 type Mode = "focus" | "overlay" | "dock" | "rest" | "hold";
@@ -14,7 +14,7 @@ const smooth = (x: number) => x * x * (3 - 2 * x);
 
 /**
  * The one bottle, Malik's, rendered in Blender. A fixed layer above every section, mounted once. It is the
- * turntable from the first frame, and it travels between the states the sections
+ * same front-facing picture throughout (it never turns), and it travels between the states the sections
  * declare: focus, overlay, dock (in the nav, top left) and rest (on the footer). Springs give the wobble and
  * the settle on landing.
  */
@@ -24,23 +24,6 @@ export function BottleLayer() {
   useEffect(() => {
     const el = box.current!;
     const reduce = reducedMotion();
-    const tImgs = Array.from(el.querySelectorAll<HTMLImageElement>("[data-t]"));
-    // The first turntable frame comes with the page; the rest once it has loaded.
-    const rest = () => tImgs.forEach((im) => im.dataset.src && !im.getAttribute("src") && (im.src = im.dataset.src));
-    if (document.readyState === "complete") rest();
-    else window.addEventListener("load", rest, { once: true });
-
-    let litT: HTMLImageElement[] = [];
-    const blendT = (f: number) => {
-      litT.forEach((im) => { im.style.opacity = "0"; im.style.zIndex = "0"; });
-      litT = [];
-      if (f < 0) return;
-      const n = tImgs.length, a = Math.floor(f), w = f - a;
-      const A = tImgs[((a % n) + n) % n], B = tImgs[(((a + 1) % n) + n) % n];
-      A.style.opacity = "1"; A.style.zIndex = "1";
-      B.style.opacity = w.toFixed(3); B.style.zIndex = "2";
-      litT = [A, B];
-    };
     // Section anchors, measured from the page and refreshed now and then (images and the boutique change heights).
     let keys: Key[] = [];
     let measured = -1, dims = "";
@@ -62,7 +45,7 @@ export function BottleLayer() {
       const big: Omit<Key, "at"> = { x: W * (phone ? 0.7 : 0.74), y: H * (phone ? 0.42 : 0.53), s: sz(H * (phone ? 0.5 : 0.82)), r: 0, mode: "hold", face: 15 };
       keys = [
         // the middle of the three hero bottles, facing straight (HERO_FACE)
-        { at: HERO_PIN * H, x: W / 2, y: H * HERO_Y, s: sz(H * (phone ? HERO_H.phone : HERO_H.desk)), r: 0, mode: "focus", face: HERO_FACE * 15 },
+        { at: HERO_PIN * H, x: W / 2, y: H * HERO_Y, s: sz(H * (phone ? HERO_H.phone : HERO_H.desk)), r: 0, mode: "focus" },
         { at: top("house") - H * 0.15, x: W * (phone ? 0.64 : 0.56), y: H * 0.46, s: sz(H * (phone ? 0.58 : 0.8)), r: -8, mode: "overlay" },
         { ...dock, at: why - H * 0.75 },
         { ...big, at: why + H * 0.05 },
@@ -138,17 +121,6 @@ export function BottleLayer() {
         spring("r", "vr", tr, 120, 9);
       }
 
-      // --- the turntable: a full turn per journey, a slow spin in focus, so it always lands facing front
-      if (live) {
-        const moving = a.turn !== b.turn;
-        const travel = reduce ? 0 : ((a.turn ?? 0) + (moving ? p : 0)) * 360;
-        // Spin slowly in focus; a held bottle settles still at its own angle (the £30 bottle's).
-        const face = (a.face ?? 0) + ((b.face ?? 0) - (a.face ?? 0)) * p;
-        const spinning = (mm: Mode) => mm === "overlay"; // in the hero it stands still with the other two
-        const idle = reduce || !spinning(m) || (moving && (a.mode === "hold" || b.mode === "hold")) ? 0 : t * 18;
-        const deg = travel + idle + face + houseBottle.f * 15;
-        blendT((((deg / 15) % 24) + 24) % 24);
-      }
       el.style.transform = `translate(${(sp.x - geo.bw / 2).toFixed(1)}px,${(sp.y - geo.bh / 2).toFixed(1)}px) scale(${sp.s.toFixed(4)}) rotate(${sp.r.toFixed(2)}deg)`;
       const dm = live && m === "dock" ? "dock" : live ? m : "hero";
       if (dm !== mode) {
@@ -156,18 +128,13 @@ export function BottleLayer() {
         el.dataset.mode = dm;
       }
     });
-    return () => {
-      off();
-      window.removeEventListener("load", rest);
-    };
+    return off;
   }, []);
 
   return (
     <div className="pb-layer" aria-hidden="true">
       <div ref={box} className="pb" data-mode="hero" onClick={() => box.current?.dataset.mode === "dock" && scrollToY(0)}>
-        {TURN.dark.map((src, i) => (
-          <img key={src} data-t={i} src={i === 0 ? src : undefined} data-src={src} alt="" draggable={false} />
-        ))}
+        <img src={FRONT} alt="" draggable={false} style={{ opacity: 1 }} />
       </div>
     </div>
   );

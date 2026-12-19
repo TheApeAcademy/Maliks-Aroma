@@ -27,7 +27,7 @@ test.describe("site", () => {
   test("the hero shows the bottle straight away and the page has no video", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("#presence video")).toHaveCount(0);
-    await expect(page.locator(".pb img[data-t='0']")).toBeVisible();
+    await expect(page.locator(".pb img")).toBeVisible();
     await expect(page.locator("video")).toHaveCount(0);
   });
 });

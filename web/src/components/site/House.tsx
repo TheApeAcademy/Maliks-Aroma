@@ -24,20 +24,6 @@ export function House() {
   return (
     <section id="house" className="hs" data-tone="dark" data-ground="black" data-chapter="house" aria-labelledby="hs-title">
       <h2 id="hs-title" className="v-sr">The house of oud</h2>
-      <div className="hs-turn v-mono">
-        <button type="button" onClick={() => houseBottle.set(f - 1)} aria-label="Turn the bottle left">←</button>
-        <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" className="v-hide-s">
-          <circle cx="22" cy="22" r="20" fill="none" stroke="var(--hair)" />
-          <circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" strokeWidth="1.2" transform="rotate(-90 22 22)" strokeDasharray={`${((ang / 360) * 125.7).toFixed(1)} 200`} />
-          <line x1="22" y1="22" x2="22" y2="5" stroke="currentColor" strokeWidth="1.2" style={{ transformOrigin: "22px 22px", transform: `rotate(${ang}deg)` }} />
-        </svg>
-        <span className="hs-ang" aria-live="polite">
-          <span className="v-hide-s"><b>{String(ang).padStart(3, "0")}°</b> · Drag to turn the bottle</span>
-          <span className="v-show-s">Swipe to turn the bottle</span>
-        </span>
-        <button type="button" onClick={() => houseBottle.set(f + 1)} aria-label="Turn the bottle right">→</button>
-      </div>
-
       <div className="hs-intro">
         <p>Concentrated perfume oils, blended in London to be felt in a room before they are noticed on the skin.</p>
         <p className="v-mono hs-cur">
