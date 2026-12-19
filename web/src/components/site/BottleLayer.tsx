@@ -45,7 +45,7 @@ export function BottleLayer() {
       const big: Omit<Key, "at"> = { x: W * (phone ? 0.7 : 0.74), y: H * (phone ? 0.42 : 0.53), s: sz(H * (phone ? 0.5 : 0.82)), r: 0, mode: "hold", face: 15 };
       keys = [
         // the middle of the three hero bottles, facing straight (HERO_FACE)
-        { at: HERO_PIN * H, x: W / 2, y: H * HERO_Y, s: sz(H * (phone ? HERO_H.phone : HERO_H.desk)), r: 0, mode: "focus" },
+        { at: HERO_PIN * H, x: W / 2, y: H * (phone ? HERO_Y.phone : HERO_Y.desk), s: sz(H * (phone ? HERO_H.phone : HERO_H.desk)), r: 0, mode: "focus" },
         { at: top("house") - H * 0.15, x: W * (phone ? 0.64 : 0.56), y: H * 0.46, s: sz(H * (phone ? 0.58 : 0.8)), r: -8, mode: "overlay" },
         { ...dock, at: why - H * 0.75 },
         { ...big, at: why + H * 0.05 },

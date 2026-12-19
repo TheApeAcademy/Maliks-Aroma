@@ -10,8 +10,8 @@ export const TURN = { dark: turn, light: turn };
  * ones turn a frame in towards it. Height as a share of the screen, and the centre line. */
 export const HERO_FACE = 2;
 export const HERO_SIDES = { left: 2, right: 2 };
-export const HERO_H = { desk: 0.4, phone: 0.3 };
-export const HERO_Y = 0.47;
+export const HERO_H = { desk: 0.48, phone: 0.34 };
+export const HERO_Y = { desk: 0.42, phone: 0.47 };
 /** Width over height of every bottle frame (506 × 1100). */
 export const RATIO = 506 / 1100;
 
