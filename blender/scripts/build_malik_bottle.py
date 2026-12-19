@@ -724,6 +724,11 @@ def site(out, samples, scale, only):
         for f in range(24):
             root.rotation_euler.z = math.radians(TURN0 + 15 * f)
             go("body", f"{f:02d}.png")
+    if want("front"):
+        # the one picture the site uses: dead straight on, the print centred
+        show(body + capobs + [parts["oil"]])
+        root.rotation_euler.z = 0.0
+        go("front", "front.png")
     if want("turn"):
         # the whole bottle, oil at rest, one frame per angle (front first, so it can be checked early)
         show(body + capobs + [parts["oil"]])
