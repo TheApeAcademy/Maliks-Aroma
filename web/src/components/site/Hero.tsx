@@ -33,8 +33,11 @@ export function Hero() {
   return (
     <section id="presence" className="hx" data-tone="dark" data-ground="black" data-chapter="presence" aria-label="Forty-four oils, one obsession">
       <div className="hx-stage">
+        {/* a shallow V: the middle bottle (BottleLayer) largest, the next two smaller, the outer two smaller and dimmer */}
+        <img className="hx-side hx-side-ll" src={TURN.dark[HERO_SIDES.left]} alt="" aria-hidden="true" draggable={false} />
         <img className="hx-side hx-side-l" src={TURN.dark[HERO_SIDES.left]} alt="" aria-hidden="true" draggable={false} />
         <img className="hx-side hx-side-r" src={TURN.dark[HERO_SIDES.right]} alt="" aria-hidden="true" draggable={false} />
+        <img className="hx-side hx-side-rr" src={TURN.dark[HERO_SIDES.right]} alt="" aria-hidden="true" draggable={false} />
         <h1 ref={line} className="hx-line" aria-label="Forty-four oils, one obsession.">
           <span data-w="0">Forty-four</span> <span data-w="1">oils,</span> <em data-w="2">one</em> <em data-w="3">obsession.</em>
         </h1>
